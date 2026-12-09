@@ -90,6 +90,20 @@ export function CarCard({
           <PrivateHostBadge kind={car.agency.kind} />
         </p>
 
+        {car.deliveryOptions?.length ? (
+          <div className="mt-2 space-y-1 rounded-lg bg-primary/5 p-2 text-xs text-primary">
+            {car.deliveryOptions.slice(0, 3).map((option) => (
+              <p key={option.zoneId}>
+                Delivery + collection in {option.cityName}: +
+                {formatMoneyCents(option.renterFeeCents)} per reservation
+              </p>
+            ))}
+            {car.deliveryOptions.length > 3 ? (
+              <p>More delivery cities available</p>
+            ) : null}
+          </div>
+        ) : null}
+
         {/* The host's stars — the number "Best rated" sorts by, shown where
             it belongs: on the host, not on the car. A host with no reviews
             reads "No reviews yet", never a row of empty stars with a 0. */}

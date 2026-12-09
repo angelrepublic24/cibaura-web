@@ -671,8 +671,8 @@ function CancelSection({ booking }: { booking: BookingDetailData }) {
       ? ` Free cancellation until ${formatDateTime(quote.freeUntil)}.`
       : quote?.tier === "late"
         ? retentionPct !== undefined
-          ? ` Cancelling now is a late cancellation: ${retentionPct}% of the rental subtotal is retained.`
-          : " Cancelling now is a late cancellation: part of the rental subtotal is retained."
+          ? ` Cancelling now is a late cancellation: ${retentionPct}% of the rental total is retained.`
+          : " Cancelling now is a late cancellation: part of the rental total is retained."
         : policy
           ? ` Free for ${policy.freeCancellationHours} hour${policy.freeCancellationHours === 1 ? "" : "s"} after the agency accepts.`
           : "";

@@ -101,7 +101,7 @@ export default function AgencyDashboardPage() {
       href: "/agency/calendar",
     },
     {
-      label: "Wallet balance",
+      label: "Earnings balance",
       permission: "wallet:view",
       value: walletQuery.data
         ? formatMoneyCents(
@@ -111,7 +111,7 @@ export default function AgencyDashboardPage() {
         : undefined,
       loading: walletQuery.isLoading,
       error: walletQuery.isError,
-      href: "/agency/wallet",
+      href: "/agency/earnings",
     },
   ];
 

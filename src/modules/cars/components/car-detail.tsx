@@ -652,6 +652,7 @@ function BookingPanel({
   const [calendarOpen, setCalendarOpen] = useState(!initialFrom || !initialTo);
   const [pickup, setPickup] = useState<PickupType>("branch_pickup");
   const [zoneId, setZoneId] = useState<string>("");
+  const [deliveryMeeting, setDeliveryMeeting] = useState("");
   const [deliveryAddr, setDeliveryAddr] = useState<PickedAddress | null>(null);
   const [deliveryReference, setDeliveryReference] = useState("");
   const [termsError, setTermsError] = useState<string | null>(null);
@@ -668,12 +669,16 @@ function BookingPanel({
     return false;
   }, [from, to, isDayBlocked]);
 
-  const zones = car.deliveryZones;
+  const cityPrices = car.deliveryZones.filter((zone) => zone.cityId);
+  const fixedCityPrices = cityPrices.length > 0;
+  const zones = fixedCityPrices ? cityPrices : car.deliveryZones;
   // Address-based delivery when the branch enables it; else legacy zones (if any).
-  const addressDelivery = car.branch.deliveryEnabled;
+  const addressDelivery = car.branch.deliveryEnabled && !fixedCityPrices;
   const deliveryAvailable = addressDelivery || zones.length > 0;
 
-  const deliveryReady = addressDelivery ? !!deliveryAddr : !!zoneId;
+  const deliveryReady = addressDelivery
+    ? !!deliveryAddr
+    : !!zoneId && (!fixedCityPrices || deliveryMeeting.trim().length >= 5);
   const datesReady = !!from && !!to && to > from;
   const quoteReady =
     datesReady &&
@@ -691,7 +696,15 @@ function BookingPanel({
             deliveryCityName: deliveryAddr.city,
             deliveryReference: deliveryReference.trim() || undefined,
           }
-        : { deliveryZoneId: zoneId }
+        : {
+            deliveryZoneId: zoneId,
+            ...(fixedCityPrices
+              ? {
+                  deliveryAddress: deliveryMeeting.trim(),
+                  deliveryReference: deliveryReference.trim() || undefined,
+                }
+              : {}),
+          }
       : {};
 
   // ONE body for the quote, the agreement preview and the request itself,
@@ -1011,19 +1024,54 @@ function BookingPanel({
             </div>
           ) : (
             <div className="space-y-1.5">
-              <Label htmlFor="bp-zone">Delivery zone</Label>
+              <Label htmlFor="bp-zone">
+                {fixedCityPrices
+                  ? "City or airport · delivery and collection"
+                  : "Delivery zone"}
+              </Label>
               <Select
                 id="bp-zone"
                 value={zoneId}
                 onChange={(e) => setZoneId(e.target.value)}
               >
-                <option value="">Select a zone</option>
+                <option value="">
+                  {fixedCityPrices
+                    ? "Select your city or airport"
+                    : "Select a zone"}
+                </option>
                 {zones.map((z) => (
                   <option key={z.id} value={z.id}>
                     {z.name} (+{formatMoneyCents(z.renterFeeCents)})
                   </option>
                 ))}
               </Select>
+              {fixedCityPrices ? (
+                <>
+                  <p className="text-xs text-muted-foreground">
+                    One charge includes delivery and collection. Choose the
+                    airport price if listed; it replaces the city price. Without
+                    a separate airport price, choose its city.
+                  </p>
+                  <Label htmlFor="bp-meeting">
+                    Delivery address / meeting point
+                  </Label>
+                  <Input
+                    id="bp-meeting"
+                    value={deliveryMeeting}
+                    maxLength={400}
+                    onChange={(e) => setDeliveryMeeting(e.target.value)}
+                    placeholder="Hotel and address, or airport meeting point"
+                  />
+                  <Label htmlFor="bp-reference">Reference (optional)</Label>
+                  <Input
+                    id="bp-reference"
+                    value={deliveryReference}
+                    maxLength={300}
+                    onChange={(e) => setDeliveryReference(e.target.value)}
+                    placeholder="Flight number, hotel entrance or arrival details"
+                  />
+                </>
+              ) : null}
             </div>
           )
         ) : null}
@@ -1143,7 +1191,8 @@ function BookingPanel({
               },
             }}
             disabled={
-              !legalReady || quoteQuery.isError ||
+              !legalReady ||
+              quoteQuery.isError ||
               consent.refreshing ||
               requestMutation.isPending ||
               Boolean(consent.uncertain) ||

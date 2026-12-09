@@ -187,7 +187,7 @@ const PAYOUT_FIELDS: FieldSpec[] = [
     name: "acceptanceAdvancePct",
     label: "Advance at acceptance",
     unit: "%",
-    hint: `Share of the subtotal paid to the host as soon as they accept, rather than at settlement. ${range("acceptanceAdvancePct")}; 0 disables it.`,
+    hint: `Share of the subtotal credited to the host after payment capture. Held funds cannot be withdrawn until their cancellation window closes. ${range("acceptanceAdvancePct")}; 0 disables it.`,
   },
 ];
 
@@ -538,7 +538,7 @@ function renderSection(
           <SwitchSetting
             name="stripePayoutsEnabled"
             label="Pay hosts through Stripe"
-            hint="Off means the weekly payout run only creates the request; an admin still moves the money by bank transfer and records the reference."
+            hint="Enable bank setup and self-service withdrawals through Stripe. Hosts choose when to withdraw released funds from Earnings. When off, new Stripe withdrawals are blocked and earnings stay in their wallets."
             form={form}
             changed={!!dirty.stripePayoutsEnabled}
           />

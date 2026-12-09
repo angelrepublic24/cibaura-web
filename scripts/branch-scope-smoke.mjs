@@ -221,6 +221,7 @@ const zones = load("src/app/agency/zones/page.tsx", {
   },
   "lucide-react": { Trash2: stub },
   "@/modules/agency/components/permission-gate": gate,
+  "@/modules/catalog/hooks/catalog.hook": { useCities: () => { queries++; return { data: [] }; } },
   "@/shared/utils/money": {},
   "@/shared/components/states": states,
   "@/shared/components/ui/button": { Button: stub },
@@ -239,7 +240,7 @@ for (const state of [
 ]) {
   permission = state;
   const html = renderToStaticMarkup(React.createElement(zones.default));
-  assert(!html.includes("Select a branch to manage"));
+  assert(!html.includes("Select the branch that will deliver the vehicle."));
   checks++;
   assert.equal(queries, 0);
   checks++;
@@ -247,11 +248,11 @@ for (const state of [
 permission = { can: (p) => p === "zones:manage" };
 assert(
   renderToStaticMarkup(React.createElement(zones.default)).includes(
-    "Select a branch to manage",
+    "Select the branch that will deliver the vehicle.",
   ),
 );
 checks++;
-assert.equal(queries, 1);
+assert.equal(queries, 3);
 checks++;
 // Calendar receives an overbroad response. Both grid and list must hide notes
 // and entries of other branches, including unknown car IDs.

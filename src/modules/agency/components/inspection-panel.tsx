@@ -641,8 +641,6 @@ function DraftEditor({
     resolver: zodResolver(inspectionDetailsSchema),
     defaultValues: toFormValues(inspection),
   });
-  const damageFlagged = form.watch("damageFlagged");
-
   // Both hooks own the cache (the save keeps the row's media, the submit
   // replaces the row and refreshes the booking); re-seeding this form from
   // what came back is its own business.
@@ -766,15 +764,11 @@ function DraftEditor({
 
         <div className="space-y-1.5">
           <Label htmlFor={`notes-${inspection.id}`}>
-            {damageFlagged ? "Damage notes" : "Notes (optional)"}
+            Notes (optional)
           </Label>
           <Textarea
             id={`notes-${inspection.id}`}
-            placeholder={
-              damageFlagged
-                ? "Where, what and how big — e.g. 10 cm scratch on the rear bumper, left side."
-                : "Anything worth recording about the car's condition."
-            }
+            placeholder="Describe any observations: unusual engine noise, A/C not cooling, a window not working, warning lights or visible damage."
             maxLength={INSPECTION_NOTES_MAX}
             disabled={busy}
             aria-invalid={!!fieldError("damageNotes")}

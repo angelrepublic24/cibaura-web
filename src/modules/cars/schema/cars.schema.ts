@@ -45,6 +45,8 @@ export const carDetailBranchWireSchema = z.object({
 
 /** An ACTIVE delivery zone of the branch, with the renter-facing fee. */
 export const carDeliveryZoneWireSchema = z.object({
+  cityId: z.string().nullable().optional(),
+  airportCode: z.string().nullable().optional(),
   id: z.string(),
   name: z.string(),
   renterFeeCents: z.number(),

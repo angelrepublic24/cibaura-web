@@ -43,7 +43,7 @@ function tierExplanation(
   if (tier === "late") {
     return policy
       ? `Your free-cancellation window has closed, so ${policy.lateCancellationRetentionPct}% of what you paid is retained and the rest is refunded.`
-      : "This is a late cancellation: part of the rental subtotal is retained and the rest is refunded.";
+      : "This is a late cancellation: part of the rental total is retained and the rest is refunded.";
   }
   if (quote.freeUntil) {
     return `Free cancellation — you are still before ${formatDateTime(quote.freeUntil)}, so the full amount is refunded.`;
@@ -186,7 +186,7 @@ export function CancelBookingDialog({
                 </div>
                 <div className="flex items-center justify-between">
                   <dt className="text-muted-foreground">
-                    Retained by {booking.agency.name}
+                Retained under the cancellation policy
                   </dt>
                   <dd
                     className={

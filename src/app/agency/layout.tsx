@@ -12,7 +12,7 @@ import {
   MapPin,
   Settings,
   Users,
-  Wallet,
+  ChartNoAxesCombined,
 } from "lucide-react";
 import { RoleGuard } from "@/shared/auth/guard";
 import { ConsoleShell } from "@/shared/components/console-shell";
@@ -43,8 +43,8 @@ const NAV: NavItem[] = [
   { href: "/agency/requests", label: "Requests", icon: Inbox, permission: "bookings:read" },
   { href: "/agency/walk-in", label: "Walk-in sale", icon: Store, permission: "bookings:handle" },
   { href: "/agency/branches", label: "Branches", icon: Building2, permission: "branches:manage" },
-  { href: "/agency/zones", label: "Delivery zones", icon: MapPin, permission: "zones:manage" },
-  { href: "/agency/wallet", label: "Wallet", icon: Wallet, permission: "wallet:view" },
+  { href: "/agency/zones", label: "Delivery prices", icon: MapPin, permission: "zones:manage" },
+  { href: "/agency/earnings", label: "Earnings", icon: ChartNoAxesCombined, permission: "wallet:view" },
   { href: "/agency/staff", label: "Staff", icon: Users, permission: "staff:manage" },
   { href: "/agency/settings", label: "Settings", icon: Settings, permission: "agency:settings" },
 ];

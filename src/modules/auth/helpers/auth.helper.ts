@@ -151,15 +151,15 @@ export function describeAgencyClosureBlocker(
       return {
         title: `${money ?? "Money"} left in your wallet`,
         body: "Withdraw it before you delete the account — closing the agency does not pay it out. Part of it may still be held until the rentals it came from are settled.",
-        href: "/agency/wallet",
-        linkLabel: "Open wallet",
+        href: "/agency/earnings",
+        linkLabel: "Open earnings",
       };
     case AGENCY_CLOSURE_BLOCKER_CODES.PENDING_PAYOUTS:
       return {
         title: `${n} ${n === 1 ? "payout" : "payouts"} on the way${money ? ` (${money})` : ""}`,
         body: "Wait until it lands in your bank account. We cannot close the agency while money is in transit to it.",
-        href: "/agency/wallet",
-        linkLabel: "Open wallet",
+        href: "/agency/earnings",
+        linkLabel: "Open earnings",
       };
     case AGENCY_CLOSURE_BLOCKER_CODES.HELD_DEPOSITS:
       return {

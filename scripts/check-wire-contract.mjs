@@ -14,7 +14,9 @@ const cars = load('src/modules/cars/schema/cars.schema.ts');
 const agency = load('src/modules/agency/schema/agency.schema.ts');
 const bookings = load('src/modules/bookings/schema/bookings.schema.ts');
 const auth = load('src/modules/auth/schema/auth.schema.ts');
+const bank = load('src/modules/agency/schema/bank-account.schema.ts');
 const cases = [[wire.carWireSchema, fixtures.car], [cars.carDetailWireSchema, fixtures.detail],
+  [bank.bankAccountSetupSchema, fixtures.bankSetup],
   [bookings.quoteWireSchema, fixtures.quote], [auth.customerProfileWireSchema, fixtures.user],
   ...fixtures.agencyCars.map(value => [agency.agencyCarWireSchema, value]),
   ...fixtures.payouts.map(value => [agency.payoutWireSchema, value])];

@@ -893,6 +893,20 @@ export function useRequestPayout() {
   });
 }
 
+export function useWithdraw() {
+  const qc = useQueryClient();
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: agencyKeys.wallet() });
+    void qc.invalidateQueries({ queryKey: agencyKeys.payouts() });
+    void qc.invalidateQueries({ queryKey: agencyKeys.earnings() });
+  };
+  return useMutation({
+    mutationFn: (input: { amountCents: number; withdrawalId: string }) => agencyService.withdraw(input.amountCents, input.withdrawalId),
+    onSuccess: refresh,
+    onError: refresh,
+  });
+}
+
 export function usePayoutAccount(enabled = true) {
   return useQuery({
     queryKey: agencyKeys.payoutAccount(),
@@ -907,8 +921,20 @@ export function usePayoutAccount(enabled = true) {
  */
 export function usePayoutOnboardingLink() {
   return useMutation({
-    mutationFn: () => agencyService.payoutAccountOnboardingLink(),
+    mutationFn: async (verification: { challengeId: string; code: string }) => {
+      const link = await agencyService.payoutAccountOnboardingLink(verification);
+      const url = new URL(link.url);
+      if (url.protocol !== "https:" || !(url.hostname === "stripe.com" || url.hostname.endsWith(".stripe.com"))) {
+        throw new Error("The payout provider returned an unsupported setup link.");
+      }
+      window.location.assign(url.href);
+      return link;
+    },
   });
+}
+
+export function usePayoutVerification() {
+  return useMutation({ mutationFn: (password: string) => agencyService.requestPayoutVerification(password) });
 }
 
 /** Re-read the recipient from Stripe (status, requirements, bank last4). */

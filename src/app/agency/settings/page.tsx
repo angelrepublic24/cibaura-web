@@ -3,9 +3,9 @@
 import { useAgencySettings } from "@/modules/agency/hooks/agency.hook";
 import {
   AgencyProfileForm,
-  PayoutBankDetailsForm,
 } from "@/modules/agency/components/agency-settings-form";
 import { HostAgreementCard } from "@/modules/agency/components/host-agreement-card";
+import { AgencySettingsNav } from "@/modules/agency/components/agency-settings-nav";
 import { PermissionGate } from "@/modules/agency/components/permission-gate";
 import { ErrorState, LoadingState } from "@/shared/components/states";
 
@@ -40,18 +40,18 @@ function SettingsBody() {
   const settings = query.data;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
+    <div className="w-full space-y-8">
       <div>
         <h1 className="font-display text-2xl text-foreground">Settings</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Your public profile, the conditions customers accept when they book,
-          your host agreement, and where your payouts go.
+          and your host agreement.
         </p>
       </div>
 
+      <AgencySettingsNav />
       <AgencyProfileForm settings={settings} />
       <HostAgreementCard />
-      <PayoutBankDetailsForm settings={settings} />
     </div>
   );
 }

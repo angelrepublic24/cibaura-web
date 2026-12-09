@@ -6,15 +6,11 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CreditCard, ExternalLink, RefreshCw } from "lucide-react";
 import {
   usePayoutAccount,
-  usePayoutOnboardingLink,
   useSyncPayoutAccount,
 } from "@/modules/agency/hooks/agency.hook";
 import { usePermission } from "@/modules/agency/hooks/agency.hook";
-import {
-  API_ERROR_CODES,
-  getApiErrorCode,
-  getErrorMessage,
-} from "@/shared/api/errors";
+import { getErrorMessage } from "@/shared/api/errors";
+import { BankAccountForm } from "./bank-account-form";
 import type { PayoutAccountDto } from "@/shared/types/domain";
 import { ErrorState, LoadingState } from "@/shared/components/states";
 import { PayoutAccountStatusBadge } from "@/shared/components/wallet-labels";
@@ -50,47 +46,29 @@ function humanizeRequirement(key: string): string {
   return key.replace(/[._]/g, " ");
 }
 
-function describeLinkError(error: unknown): string {
-  switch (getApiErrorCode(error)) {
-    case API_ERROR_CODES.PAYOUT_RAIL_DISABLED:
-      return "Stripe payouts are switched off on the platform right now. Manual bank transfers keep working.";
-    case API_ERROR_CODES.OWNER_ONLY:
-      return "Only the agency owner can set up Stripe payouts.";
-    case API_ERROR_CODES.PAYOUT_ACCOUNT_NOT_ACTIVE:
-      return "Your Stripe payout account is not active yet — finish the setup first.";
-    default:
-      return getErrorMessage(error, "Could not open the Stripe setup.");
-  }
-}
-
 const STATUS_COPY: Record<string, string> = {
   not_started:
-    "Connect a Dominican bank account through Stripe and every settlement is sent to it automatically after the dispute window — no manual payout requests.",
+    "Connect your Dominican bank account, then withdraw available funds whenever you choose. No admin approval is needed.",
   onboarding:
-    "Stripe still needs a few details before payouts can start. Continue where you left off.",
+    "Complete your bank details here. Withdrawals become available after the provider verifies your account.",
   restricted:
     "Stripe paused payouts to this account until the information below is provided.",
   active:
-    "Settlements are sent to your bank automatically. You can still request a manual payout of any remaining balance below.",
+    "Your bank account is verified. Withdraw available funds from Earnings and track the transfer until delivery is confirmed.",
   disabled:
     "Payouts to this account were disabled by the platform. Contact support to sort it out.",
 };
 
 const ACTION_LABEL: Record<string, string> = {
-  not_started: "Set up payouts",
-  onboarding: "Continue setup",
+  not_started: "Add bank account",
+  onboarding: "Complete bank details",
   restricted: "Update details",
   active: "Update bank details",
 };
 
 /**
- * "Payouts by Stripe" — the host's Stripe Global Payouts recipient
- * (ADR-0012). Reads `GET /agency/payout-account`; "Set up payouts" mints a
- * single-use onboarding link (owner + `wallet:withdraw`) and opens it in
- * the SAME tab. Stripe returns to `/agency/wallet?stripe=return` (done) or
- * `?stripe=refresh` (link expired): `return` triggers a `sync` so the card
- * reflects what Stripe now knows; the query param is then dropped from the
- * URL so a reload does not re-sync.
+ * Wallet bank status and the owner-only inline bank form (ADR-0016).
+ * Legacy hosted-onboarding return URLs still trigger a sync for older clients.
  *
  * Reads `useSearchParams` — mount inside a `<Suspense>` boundary.
  */
@@ -100,10 +78,13 @@ export function StripePayoutsCard() {
   const searchParams = useSearchParams();
   const { can, role } = usePermission();
   const stripeReturn = parseStripeReturn(searchParams.get("stripe"));
+  const [appReturn] = useState(
+    !!stripeReturn && searchParams.get("platform") === "app",
+  );
 
   const accountQuery = usePayoutAccount();
   const sync = useSyncPayoutAccount();
-  const link = usePayoutOnboardingLink();
+  const [editing, setEditing] = useState(false);
 
   // Handle the Stripe round-trip exactly once per page load: both outcomes
   // re-read the recipient (a `refresh` may still carry partial progress).
@@ -124,18 +105,27 @@ export function StripePayoutsCard() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <CreditCard className="h-4 w-4 text-primary" />
-            Payouts by Stripe
+            Bank account
           </CardTitle>
           {accountQuery.isSuccess ? (
             <PayoutAccountStatusBadge status={accountQuery.data.status} />
           ) : null}
         </div>
         <CardDescription>
-          Automatic settlement payouts to your bank, handled by Stripe. Paid
-          in Dominican pesos at Stripe&apos;s exchange rate.
+          Bank transfers handled by Stripe. Paid in Dominican pesos at
+          Stripe&apos;s exchange rate.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {appReturn ? (
+          <a
+            href="cibaura://agency/settings/wallet"
+            className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-primary"
+          >
+            Return to the Cibaura app
+            <ExternalLink className="h-4 w-4" />
+          </a>
+        ) : null}
         {notice === "return" ? (
           <p
             className="rounded-[var(--radius-sm)] border border-border bg-muted/60 p-3 text-sm text-muted-foreground"
@@ -144,7 +134,7 @@ export function StripePayoutsCard() {
             {sync.isPending
               ? "Welcome back — checking your Stripe setup…"
               : sync.isError
-                ? "We could not refresh your Stripe status automatically. Use \"Refresh status\" below."
+                ? 'We could not refresh your Stripe status automatically. Use "Refresh status" below.'
                 : "Stripe setup updated."}
           </p>
         ) : notice === "refresh" ? (
@@ -159,7 +149,10 @@ export function StripePayoutsCard() {
         ) : null}
 
         {accountQuery.isPending ? (
-          <LoadingState label="Loading Stripe payout status…" className="py-4" />
+          <LoadingState
+            label="Loading Stripe payout status…"
+            className="py-4"
+          />
         ) : accountQuery.isError ? (
           <ErrorState
             title="Could not load your Stripe payout status"
@@ -172,9 +165,9 @@ export function StripePayoutsCard() {
             account={accountQuery.data}
             canSetUp={role === "owner" && can("wallet:withdraw")}
             isOwner={role === "owner"}
-            onSetUp={() => link.mutate()}
-            settingUp={link.isPending}
-            linkError={link.isError ? describeLinkError(link.error) : null}
+            onSetUp={() => setEditing(true)}
+            settingUp={false}
+            linkError={null}
             onSync={() => sync.mutate()}
             syncing={sync.isPending}
             syncError={
@@ -184,6 +177,12 @@ export function StripePayoutsCard() {
             }
           />
         )}
+        {editing &&
+        role === "owner" &&
+        can("wallet:withdraw") &&
+        accountQuery.data?.onboardingAvailable ? (
+          <BankAccountForm onClose={() => setEditing(false)} />
+        ) : null}
       </CardContent>
     </Card>
   );
@@ -253,16 +252,16 @@ function AccountBody({
 
       {!account.onboardingAvailable ? (
         <p className="text-xs text-muted-foreground">
-          Stripe payouts are not enabled on this platform yet. Manual bank
-          transfers (below) keep working meanwhile.
+          Bank transfers are not enabled on this platform yet. Your available
+          earnings stay in your wallet.
         </p>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
         {showAction && canSetUp ? (
           <Button type="button" disabled={settingUp} onClick={onSetUp}>
-            <ExternalLink className="h-4 w-4" />
-            {settingUp ? "Opening Stripe…" : actionLabel}
+            <CreditCard className="h-4 w-4" />
+            {settingUp ? "Opening bank details…" : actionLabel}
           </Button>
         ) : null}
         <Button
@@ -272,7 +271,9 @@ function AccountBody({
           disabled={syncing}
           onClick={onSync}
         >
-          <RefreshCw className={syncing ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} />
+          <RefreshCw
+            className={syncing ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"}
+          />
           {syncing ? "Refreshing…" : "Refresh status"}
         </Button>
         {account.lastSyncedAt ? (
@@ -285,7 +286,7 @@ function AccountBody({
       {showAction && !canSetUp ? (
         <p className="text-xs text-muted-foreground">
           {isOwner
-            ? "You need the \"Withdraw money\" permission to set up payouts."
+            ? 'You need the "Withdraw money" permission to set up payouts.'
             : "Only the agency owner can set up or change Stripe payouts."}
         </p>
       ) : null}

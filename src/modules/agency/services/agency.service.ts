@@ -1,4 +1,9 @@
 import { Api } from "@/shared/api/client";
+import { z } from "zod";
+import {
+  bankAccountSetupSchema,
+  type BankAccountDraft,
+} from "../schema/bank-account.schema";
 import type {
   AgencyCancellationCover,
   AgencyCar,
@@ -402,9 +407,7 @@ class AgencyService {
    * A read with no side effects, so the host sees the figure BEFORE they
    * decide rather than on a wallet statement afterwards.
    */
-  async cancellationCover(
-    bookingId: string,
-  ): Promise<AgencyCancellationCover> {
+  async cancellationCover(bookingId: string): Promise<AgencyCancellationCover> {
     const res = await Api.get<unknown>(
       `/agency/requests/${encodeURIComponent(bookingId)}/cancellation-cover`,
     );
@@ -613,10 +616,7 @@ class AgencyService {
   }
 
   /** File a claim against the deposit within the dispute window. */
-  async fileClaim(
-    bookingId: string,
-    input: FileClaimInput,
-  ): Promise<ClaimDto> {
+  async fileClaim(bookingId: string, input: FileClaimInput): Promise<ClaimDto> {
     const res = await Api.post<unknown>(
       `/agency/requests/${encodeURIComponent(bookingId)}/claims`,
       fileClaimInputSchema.parse(input),
@@ -729,6 +729,15 @@ class AgencyService {
     return payoutWireSchema.parse(res.data);
   }
 
+  /** Start an automatic withdrawal; retries keep the same withdrawal id. */
+  async withdraw(amountCents: number, withdrawalId: string): Promise<Payout> {
+    const res = await Api.post<unknown>("/agency/wallet/withdrawals", {
+      amountCents,
+      withdrawalId,
+    });
+    return payoutWireSchema.parse(res.data);
+  }
+
   // ── Stripe payout account (ADR-0012) ──────────────────────────────────────
   // Onboarding is Stripe-hosted — the link is single-use and expires in ~10
   // minutes, so it is fetched on click and opened in the SAME tab; Stripe
@@ -740,10 +749,42 @@ class AgencyService {
     return payoutAccountWireSchema.parse(res.data);
   }
 
-  async payoutAccountOnboardingLink(): Promise<SignedUrlDto> {
+  async requestPayoutVerification(password: string) {
+    const res = await Api.post<unknown>("/agency/payout-account/verification", {
+      password,
+    });
+    return z
+      .object({
+        challengeId: z.string().uuid(),
+        expiresAt: z.string(),
+        emailMasked: z.string(),
+      })
+      .parse(res.data);
+  }
+
+  async bankAccountSetup() {
+    const res = await Api.get<unknown>("/agency/payout-account/bank-setup");
+    return bankAccountSetupSchema.parse(res.data);
+  }
+
+  async saveBankAccount(
+    input: BankAccountDraft & { challengeId: string; code: string },
+  ): Promise<PayoutAccountDto> {
+    const res = await Api.post<unknown>(
+      "/agency/payout-account/bank-account",
+      input,
+      { timeout: 90_000 },
+    );
+    return payoutAccountWireSchema.parse(res.data);
+  }
+
+  async payoutAccountOnboardingLink(verification: {
+    challengeId: string;
+    code: string;
+  }): Promise<SignedUrlDto> {
     const res = await Api.post<unknown>(
       "/agency/payout-account/onboarding-link",
-      {},
+      verification,
     );
     return signedUrlWireSchema.parse(res.data);
   }
@@ -918,7 +959,9 @@ function putToSignedUrl(
 
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable && event.total > 0) {
-        onProgress(Math.min(99, Math.round((event.loaded / event.total) * 100)));
+        onProgress(
+          Math.min(99, Math.round((event.loaded / event.total) * 100)),
+        );
       }
     };
     xhr.onload = () => {

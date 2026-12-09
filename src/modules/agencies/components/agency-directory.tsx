@@ -71,7 +71,7 @@ export function AgencyDirectory({
             Agencies
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Verified rent-a-car agencies — browse by city and rating.
+            Verified agencies based in your destination or offering delivery there. Browse by city and rating.
           </p>
         </div>
         {query.data ? (

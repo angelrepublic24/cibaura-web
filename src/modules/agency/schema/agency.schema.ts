@@ -252,6 +252,8 @@ export const branchWireSchema = z.object({
  * copy lives on `CarDetail.deliveryZones` with the commission folded in.
  */
 export const deliveryZoneFullWireSchema = z.object({
+  cityId: z.string().nullable().optional(),
+  airportCode: z.string().nullable().optional(),
   id: z.string(),
   branchId: z.string(),
   name: z.string(),
@@ -678,6 +680,8 @@ export const walkInBookingInputSchema = z.object({
 });
 
 export const createZoneInputSchema = z.object({
+  cityId: z.string().optional(),
+  airportCode: z.string().optional(),
   name: z.string(),
   feeCents: z.number(),
 });

@@ -139,7 +139,7 @@ function RefundSummary({
         "Cancelled within the free window — the full amount goes back to your card.";
       break;
     case "cancelled_late":
-      explanation = `Late cancellation: ${formatMoneyCents(settlement.retentionCents, currency)} was retained by the host under the cancellation policy and the rest is refunded.`;
+      explanation = `Late cancellation: ${formatMoneyCents(settlement.retentionCents, currency)} was retained under the cancellation policy and the rest is refunded.`;
       break;
     case "cancelled_by_host":
       explanation =
@@ -179,7 +179,7 @@ function RefundSummary({
         {settlement.retentionCents > 0 ? (
           <div className="flex items-center justify-between">
             <dt className="text-muted-foreground">
-              Retained by {booking.agency.name}
+              Retained under the cancellation policy
             </dt>
             <dd className="font-medium text-red-700">
               {formatMoneyCents(settlement.retentionCents, currency)}

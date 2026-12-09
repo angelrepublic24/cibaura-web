@@ -9,7 +9,8 @@
 
 // ---------------------------------------------------------------- identity
 
-export type Role = "customer" | "agency_owner" | "agency_staff" | "platform_admin";
+export type Role =
+  "customer" | "agency_owner" | "agency_staff" | "platform_admin";
 
 export interface User {
   id: string;
@@ -232,6 +233,8 @@ export interface Branch {
  * `renterFeeCents` (the same fee with the platform commission folded in).
  */
 export interface DeliveryZone {
+  cityId?: string | null;
+  airportCode?: string | null;
   id: string;
   branchId: string;
   /** e.g. "Cibao Airport", "Hotel zone". */
@@ -310,7 +313,11 @@ export type CarStatus = "draft" | "active" | "paused";
 
 // Per-car documents (ADR-0009): the vehicle registration ("matrícula") an
 // individual host must have verified before the car can go `active`.
-export const CAR_DOCUMENT_STATUSES = ["pending", "verified", "rejected"] as const;
+export const CAR_DOCUMENT_STATUSES = [
+  "pending",
+  "verified",
+  "rejected",
+] as const;
 export type CarDocumentStatus = (typeof CAR_DOCUMENT_STATUSES)[number];
 export const CAR_DOCUMENT_TYPE_REGISTRATION = "registration";
 
@@ -356,6 +363,12 @@ export interface CarEngine {
 }
 
 export interface Car {
+  deliveryOptions?: {
+    zoneId: string;
+    cityId: string;
+    cityName: string;
+    renterFeeCents: number;
+  }[];
   location: {
     city: { id: string; name: string; slug: string };
     region: { id: string; name: string; slug: string; kind: string } | null;
@@ -419,7 +432,13 @@ export interface CarDetail extends Car {
     deliveryMaxKm: number | null;
   };
   /** Active delivery zones of the car's branch (id/name/renter fee only). */
-  deliveryZones: { id: string; name: string; renterFeeCents: number }[];
+  deliveryZones: {
+    id: string;
+    name: string;
+    renterFeeCents: number;
+    cityId?: string | null;
+    airportCode?: string | null;
+  }[];
   /** Security deposit held at check-in (car -> agency -> platform), cents. */
   depositCents: number;
   /**
@@ -739,11 +758,7 @@ export interface BookingWithPayment extends Booking {
  * the three creation outcomes.
  */
 export type PaymentLifecycleStatus =
-  | BookingPaymentStatus
-  | "captured"
-  | "voided"
-  | "refunded"
-  | "capture_failed";
+  BookingPaymentStatus | "captured" | "voided" | "refunded" | "capture_failed";
 
 export interface BookingDetailPayment {
   status: PaymentLifecycleStatus;
@@ -801,10 +816,7 @@ export interface OccupancyEntry {
  * `AgencyVerificationStatus` (no "unverified" there — an application always exists).
  */
 export type CustomerVerificationStatus =
-  | "unverified"
-  | "pending"
-  | "verified"
-  | "rejected";
+  "unverified" | "pending" | "verified" | "rejected";
 
 /** The four required identity photos (front/back of ID + driver's license). */
 export const CUSTOMER_DOCUMENT_TYPES = [
@@ -1155,7 +1167,8 @@ export const CONTRACT_TEMPLATE_STATUSES = [
   "published",
   "archived",
 ] as const;
-export type ContractTemplateStatus = (typeof CONTRACT_TEMPLATE_STATUSES)[number];
+export type ContractTemplateStatus =
+  (typeof CONTRACT_TEMPLATE_STATUSES)[number];
 
 /** `GET /legal/contracts/:kind` / the `current` block of the host agreement. */
 export interface ContractTemplatePublicDto {
@@ -1485,4 +1498,22 @@ export interface Paginated<T> {
   total: number;
   page: number;
   pageSize: number;
+}
+
+/** Owner-only country-specific bank setup metadata; no full credentials. */
+export interface BankAccountField {
+  key: string;
+  label: string;
+  minLength: number;
+  maxLength: number;
+  pattern: string;
+  placeholder: string;
+}
+export interface BankAccountSetup {
+  country: "DO";
+  currency: "DOP";
+  entityType: "company" | "individual";
+  identityNumberOnFile: boolean;
+  identityDefaults: { legalName: string; addressLine1: string };
+  fields: BankAccountField[];
 }

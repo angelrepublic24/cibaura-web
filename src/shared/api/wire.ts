@@ -53,6 +53,7 @@ export const carStatusSchema = z.enum(["draft", "active", "paused"]);
 
 /** A car as every public and private listing returns it. */
 export const carWireSchema = z.object({
+  deliveryOptions: z.array(z.object({ zoneId: z.string(), cityId: z.string(), cityName: z.string(), renterFeeCents: z.number().int() })).optional(),
   location: z.object({
     city: z.object({ id: z.string(), name: z.string(), slug: z.string() }),
     region: z
