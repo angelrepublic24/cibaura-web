@@ -649,11 +649,11 @@ await check(
   "Actual booking callback routes consent conflicts to fresh review and ambiguous results to status checking only",
   async () => {
     const source = fs.readFileSync(
-      "src/modules/cars/components/car-detail.tsx",
+      "src/modules/bookings/components/booking-panel.tsx",
       "utf8",
     );
     const ast = ts.createSourceFile(
-      "car-detail.tsx",
+      "booking-panel.tsx",
       source,
       ts.ScriptTarget.Latest,
       true,

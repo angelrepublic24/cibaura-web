@@ -229,7 +229,7 @@ await check("Booking polling requires explicit live authorization and rejects fa
   }
 });
 await check("Actual booking submit callback sends selected card and signed quote once; outdated terms require fresh consent", async () => {
-  const file = "src/modules/cars/components/car-detail.tsx";
+  const file = "src/modules/bookings/components/booking-panel.tsx";
   const ast = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   let submit;
   function visit(node) {

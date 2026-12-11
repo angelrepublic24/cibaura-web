@@ -47,7 +47,7 @@ export interface ModerationGate {
  * guests: a car listing or a storefront with no way to report it reads as a
  * platform with no moderation at all. Pressing one sends the guest to log in
  * and brings them back to the page they were on — the idiom already used by
- * the booking panel in `modules/cars/components/car-detail.tsx`.
+ * the booking panel in `modules/bookings/components/booking-panel.tsx`.
  *
  * "Signed in" is NOT the same question as "may moderate", which is why this
  * returns two things. The backend's `ModerationController` is

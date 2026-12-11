@@ -35,6 +35,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run lint:suppressions
+      - run: npm run check:architecture
       - run: npm run build:ci
       - run: npm run smoke
       - run: node scripts/standalone-smoke.mjs
