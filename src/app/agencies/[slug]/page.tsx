@@ -68,7 +68,7 @@ export default async function AgencyProfilePage({
   ]);
   if (reviews) client.setQueryData(agencyProfileKeys.reviews(slug, 1), reviews);
   return (
-    <div className="marketplace-shell py-8">
+    <div className="marketplace-shell py-4 sm:py-6">
       <AgencyJsonLd agency={agency} reviews={reviews?.items ?? []} />
       <BreadcrumbJsonLd
         items={[

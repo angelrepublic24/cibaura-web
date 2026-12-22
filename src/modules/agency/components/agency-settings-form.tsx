@@ -359,9 +359,9 @@ export function AgencyProfileForm({ settings }: { settings: AgencySettings }) {
                 <BrandingPreview
                   src={bannerUrl}
                   show={!!bannerUrl && !errors.bannerUrl}
-                  className="h-28 w-full object-cover"
+                  className="aspect-[4/1] w-full object-cover object-bottom"
                   placeholder={
-                    <div className="flex h-28 w-full items-center justify-center bg-gradient-to-r from-accent-soft to-muted">
+                    <div className="flex aspect-[4/1] w-full items-center justify-center bg-gradient-to-r from-accent-soft to-muted">
                       <ImageIcon className="h-6 w-6 text-muted-foreground" />
                     </div>
                   }

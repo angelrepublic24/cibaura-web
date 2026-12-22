@@ -7,11 +7,13 @@ import { isOptimizableImage } from "@/shared/config/media";
 import { useRouter } from "next/navigation";
 import { BadgeCheck, Building2, CarFront, Clock, MapPin } from "lucide-react";
 import { useAgencyCars, useAgencyProfile, useAgencyReviews } from "@/modules/agencies/hooks/agencies.hook";
-import type { AgencyCarsFilters, AgencyCarsSort, Review } from "@/modules/agencies/types/agencies.types";
+import type { AgencyCarsFilters, AgencyCarsSort, AgencyPublicProfile, Review } from "@/modules/agencies/types/agencies.types";
 import { agencyCarFiltersToSearchParams } from "@/modules/agencies/helpers/agencies-filters.helper";
 import { PrivateHostBadge } from "@/modules/agencies/components/private-host-badge";
+import { AgencyCover } from "@/modules/agencies/components/agency-cover";
 import { CarCard } from "@/modules/cars/components/car-card";
-import { CarFiltersPanel } from "@/modules/cars/components/car-filters-panel";
+import { CarFiltersPanel, countCarFilters } from "@/modules/cars/components/car-filters-panel";
+import { MarketplaceFilters } from "@/shared/components/marketplace-filters";
 import { StarRating } from "@/shared/components/star-rating";
 import { ReportAgencyButton } from "@/modules/moderation/components/report-agency-button";
 import { FavoriteButton } from "@/shared/components/favorite-button";
@@ -97,32 +99,25 @@ export function AgencyProfile({
         agencyId={agency.id}
       />
 
-      <div className="marketplace-sidebar-layout mt-10">
+      <div className="marketplace-sidebar-layout mt-5 max-lg:gap-3">
         <aside>
-          {/* The SAME faceted filter panel as the car search. Branch + sort are
-              separate axes, not vehicle facets — preserve them across the
-              panel's Apply / Clear all so the location choice isn't lost. */}
-          <CarFiltersPanel
-            filters={filters}
-            onApply={(f) =>
-              applyFilters({
-                ...f,
-                branchId: filters.branchId,
-                sort: filters.sort
-              })
-            }
-          />
+          <MarketplaceFilters count={countCarFilters(filters)}>
+            {(close) => (
+              <CarFiltersPanel
+                filters={filters}
+                onApply={(next) => {
+                  // Applying or clearing vehicle filters preserves location and order.
+                  applyFilters({ ...next, branchId: filters.branchId, sort: filters.sort });
+                  close();
+                }}
+              />
+            )}
+          </MarketplaceFilters>
         </aside>
-        <section className="space-y-4">
-          {agency.branches.length > 1 ? (
-            <LocationPicker
-              branches={agency.branches}
-              value={filters.branchId}
-              onChange={(branchId) => applyFilters({ ...filters, branchId })}
-            />
-          ) : null}
+        <section>
           <AgencyCarsGrid
             slug={slug}
+            branches={agency.branches}
             filters={filters}
             onApply={applyFilters}
             onPage={goToPage}
@@ -141,24 +136,20 @@ function LocationPicker({
   value,
   onChange
 }: {
-  branches: {
-    id: string;
-    name: string;
-    city: { id: string; name: string } | null;
-  }[];
+  branches: AgencyPublicProfile["branches"];
   value?: string;
   onChange: (branchId: string | undefined) => void;
 }) {
   const tr = useTranslate();
   return (
-    <div className="flex items-center gap-2 rounded-[var(--radius)] border border-border bg-surface p-3 shadow-sm">
-      <MapPin className="h-4 w-4 shrink-0 text-primary" />
-      <Label htmlFor="ap-branch" className="whitespace-nowrap text-sm">
+    <div className="relative order-first w-full min-w-0 sm:order-none sm:w-64 sm:max-w-[42%]">
+      <MapPin aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-primary" />
+      <Label htmlFor="ap-branch" className="sr-only">
         {tr("Location")}
       </Label>
       <Select
         id="ap-branch"
-        className="h-9"
+        className="h-11 truncate pl-9 text-base sm:h-10 sm:text-sm"
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value || undefined)}
       >
@@ -204,48 +195,37 @@ function AgencyHeader({
   agencyId: string;
 }) {
   const tr = useTranslate();
+  const [failedLogo, setFailedLogo] = useState<string | null>(null);
   return (
     <header className="overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-sm">
-      {/* Storefront banner: the agency's cover image when set, otherwise the
-          warm gradient strip (unchanged for agencies without one). */}
-      {bannerUrl ? (
-        <div className="relative h-24 md:h-28">
-          <Image
-            src={bannerUrl}
-            unoptimized={!isOptimizableImage(bannerUrl)}
-            alt=""
-            fill
-            sizes="100vw"
-            className="object-cover"
-            priority
-          />
-        </div>
-      ) : (
-        <div className="h-24 bg-gradient-to-r from-accent-soft to-muted md:h-28" />
-      )}
-      <div className="relative z-10 px-6 pb-6">
-        <div className="-mt-10 flex flex-wrap items-end gap-4">
-          <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-[var(--radius)] border border-border bg-surface shadow-sm">
-            {logoUrl ? (
+      <AgencyCover src={bannerUrl} variant="profile" />
+      <div className="px-4 pb-4 sm:px-6 sm:pb-5">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-5 gap-y-3 md:grid-cols-[auto_minmax(0,1fr)_auto]">
+          {/* Only the logo crosses the edge of the cover. */}
+          <div className="relative -mt-3 flex size-16 items-center justify-center overflow-hidden rounded-2xl border-4 border-surface bg-surface shadow-sm ring-1 ring-border sm:-mt-5 sm:size-20 md:-mt-7 md:size-24">
+            {logoUrl && logoUrl !== failedLogo ? (
               <Image
                 src={logoUrl}
                 unoptimized={!isOptimizableImage(logoUrl)}
-                alt={name}
-                width={80}
-                height={80}
-                className="h-full w-full object-cover"
+                alt=""
+                width={96}
+                height={96}
+                onError={() => setFailedLogo(logoUrl)}
+                className="size-full object-contain"
               />
             ) : (
-              <CarFront className="h-9 w-9 text-muted-foreground" />
+              <CarFront aria-hidden className="size-8 text-primary" />
             )}
           </div>
-          <div className="flex-1 pb-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-3xl text-foreground">{name}</h1>
+          <div className="col-span-2 row-start-2 min-w-0 md:col-span-1 md:col-start-2 md:row-start-1 md:pt-4">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <h1 className="font-display min-w-0 text-2xl text-foreground [overflow-wrap:anywhere] sm:text-3xl">
+                {name}
+              </h1>
               <VerificationBadge status={verificationStatus} />
               <PrivateHostBadge kind={kind} />
             </div>
-            <div className="mt-1.5">
+            <div className="mt-2 flex">
               {reviewCount > 0 ? (
                 <a
                   href="#agency-reviews"
@@ -259,36 +239,37 @@ function AgencyHeader({
               )}
             </div>
           </div>
-          <div className="mb-1 ml-auto flex items-center gap-2">
-            <FavoriteButton agencyId={agencyId} />
+          <div className="col-start-2 row-start-1 flex items-center gap-2 pt-3 md:col-start-3 md:pt-4">
+            <FavoriteButton agencyId={agencyId} className="size-10" />
             {/* Visible to guests too — see `ReportAgencyButton`. */}
-            <ReportAgencyButton agencyId={agencyId} agencyName={name} />
+            <ReportAgencyButton agencyId={agencyId} agencyName={name} className="size-10" />
           </div>
         </div>
 
         {description ? (
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
             {description}
           </p>
         ) : null}
 
         {/* Footprint stats. */}
-        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <CarFront className="h-4 w-4 text-primary" />
-            <span className="font-medium text-foreground">{carCount}</span>{" "}{tr("cars")}
+            <span className="font-medium text-foreground">{carCount}</span>{" "}
+            {carCount === 1 ? tr("car") : tr("cars")}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <Building2 className="h-4 w-4 text-primary" />
             <span className="font-medium text-foreground">
               {branchCount}
             </span>{" "}
-            {tr("branch")}{branchCount === 1 ? "" : "es"}
+            {branchCount === 1 ? tr("branch") : tr("branches")}
           </span>
           {cities.length > 0 ? (
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="h-4 w-4 text-primary" />
-              {cities.map((c) => c.name).join(", ")}
+            <span className="inline-flex min-w-0 items-center gap-1.5">
+              <MapPin className="h-4 w-4 shrink-0 text-primary" />
+              <span className="[overflow-wrap:anywhere]">{cities.map((c) => c.name).join(", ")}</span>
             </span>
           ) : null}
         </div>
@@ -330,11 +311,13 @@ const SORTS: { value: AgencyCarsSort; label: string }[] = [
 
 function AgencyCarsGrid({
   slug,
+  branches,
   filters,
   onApply,
   onPage
 }: {
   slug: string;
+  branches: AgencyPublicProfile["branches"];
   filters: AgencyCarsFilters;
   onApply: (next: AgencyCarsFilters) => void;
   onPage: (page: number) => void;
@@ -349,25 +332,31 @@ function AgencyCarsGrid({
 
   return (
     <div>
-      {/* Toolbar: result count + sort. */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
-        <p className="text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-4">
+        <p className="mr-auto shrink-0 text-sm text-muted-foreground">
           {query.data ? (
             <>
-              <span className="font-medium text-foreground">{total}</span>{" "}{tr("car")}
-              {total === 1 ? "" : "s"}
+              <span className="font-medium text-foreground">{total}</span>{" "}
+              {total === 1 ? tr("car") : tr("cars")}
             </>
           ) : (
             tr("Cars")
           )}
         </p>
-        <div className="flex items-center gap-2">
-          <Label htmlFor="af-sort" className="normal-case">
+        {branches.length > 1 ? (
+          <LocationPicker
+            branches={branches}
+            value={filters.branchId}
+            onChange={(branchId) => onApply({ ...filters, branchId })}
+          />
+        ) : null}
+        <div className="flex min-w-0 items-center gap-2">
+          <Label htmlFor="af-sort" className="sr-only normal-case sm:not-sr-only">
             {tr("Sort")}
           </Label>
           <Select
             id="af-sort"
-            className="h-9 w-auto"
+            className="h-11 w-auto min-w-0 max-w-[60vw] truncate text-base sm:h-10 sm:max-w-52 sm:text-sm"
             value={filters.sort ?? ""}
             onChange={(e) =>
               onApply({

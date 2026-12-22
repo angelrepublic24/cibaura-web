@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { isOptimizableImage } from "@/shared/config/media";
 import { ArrowUpRight, Building2, Car as CarIcon, MapPin } from "lucide-react";
+import { AgencyCover } from "@/modules/agencies/components/agency-cover";
 import type { AgencyPublicProfile } from "@/modules/agencies/types/agencies.types";
 import { PrivateHostBadge } from "@/modules/agencies/components/private-host-badge";
 import { StarRating } from "@/shared/components/star-rating";
@@ -28,20 +29,7 @@ export function AgencyPublicCard({ agency }: { agency: AgencyPublicProfile }) {
         className="group block h-full rounded-[var(--radius)]"
       >
         <Card className="flex h-full flex-col overflow-hidden rounded-[20px] transition-colors group-hover:border-border-strong">
-          <div className="relative aspect-[2.55] w-full shrink-0 overflow-hidden bg-gradient-to-tr from-navy via-primary to-sky-500">
-            {agency.bannerUrl ? (
-              <Image
-                src={agency.bannerUrl}
-                alt=""
-                fill
-                sizes="(max-width: 760px) 94vw, 30vw"
-                unoptimized={!isOptimizableImage(agency.bannerUrl)}
-                className="object-cover transition-transform group-hover:scale-105"
-              />
-            ) : (
-              <Building2 aria-hidden className="absolute right-8 -bottom-4 size-28 text-white/15" />
-            )}
-          </div>
+          <AgencyCover src={agency.bannerUrl} variant="card" />
           <CardContent className="relative flex flex-1 flex-col gap-3 p-5 pt-3">
             <div className="flex min-h-[4.25rem] items-center gap-3">
               <div className="relative -mt-9 size-14 shrink-0 overflow-hidden rounded-2xl border-[3px] border-surface bg-muted shadow-sm">
