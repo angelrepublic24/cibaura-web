@@ -464,7 +464,7 @@ function MonthGrid({
                 {inMonth && (
                   <button
                     type="button"
-                    aria-label={"Schedule for " + formatIsoDate(iso, tr.language)}
+                    aria-label={tr("Schedule for {0}", formatIsoDate(iso, tr.language))}
                     aria-pressed={day === iso}
                     onClick={() => setDay(iso)}
                     className="absolute inset-0 z-10 cursor-pointer rounded-lg hover:ring-1 hover:ring-inset hover:ring-primary/40 focus-visible:outline-offset-[-3px]"

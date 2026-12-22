@@ -20,6 +20,15 @@ for (const key of [
   "Cancel booking", "Retained amount", "Security deposit", "Clear filters",
 ]) assert.notEqual(spanishCopy(key), key, key);
 
+assert.equal(spanishCopy("Open workspace menu"), "Abrir menú de trabajo");
+assert.equal(spanishCopy("Close workspace menu"), "Cerrar menú de trabajo");
+assert.equal(spanishCopy("Schedule for {0}", "22 dic"), "Agenda del 22 dic");
+assert.equal(spanishCopy("Show photo {0}", 2), "Mostrar foto 2");
+assert.equal(spanishCopy("Photos of {0}", "Home"), "Fotos de Home");
+assert.equal(spanishCopy("No photos or videos were attached."), "No se adjuntaron fotos ni videos.");
+assert.equal(spanishCopy("Inspect the vehicle at return"), "Revisa el vehículo al recibirlo");
+assert.equal(spanishCopy("Inspect the vehicle at pickup"), "Revisa el vehículo al entregarlo");
+
 const base = {
   tier: "free", isLate: false, freeUntil: "2026-12-22T16:00:00Z", currency: "USD",
   refundCents: 17250, retainedCents: 0,

@@ -103,6 +103,14 @@ export function AgencyBookingDetail({ bookingId }: { bookingId: string }) {
         ? "Check-out"
         : null;
 
+  const inspectionHint = !can("bookings:handle")
+    ? tr("View vehicle inspection")
+    : booking.state === "accepted" && booking.handover.codeRequired && !booking.handover.confirmedAt
+      ? tr("Handover code and vehicle inspection")
+      : booking.state === "active"
+        ? tr("Inspect the vehicle at return")
+        : tr("Inspect the vehicle at pickup");
+
   return (
     <div className="space-y-6">
       <Link
@@ -156,9 +164,7 @@ export function AgencyBookingDetail({ bookingId }: { bookingId: string }) {
               <span className="min-w-0">
                 <strong className="block text-xl">{tr(phase)}</strong>
                 <span className="text-sm text-blue-100">
-                  {can("bookings:handle")
-                    ? tr("Handover code and vehicle inspection")
-                    : tr("View vehicle inspection")}
+                  {inspectionHint}
                 </span>
               </span>
               <span className="rounded-xl bg-cyan-300 px-4 py-2 text-sm font-semibold text-primary">

@@ -286,8 +286,8 @@ function PhotoGallery({ photos, alt }: { photos: string[]; alt: string }) {
   }
   return (
     <section
-      aria-label={alt + " photos"}
-      aria-roledescription={count > 1 ? "carousel" : undefined}
+      aria-label={tr("Photos of {0}", alt)}
+      aria-roledescription={count > 1 ? tr("carousel") : undefined}
       onKeyDown={(e) => {
         if (count < 2 || (e.key !== "ArrowRight" && e.key !== "ArrowLeft"))
           return;
@@ -328,7 +328,7 @@ function PhotoGallery({ photos, alt }: { photos: string[]; alt: string }) {
                 <Image
                   src={src}
                   unoptimized={!isOptimizableImage(src)}
-                  alt={alt + " · " + (i + 1) + " of " + count}
+                  alt={tr("{0} · {1} of {2}", alt, i + 1, count)}
                   fill
                   draggable={false}
                   sizes="(max-width: 1023px) calc(100vw - 32px), calc(92vw - 420px)"
@@ -393,7 +393,7 @@ function PhotoGallery({ photos, alt }: { photos: string[]; alt: string }) {
             <button
               type="button"
               key={src}
-              aria-label={"Show photo " + (i + 1)}
+              aria-label={tr("Show photo {0}", i + 1)}
               aria-pressed={active === i}
               onClick={() => show(i)}
               className={cn(

@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
  */
 export function InspectionMediaGrid({
   media,
-  emptyLabel = "No photos or videos were attached.",
+  emptyLabel,
   className,
 }: {
   media: InspectionMediaDto[];
@@ -33,7 +33,7 @@ export function InspectionMediaGrid({
   const items = [...media].sort((a, b) => a.position - b.position);
 
   if (items.length === 0) {
-    return <p className={cn("text-sm text-muted-foreground", className)}>{emptyLabel}</p>;
+    return <p className={cn("text-sm text-muted-foreground", className)}>{emptyLabel ?? tr("No photos or videos were attached.")}</p>;
   }
 
   return (
@@ -45,7 +45,7 @@ export function InspectionMediaGrid({
               type="button"
               onClick={() => setOpenIndex(i)}
               className="group relative block aspect-square w-full overflow-hidden rounded-[var(--radius-sm)] border border-border bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-              aria-label={tr("Open {0} — {1}", item.kind, tr(mediaLabelText(item.label)))}
+              aria-label={tr("Open {0} — {1}", tr(item.kind), tr(mediaLabelText(item.label)))}
             >
               <MediaThumb item={item} />
               <span className="absolute inset-x-0 bottom-0 truncate bg-navy/60 px-1.5 py-0.5 text-left text-[11px] text-cream">

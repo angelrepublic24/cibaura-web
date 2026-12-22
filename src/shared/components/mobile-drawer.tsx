@@ -41,7 +41,6 @@ export function MobileDrawer({
     s.status === "authenticated" ? s.user : null,
   );
   const t = useMenuText();
-  const label = workspace ? tr("workspace menu") : tr("account menu");
   useEffect(() => {
     const media = window.matchMedia("(min-width:48rem)");
     function dismiss() {
@@ -78,7 +77,7 @@ export function MobileDrawer({
       <button
         type="button"
         ref={trigger}
-        aria-label={"Open " + label}
+        aria-label={workspace ? tr("Open workspace menu") : tr("Open account menu")}
         aria-haspopup="dialog"
         aria-expanded={expanded}
         aria-controls={drawerId}
@@ -111,7 +110,7 @@ export function MobileDrawer({
             <div className="min-w-0 flex-1">{identity}</div>
             <button
               type="button"
-              aria-label={"Close " + label}
+              aria-label={workspace ? tr("Close workspace menu") : tr("Close account menu")}
               data-close
               onClick={() => drawer.current?.close()}
               className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-muted text-primary hover:bg-accent-soft"

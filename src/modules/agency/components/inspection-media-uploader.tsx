@@ -147,7 +147,7 @@ export function InspectionMediaUploader({
                   <FilePickButton
                     accept={PHOTO_ACCEPT}
                     label={
-                      "Add " + mediaLabelText(label).toLowerCase() + " photo"
+                      tr("Add {0} photo", tr(mediaLabelText(label)).toLowerCase())
                     }
                     icon="photo"
                     disabled={disabled}
@@ -354,7 +354,7 @@ function UploadedTile({
         type="button"
         onClick={onOpen}
         className="relative block aspect-[4/3] w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-        aria-label={tr("Open {0} — {1}", media.kind, tr(mediaLabelText(media.label)))}
+        aria-label={tr("Open {0} — {1}", tr(media.kind), tr(mediaLabelText(media.label)))}
       >
         {!media.url || broken ? (
           <span className="flex h-full w-full flex-col items-center justify-center gap-1 text-muted-foreground">

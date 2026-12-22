@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { CarFront } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -15,10 +18,11 @@ export function CarPhotoPlaceholder({
   label?: string;
   className?: string;
 }) {
+  const tr = useTranslate();
   return (
     <div
       role="img"
-      aria-label={label ?? "No photos yet"}
+      aria-label={label ?? tr("No photos yet")}
       className={cn(
         "absolute inset-0 flex flex-col items-center justify-center gap-2",
         "bg-gradient-to-br from-muted via-muted/70 to-primary/10",

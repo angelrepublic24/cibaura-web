@@ -688,7 +688,7 @@ function EvidenceTile({
         checked={checked}
         disabled={disabled}
         onChange={onToggle}
-        aria-label={`${mediaLabelText(media.label)} ${media.kind}`}
+        aria-label={tr("Select {0} — {1}", tr(media.kind), tr(mediaLabelText(media.label)))}
       />
       {!media.url || broken ? (
         <span className="flex h-full w-full items-center justify-center text-muted-foreground">
