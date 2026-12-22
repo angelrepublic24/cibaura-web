@@ -282,7 +282,7 @@ export default function TermsPage() {
         <p>
           These Terms are governed by the laws of the {LEGAL.jurisdiction}.
           Any dispute arising from these Terms or from the use of the
-          Platform is subject to the exclusive jurisdiction of the courts of
+          Platform is subject to the exclusive jurisdiction of the courts of{" "}
           {LEGAL.disputeForum}, without prejudice to any
           mandatory consumer-protection rules that apply to you.
         </p>
