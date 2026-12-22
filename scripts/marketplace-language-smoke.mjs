@@ -87,6 +87,8 @@ await Promise.all([ok.submit(), ok.submit()]);
 assert.deepEqual(ok.posts, ["test"]);
 const rejected = dialog({ available: false });
 assert.equal(rejected.disabled, true);
+assert.match(text(rejected.result), /No pudimos calcular tu reembolso/);
+assert.doesNotMatch(text(rejected.result), /Offline/);
 await rejected.submit();
 assert.deepEqual(rejected.posts, []);
 for (const options of [

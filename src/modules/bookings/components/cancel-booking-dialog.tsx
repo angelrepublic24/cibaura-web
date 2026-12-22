@@ -176,9 +176,8 @@ export function CancelBookingDialog({
               </div>
             ) : quoteQuery.isError ? (
               <div className="space-y-2">
-                <p className="text-sm text-red-700">
-                  {tr("We could not calculate your refund right now.")}{" "}
-                  {getErrorMessage(quoteQuery.error, "")}
+                <p role="alert" className="text-sm text-red-700">
+                  {tr("We could not calculate your refund right now.")}
                 </p>
                 <Button
                   type="button"
