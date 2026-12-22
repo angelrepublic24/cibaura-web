@@ -482,12 +482,12 @@ function InspectionFacts({ inspection }: { inspection: InspectionDto }) {
           value={
             inspection.odometerKm !== null
               ? `${inspection.odometerKm.toLocaleString("en-US")} km`
-              : "Not recorded"
+              : tr("Not recorded")
           }
         />
         <Fact
           label={tr("Fuel level")}
-          value={fuelLevelText(inspection.fuelLevelEighths)}
+          value={tr(fuelLevelText(inspection.fuelLevelEighths))}
         />
         <Fact
           label={tr("Damage")}
@@ -730,7 +730,10 @@ function DraftEditor({
     booking.deposit != null &&
     booking.deposit.status !== "held" &&
     booking.deposit.status !== "waived";
-  const canSubmit = shotsReady && !uploads.inFlight && !busy;
+  const filesFailed = uploads.rows.some((file) => file.status === "error");
+  const filesUpdating = uploads.inFlight || uploads.removingUploadedId != null;
+  const filesReady = shotsReady && !filesUpdating && !filesFailed;
+  const canSubmit = filesReady && !busy;
 
   const fieldError = (name: keyof InspectionDetailsFormValues) =>
     form.formState.errors[name]?.message;
@@ -742,12 +745,12 @@ function DraftEditor({
         className="sticky top-0 z-20 -mx-1 grid grid-cols-3 rounded-2xl border border-border bg-surface p-1 shadow-sm md:hidden"
       >
         {[
-          ["readings", "Readings"],
+          ["readings", tr("Readings")],
           [
             "photos",
-            "Photos " + uploadedShots + "/" + REQUIRED_INSPECTION_LABELS.length,
+            tr("Photos") + " " + uploadedShots + "/" + REQUIRED_INSPECTION_LABELS.length,
           ],
-          ["review", "Review"],
+          ["review", tr("Review")],
         ].map(([section, text]) => (
           <button
             key={section}
@@ -829,7 +832,9 @@ function DraftEditor({
             <span className="block text-muted-foreground">
               {isCheckin
                 ? tr("Note every existing mark now — the customer is not liable for what is recorded here.")
-                : tr("Flagging keeps the customer's deposit on hold so you can file a claim during the dispute window.")}
+                : booking.deposit?.status === "held"
+                  ? tr("Flagging keeps the customer's deposit on hold so you can file a claim during the dispute window.")
+                  : tr("Describe any new damage and attach photos. This booking has no active deposit hold.")}
             </span>
           </span>
         </label>
@@ -900,15 +905,16 @@ function DraftEditor({
               : ""}
           </Check>
           <Check done={shotsReady}>
-            {tr("Required shots uploaded (")}{uploadedShots}/
-            {tr(REQUIRED_INSPECTION_LABELS.length)})
+            {tr("Required photos uploaded ({0}/{1})", uploadedShots, REQUIRED_INSPECTION_LABELS.length)}
           </Check>
-          <Check done={!uploads.inFlight}>
-            {uploads.inFlight
-              ? tr("Uploads still in progress")
-              : tr("All uploads finished")}
-          </Check>
-          {isCheckin && booking.deposit != null ? (
+          {(filesUpdating || filesFailed || shotsReady) && (
+            <Check done={filesReady}>
+              {filesFailed
+                ? tr("Retry or remove failed files before submitting.")
+                : filesUpdating ? tr("Updating files…") : tr("All uploads finished")}
+            </Check>
+          )}
+          {isCheckin && booking.deposit != null && booking.deposit.status !== "waived" ? (
             <Check done={!depositBlocking}>
               {depositBlocking
                 ? tr("Security deposit not held yet — see the deposit card")

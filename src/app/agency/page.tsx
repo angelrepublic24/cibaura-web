@@ -136,7 +136,8 @@ function FleetOverview({ expanded = false }: { expanded?: boolean }) {
     ? tr("Loading fleet…")
     : fleet.isError
       ? tr("Open fleet to retry")
-      : cars.length + " cars · " + active + " active";
+      : tr(cars.length === 1 ? "{0} car" : "{0} cars", cars.length) +
+        " · " + (active === 1 ? tr("1 active") : tr("{0} active", active));
   return (
     <div className="space-y-3">
       <Shortcut

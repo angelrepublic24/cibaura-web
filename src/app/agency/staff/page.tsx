@@ -245,7 +245,7 @@ function StaffRow({
           </div>
           <p className="text-sm text-muted-foreground">
             {member.email} ·{" "}
-            {assignedBranches(member.branchScope, branches.data ?? [])}
+            {assignedBranches(member.branchScope, branches.data ?? [], tr)}
           </p>
           <details className="mt-3">
             <summary className="cursor-pointer text-sm font-semibold text-primary">

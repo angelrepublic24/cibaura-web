@@ -219,7 +219,7 @@ function AccountBody({
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        {STATUS_COPY[account.status] ?? tr("Stripe reported an unknown status.")}
+        {tr(STATUS_COPY[account.status] ?? "Stripe reported an unknown status.")}
       </p>
 
       {method ? (
@@ -263,7 +263,7 @@ function AccountBody({
         {showAction && canSetUp ? (
           <Button type="button" disabled={settingUp} onClick={onSetUp}>
             <ExternalLink className="h-4 w-4" />
-            {settingUp ? tr("Opening Stripe…") : actionLabel}
+            {settingUp ? tr("Opening Stripe…") : tr(actionLabel)}
           </Button>
         ) : null}
         <Button

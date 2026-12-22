@@ -102,7 +102,7 @@ export function Today({ handovers = false }: { handovers?: boolean }) {
                   <Icon className="size-4 text-cyan-300 sm:size-5" />
                 </span>
                 <span className="mt-1 block text-xs font-medium sm:text-sm">
-                  {label}
+                  {tr(label)}
                 </span>
               </button>
             ),
@@ -110,7 +110,7 @@ export function Today({ handovers = false }: { handovers?: boolean }) {
         </div>
       </section>
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-xl font-bold tracking-tight">{panel.title}</h2>
+        <h2 className="text-xl font-bold tracking-tight">{tr(panel.title)}</h2>
         <Link
           href={"/agency/requests?state=" + state}
           className="flex shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:underline"
@@ -126,7 +126,7 @@ export function Today({ handovers = false }: { handovers?: boolean }) {
       ) : query.isPending ? (
         <LoadingState label={tr("Loading bookings…")} />
       ) : !rows.length ? (
-        <EmptyState title={panel.empty} />
+        <EmptyState title={tr(panel.empty)} />
       ) : (
         <div className="space-y-3">
           {rows.map((booking) => (

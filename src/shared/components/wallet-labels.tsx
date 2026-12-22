@@ -1,3 +1,4 @@
+import { Localized } from "@/shared/i18n/localized";
 import { Badge } from "@/shared/components/ui/badge";
 import type {
   LedgerKind,
@@ -93,7 +94,7 @@ function isPayoutStatus(status: string): status is PayoutStatus {
 export function PayoutStatusBadge({ status }: { status: string }) {
   if (!isPayoutStatus(status)) return <Badge variant="secondary">{status}</Badge>;
   const meta = PAYOUT_STATUS_META[status];
-  return <Badge variant={meta.variant}>{meta.label}</Badge>;
+  return <Badge variant={meta.variant}><Localized text={meta.label} /></Badge>;
 }
 
 // ── Payout method / kind / rail (ADR-0012) ───────────────────────────────────
@@ -145,7 +146,7 @@ export function PayoutRailStatusBadge({ status }: { status: string }) {
     return <Badge variant="secondary">{status}</Badge>;
   }
   const meta = PAYOUT_RAIL_STATUS_META[status];
-  return <Badge variant={meta.variant}>{meta.label}</Badge>;
+  return <Badge variant={meta.variant}><Localized text={meta.label} /></Badge>;
 }
 
 // ── Stripe payout account ────────────────────────────────────────────────────
@@ -172,5 +173,5 @@ export function PayoutAccountStatusBadge({ status }: { status: string }) {
     return <Badge variant="secondary">{status}</Badge>;
   }
   const meta = PAYOUT_ACCOUNT_STATUS_META[status];
-  return <Badge variant={meta.variant}>{meta.label}</Badge>;
+  return <Badge variant={meta.variant}><Localized text={meta.label} /></Badge>;
 }

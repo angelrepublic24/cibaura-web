@@ -83,9 +83,9 @@ export function ErrorState({
       role="alert"
     >
       <AlertTriangle className="h-7 w-7 text-destructive" />
-      <p className="font-medium text-red-800">{title}</p>
+      <p className="font-medium text-red-800">{tr(title)}</p>
       {message ? (
-        <p className="max-w-sm text-sm text-red-700">{message}</p>
+        <p className="max-w-sm text-sm text-red-700">{tr(message)}</p>
       ) : null}
       {onRetry ? (
         <Button variant="outline" size="sm" className="mt-2" onClick={onRetry}>

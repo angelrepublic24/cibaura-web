@@ -67,9 +67,9 @@ function shiftMonth(month: string, delta: number): string {
   return toIsoDate(new Date(year, monthOfYear - 1 + delta, 1)).slice(0, 7);
 }
 
-function monthLabel(month: string): string {
+function monthLabel(month: string, lang: "en" | "es"): string {
   const { year, month: monthOfYear } = isoMonthParts(month);
-  return new Date(year, monthOfYear - 1, 1).toLocaleDateString("en-US", {
+  return new Date(year, monthOfYear - 1, 1).toLocaleDateString(lang === "es" ? "es" : "en-US", {
     month: "long",
     year: "numeric",
   });
@@ -256,7 +256,7 @@ function OccupancyCalendar() {
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <div className="min-w-32 text-center text-base font-semibold text-foreground">
-            {monthLabel(month)}
+            {monthLabel(month, tr.language)}
           </div>
           <Button
             variant="outline"
@@ -303,6 +303,7 @@ function OccupancyCalendar() {
             {
               key: "car",
               label: tr("Car"),
+              preserveOptionLabels: true,
               options: fleet.cars.map((c) => ({
                 value: c.id,
                 label: carLabel(c) + " · " + c.year,
@@ -430,7 +431,7 @@ function MonthGrid({
         <div className="grid grid-cols-7 border-b border-border bg-muted/40">
           {WEEKDAYS.map((d) => (
             <div
-              key={d}
+              key={tr(d)}
               className="px-2 py-2 text-center text-xs font-medium uppercase tracking-wide text-muted-foreground"
             >
               {d}

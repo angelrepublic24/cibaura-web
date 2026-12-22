@@ -259,17 +259,16 @@ function RenterModerationSection({ booking }: { booking: BookingDetail }) {
           {tr("For behaviour our team should see — anything said in the chat included.")}{" "}
           {isOwner ? (
             <>
-              {tr("Blocking stops new bookings between you and")}{" "}{customer.name}{tr(", quietly:")}{" "}
+              {tr("Blocking prevents new bookings with {0} without notifying them.", customer.name)}{" "}
             </>
           ) : (
             <>
-              {tr("Reporting reaches our team, who can act on the account; only the agency owner can block a renter. Either way,")}{" "}
+              {tr("Reporting alerts our team. Only the agency owner can block a renter.")}{" "}
             </>
           )}
           <span className="font-medium text-foreground">
-            {tr("this booking is not affected")}
-          </span>{" "}
-          {tr("and nothing is cancelled or refunded.")}
+            {tr("This booking stays active and no refund is issued.")}
+          </span>
         </>
       }
     />

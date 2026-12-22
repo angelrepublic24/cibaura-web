@@ -1,3 +1,4 @@
+import { Localized } from "@/shared/i18n/localized";
 import { Badge } from "@/shared/components/ui/badge";
 import type {
   ClaimStatus,
@@ -51,7 +52,7 @@ export function depositStatusLabel(status: string): string {
 export function DepositStatusBadge({ status }: { status: string }) {
   if (!isDepositStatus(status)) return <Badge variant="secondary">{status}</Badge>;
   const meta = DEPOSIT_STATUS_META[status];
-  return <Badge variant={meta.variant}>{meta.label}</Badge>;
+  return <Badge variant={meta.variant}><Localized text={meta.label} /></Badge>;
 }
 
 // ── Claim ───────────────────────────────────────────────────────────────────
@@ -79,7 +80,7 @@ export function claimStatusLabel(status: string): string {
 export function ClaimStatusBadge({ status }: { status: string }) {
   if (!isClaimStatus(status)) return <Badge variant="secondary">{status}</Badge>;
   const meta = CLAIM_STATUS_META[status];
-  return <Badge variant={meta.variant}>{meta.label}</Badge>;
+  return <Badge variant={meta.variant}><Localized text={meta.label} /></Badge>;
 }
 
 // ── Inspection ──────────────────────────────────────────────────────────────
@@ -105,5 +106,5 @@ export function InspectionStatusBadge({ status }: { status: string }) {
     return <Badge variant="secondary">{status}</Badge>;
   }
   const meta = INSPECTION_STATUS_META[status];
-  return <Badge variant={meta.variant}>{meta.label}</Badge>;
+  return <Badge variant={meta.variant}><Localized text={meta.label} /></Badge>;
 }

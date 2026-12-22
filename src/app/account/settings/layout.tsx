@@ -73,7 +73,7 @@ export default function SettingsLayout({
               aria-current={current?.href === href ? "page" : undefined}
             >
               <Icon aria-hidden="true" />
-              {label}
+              {tr(label)}
             </Link>
           ))}
         </nav>
@@ -107,7 +107,7 @@ export default function SettingsLayout({
                 {tr("Settings")}
               </Link>
               <ChevronRight aria-hidden="true" />
-              <span>{current?.label}</span>
+              <span>{tr(current?.label)}</span>
             </>
           )}
         </div>

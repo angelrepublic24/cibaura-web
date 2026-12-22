@@ -4,6 +4,8 @@ export type FilterField = {
   key: string;
   label: string;
   options: FilterOption[];
+  /** Branch names and other catalog values should stay exactly as entered. */
+  preserveOptionLabels?: boolean;
   defaultValue?: string;
   allLabel?: string;
 };

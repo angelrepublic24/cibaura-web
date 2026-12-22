@@ -181,7 +181,7 @@ function RequestsInbox({ initial }: { initial: BookingState }) {
                 setPage(1);
               }}
             >
-              {["New", "Upcoming", "In progress"][i]}
+              {tr(["New", "Upcoming", "In progress"][i])}
             </button>
           ))}
         </div>
@@ -276,7 +276,7 @@ function RequestRow({ booking }: { booking: AgencyRequest }) {
               {formatIsoDate(booking.period.end, tr.language)} ·{" "}
               {booking.pickup.type === "delivery"
                 ? tr("Delivery: {0}", booking.pickup.deliveryZoneName ?? "zone")
-                : "Branch pickup · " + booking.branch.name}
+                : tr("Branch pickup") + " · " + booking.branch.name}
             </p>
             {booking.customer ? (
               <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">

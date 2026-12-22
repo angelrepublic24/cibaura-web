@@ -1,3 +1,4 @@
+import { Localized } from "@/shared/i18n/localized";
 import { Badge } from "@/shared/components/ui/badge";
 import type { BookingState } from "@/shared/types/domain";
 
@@ -17,5 +18,5 @@ const STATE_META: Record<
 
 export function BookingStateBadge({ state }: { state: BookingState }) {
   const meta = STATE_META[state] ?? { label: state, variant: "secondary" as const };
-  return <Badge variant={meta.variant}>{meta.label}</Badge>;
+  return <Badge variant={meta.variant}><Localized text={meta.label} /></Badge>;
 }

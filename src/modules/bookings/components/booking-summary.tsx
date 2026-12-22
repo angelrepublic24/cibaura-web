@@ -44,7 +44,7 @@ export function StateTimeline({ booking }: { booking: Booking }) {
       <CardContent>
         {isTerminal ? (
           <div className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
-            {tr("This booking ended as")}{" "}<strong>{booking.state}</strong>
+            {tr("This booking ended as")}{" "}<strong>{tr(booking.state.charAt(0).toUpperCase() + booking.state.slice(1))}</strong>
             {reason ? ` — ${reason}` : ""}.
           </div>
         ) : (
@@ -70,7 +70,7 @@ export function StateTimeline({ booking }: { booking: Booking }) {
                       current ? "font-semibold" : "text-muted-foreground",
                     )}
                   >
-                    {state}
+                    {tr(state.charAt(0).toUpperCase() + state.slice(1))}
                   </span>
                   {i < BOOKING_HAPPY_PATH.length - 1 ? (
                     <span className="mx-1 h-px w-6 bg-border" />

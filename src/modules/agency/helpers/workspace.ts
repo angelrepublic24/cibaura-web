@@ -15,15 +15,16 @@ export const roleNames: Record<StaffRole, string> = {
 export function assignedBranches(
   scope: BranchScope,
   branches: readonly Pick<Branch, "id" | "name">[],
+  tr: (label: string, ...args: readonly unknown[]) => string,
 ) {
-  if (scope.mode === "all") return "All branches";
-  if (!scope.branchIds.length) return "No assigned branches";
+  if (scope.mode === "all") return tr("All branches");
+  if (!scope.branchIds.length) return tr("No assigned branches");
   const names = branches
     .filter((b) => scope.branchIds.includes(b.id))
     .map((b) => b.name);
   if (names.length === scope.branchIds.length) return names.join(" · ");
   const n = scope.branchIds.length;
-  return n === 1 ? "1 assigned branch" : n + " assigned branches";
+  return n === 1 ? tr("1 assigned branch") : tr("{0} assigned branches", n);
 }
 
 export type WorkingState = "requested" | "accepted" | "active";

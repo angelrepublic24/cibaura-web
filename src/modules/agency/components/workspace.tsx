@@ -59,8 +59,8 @@ export function AgencyIdentity() {
           )}
         </span>
         <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-          {roleNames[membership.role]} ·{" "}
-          {assignedBranches(membership.branchScope, branches.data ?? [])}
+          {tr(agency.kind === "individual" && membership.role === "owner" ? "Private host" : roleNames[membership.role])} ·{" "}
+          {assignedBranches(membership.branchScope, branches.data ?? [], tr)}
         </span>
       </span>
       <ChevronRight className="size-4 text-muted-foreground group-hover:text-primary" />

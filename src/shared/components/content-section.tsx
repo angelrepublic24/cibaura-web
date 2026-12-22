@@ -1,3 +1,5 @@
+import { Localized } from "@/shared/i18n/localized";
+
 /**
  * The shell and the section of the site's long-form text pages: Terms,
  * Privacy, Delete your account and Support.
@@ -40,7 +42,7 @@ export function ContentSection({
 }) {
   return (
     <section id={id} className="scroll-mt-24 space-y-3">
-      <h2 className="text-xl font-semibold text-foreground">{title}</h2>
+      <h2 className="text-xl font-semibold text-foreground"><Localized text={title} /></h2>
       <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
         {children}
       </div>

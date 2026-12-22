@@ -105,6 +105,7 @@ function FleetList() {
           {
             key: "branch",
             label: tr("Branch"),
+            preserveOptionLabels: true,
             options: branches.map((b) => ({ value: b.id, label: b.name })),
           },
         ]
@@ -113,7 +114,7 @@ function FleetList() {
       key: "category",
       label: tr("Category"),
       options: choices(CAR_CATEGORIES).map((o) =>
-        o.value === "suv" ? { ...o, label: "SUV" } : o,
+        o.value === "suv" ? { ...o, label: "SUV" } : o.value === "pickup" ? { ...o, label: tr("Pickup truck") } : o,
       ),
     },
     {
@@ -170,10 +171,9 @@ function FleetList() {
           >
             {searching
               ? tr("Searching all cars…")
-              : cars.length +
-                " " +
-                (cars.length === 1 ? "car" : "cars") +
-                (query.hasNextPage ? " loaded" : "")}
+              : query.hasNextPage
+                ? tr(cars.length === 1 ? "{0} car loaded" : "{0} cars loaded", cars.length)
+                : tr(cars.length === 1 ? "{0} car" : "{0} cars", cars.length)}
           </p>
         </div>
       )}
@@ -271,13 +271,13 @@ function FleetList() {
                       <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3 max-sm:[&_a]:min-h-11 max-sm:[&_a]:flex-1">
                         <div className="flex w-full items-center justify-between gap-2 sm:order-last sm:ml-auto sm:w-auto">
                           <span className="text-sm font-semibold">
-                            {formatMoneyCents(car.hostDailyRateCents)}/day
+                            {tr("{0}/day", formatMoneyCents(car.hostDailyRateCents))}
                           </span>
                           <Badge
                             className="capitalize"
                             variant={STATUS_VARIANT[car.status]}
                           >
-                            {car.status}
+                            {tr(car.status.charAt(0).toUpperCase() + car.status.slice(1))}
                           </Badge>
                         </div>
                         <Link
@@ -355,7 +355,7 @@ function StorefrontStatus({ blockers }: { blockers: StorefrontBlocker[] }) {
   }
   return (
     <p className="mt-1 text-xs text-muted-foreground">
-      {tr("Not on your public page:")}{" "}{blockers.map((b) => BLOCKER_COPY[b]).join("; ")}
+      {tr("Not on your public page:")}{" "}{blockers.map((b) => tr(BLOCKER_COPY[b])).join("; ")}
     </p>
   );
 }

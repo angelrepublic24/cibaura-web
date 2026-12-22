@@ -75,7 +75,7 @@ export function SearchFilters({
         <button
           type="button"
           aria-label={
-            active.length ? "Filters, " + active.length + " active" : tr("Filters")
+            active.length ? tr("Filters, {0} active", active.length) : tr("Filters")
           }
           aria-haspopup="dialog"
           onClick={open}
@@ -101,13 +101,13 @@ export function SearchFilters({
               <button
                 type="button"
                 key={f.key}
-                aria-label={"Remove " + f.label + " filter"}
+                aria-label={tr("Remove {0} filter", tr(f.label))}
                 className="inline-flex min-h-9 max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-primary/10 bg-accent-soft px-3 text-xs font-semibold text-primary"
                 onClick={() =>
                   onApply({ ...filters, [f.key]: f.defaultValue ?? "" })
                 }
               >
-                <span className="truncate">{value}</span>
+                <span className="truncate">{f.preserveOptionLabels && filters[f.key] ? value : tr(value)}</span>
                 <X className="size-3.5 shrink-0" />
               </button>
             );
@@ -178,7 +178,7 @@ export function SearchFilters({
                         >
                           {(draft[f.key] ?? f.defaultValue ?? "") ===
                             o.value && <Check className="size-3.5 shrink-0" />}
-                          <span className="break-words">{tr(o.label)}</span>
+                          <span className="break-words">{f.preserveOptionLabels && o.value ? o.label : tr(o.label)}</span>
                         </button>
                       ))}
                     </div>
@@ -191,7 +191,7 @@ export function SearchFilters({
                     >
                       {list.map((o) => (
                         <option key={o.value} value={o.value}>
-                          {tr(o.label)}
+                          {f.preserveOptionLabels && o.value ? o.label : tr(o.label)}
                         </option>
                       ))}
                     </select>

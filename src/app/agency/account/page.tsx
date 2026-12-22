@@ -71,8 +71,8 @@ export default function WorkspaceAccount() {
         <div className="min-w-0">
           <h2 className="break-words text-2xl font-bold">{agency.name}</h2>
           <p className="mt-2 text-sm text-blue-100">
-            {roleNames[membership.role]} ·{" "}
-            {assignedBranches(membership.branchScope, branches.data ?? [])}
+            {tr(agency.kind === "individual" && membership.role === "owner" ? "Private host" : roleNames[membership.role])} ·{" "}
+            {assignedBranches(membership.branchScope, branches.data ?? [], tr)}
           </p>
         </div>
         {agency.verificationStatus === "verified" && (
