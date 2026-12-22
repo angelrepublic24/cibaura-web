@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslate } from "@/shared/i18n/use-translate";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -40,6 +40,8 @@ const BANNER_URL_MAX = 500;
 /** Client mirror of the backend branding upload allowlist + size cap. */
 const BRANDING_ACCEPT = "image/jpeg,image/png,image/webp";
 const BRANDING_MAX_BYTES = 5 * 1024 * 1024;
+// The desktop profile crops to 4:1. This is guidance, never an upload limit.
+const BANNER_TARGET_WIDTH = 1920;
 const CONDITIONS_MAX = 4000;
 const DEPOSIT_NOTE_MAX = 1000;
 const MIN_DRIVER_AGE_MIN = 18;
@@ -135,36 +137,48 @@ function useSaveSettings(onSaved?: () => void) {
   };
 }
 
-/**
- * Logo/banner preview with a load-failure fallback. `z.url()` validates the
- * URL FORMAT only, not reachability, so a format-valid but unreachable/typo'd
- * link passed validation and rendered the browser's broken-image glyph. On a
- * failed load we degrade to the same placeholder shown for an empty/invalid
- * field; the `failed` flag resets whenever the URL changes so a corrected
- * link retries.
- */
+/** Key by URL so the previous image's dimensions and errors never carry over. */
 function BrandingPreview({
   src,
   show,
   className,
   placeholder,
+  showResolution = false,
 }: {
   src: string;
   show: boolean;
   className: string;
   placeholder: React.ReactNode;
+  showResolution?: boolean;
 }) {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [src]);
-  if (!show || failed) return <>{placeholder}</>;
+  const tr = useTranslate();
+  const [size, setSize] = useState<{ width: number; height: number } | "failed" | null>(null);
+  if (!show || size === "failed") return <>{placeholder}</>;
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt=""
-      onError={() => setFailed(true)}
-      className={className}
-    />
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt=""
+        onError={() => setSize("failed")}
+        onLoad={({ currentTarget }) => {
+          if (showResolution) {
+            setSize({ width: currentTarget.naturalWidth, height: currentTarget.naturalHeight });
+          }
+        }}
+        className={className}
+      />
+      {showResolution && size && (
+        <div role="status" className="flex flex-wrap gap-x-3 gap-y-1 bg-muted px-3 py-2 text-xs">
+          <span className="font-medium tabular-nums">{size.width} × {size.height} px</span>
+          {(size.width < BANNER_TARGET_WIDTH || size.height < BANNER_TARGET_WIDTH / 4) && (
+            <span className="text-muted-foreground">
+              {tr("This cover may look blurry on large screens.")}
+            </span>
+          )}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -313,6 +327,7 @@ export function AgencyProfileForm({ settings }: { settings: AgencySettings }) {
               <div className="flex items-center gap-3">
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius)] border border-border bg-muted">
                   <BrandingPreview
+                    key={logoUrl}
                     src={logoUrl}
                     show={!!logoUrl && !errors.logoUrl}
                     className="h-full w-full object-cover"
@@ -357,7 +372,9 @@ export function AgencyProfileForm({ settings }: { settings: AgencySettings }) {
               <Label htmlFor="st-banner">{tr("Banner")}</Label>
               <div className="overflow-hidden rounded-[var(--radius)] border border-border">
                 <BrandingPreview
+                  key={bannerUrl}
                   src={bannerUrl}
+                  showResolution
                   show={!!bannerUrl && !errors.bannerUrl}
                   className="aspect-[4/1] w-full object-cover object-bottom"
                   placeholder={
@@ -393,7 +410,7 @@ export function AgencyProfileForm({ settings }: { settings: AgencySettings }) {
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  {tr("A wide cover image for your storefront (e.g. 1600×400). Clear the field to remove it.")}
+                  {tr("Use a sharp, wide photo around 2400 × 800 px (up to 5 MB). Keep the subject near the lower center. Clear the field to remove the cover.")}
                 </p>
               )}
             </div>
