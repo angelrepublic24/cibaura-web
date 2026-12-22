@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useId } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -76,6 +77,7 @@ export function ReasonDialog({
   /** Return copy for a known error, or `undefined` to fall back to the message. */
   mapError?: (error: unknown) => string | undefined;
 }) {
+  const tr = useTranslate();
   const inputId = useId();
   const minLength = field.minLength ?? DEFAULT_REASON_MIN_LENGTH;
   const maxLength = field.maxLength ?? DEFAULT_REASON_MAX_LENGTH;
@@ -143,8 +145,8 @@ export function ReasonDialog({
 
         <div className="space-y-1.5">
           <Label htmlFor={inputId}>
-            {field.label}
-            {field.optional ? " (optional)" : ""}
+            {tr(field.label)}
+            {field.optional ? " " + tr("(optional)") : ""}
           </Label>
           {field.singleLine ? (
             <Input
@@ -167,9 +169,9 @@ export function ReasonDialog({
             />
           )}
           {fieldError ? (
-            <p className="text-sm text-destructive">{fieldError}</p>
+            <p className="text-sm text-destructive">{tr(fieldError)}</p>
           ) : field.hint ? (
-            <p className="text-xs text-muted-foreground">{field.hint}</p>
+            <p className="text-xs text-muted-foreground">{tr(field.hint)}</p>
           ) : null}
         </div>
 
@@ -186,14 +188,14 @@ export function ReasonDialog({
             disabled={busy}
             onClick={onClose}
           >
-            Keep as is
+            {tr("Keep as is")}
           </Button>
           <Button
             type="submit"
             variant={destructive ? "destructive" : "default"}
             disabled={busy}
           >
-            {busy ? "Working…" : confirmLabel}
+            {busy ? tr("Working…") : confirmLabel}
           </Button>
         </div>
       </form>

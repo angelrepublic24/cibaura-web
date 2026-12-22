@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useTranslate } from "@/shared/i18n/use-translate";
+import { useEffect, useState } from "react";
 
 import Link from "next/link";
 import { ImagePlus, Settings2 } from "lucide-react";
@@ -28,8 +29,14 @@ import {
 import { Badge } from "@/shared/components/ui/badge";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
+import { SearchFilters } from "@/shared/components/search-filters";
+import {
+  choices,
+  matchesVehicle,
+  statusOptions,
+  type FilterValues,
+} from "@/shared/utils/search-filters";
+import { CAR_CATEGORIES, TRANSMISSIONS } from "@/shared/types/domain";
 
 const STATUS_VARIANT = {
   draft: "secondary",
@@ -50,24 +57,6 @@ const BLOCKER_COPY: Record<StorefrontBlocker, string> = {
   agency_unverified: "your agency is not verified yet",
 };
 
-/**
- * One searchable blob per car: make, model, year and plate, which is what a
- * host at a counter actually has to hand (BUG-005). Lower-cased once per
- * render pass rather than per keystroke per field.
- */
-function haystack(car: AgencyCar): string {
-  return [
-    car.make?.name,
-    car.model?.name,
-    car.year,
-    car.plate,
-    car.color,
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-}
-
 /** /agency/fleet — the agency's cars (`fleet:read`), paged under a "Load more" button. */
 export default function AgencyFleetPage() {
   return (
@@ -78,13 +67,19 @@ export default function AgencyFleetPage() {
 }
 
 function FleetList() {
+  const tr = useTranslate();
   const { can, branchScope } = usePermission();
   const canWrite = can("fleet:write");
   // Individual hosts need a verified registration per car — surface it here.
   const session = useAgencySession();
   const showRegistration = session.data?.agency.kind === "individual";
 
-  const query = useFleetPages();
+  const [filters, setFilters] = useState<FilterValues>({});
+  const [search, setSearch] = useState("");
+  const status = statusOptions.some((o) => o.value === filters.status)
+    ? (filters.status as AgencyCar["status"])
+    : undefined;
+  const query = useFleetPages({ pageSize: 100, ...(status ? { status } : {}) });
   const loaded = query.data?.pages.flatMap((p) => p.items) ?? [];
   const total = query.data?.pages[0]?.total ?? 0;
 
@@ -100,69 +95,113 @@ function FleetList() {
     (branchesQuery.data ?? []).map((branch) => [branch.id, branch]),
   );
 
-  /*
-   * A plain substring filter over the cars ALREADY LOADED (BUG-005). It is
-   * deliberately not a server query: the fleet is paged behind "Load more",
-   * and a box that searched the server would disagree with the list under it
-   * — and with the branch scope the server already applies. The count line
-   * below says how many are loaded so the host can tell the difference
-   * between "no match" and "not loaded yet".
-   */
-  const [search, setSearch] = useState("");
-  const needle = search.trim().toLowerCase();
-  const cars = needle
-    ? loaded.filter((car) => haystack(car).includes(needle))
-    : loaded;
+  const branches = (branchesQuery.data ?? []).filter(
+    (b) => branchScope?.mode === "all" || branchScope?.branchIds.includes(b.id),
+  );
+  const fields = [
+    { key: "status", label: tr("Status"), options: statusOptions },
+    ...(branches.length
+      ? [
+          {
+            key: "branch",
+            label: tr("Branch"),
+            options: branches.map((b) => ({ value: b.id, label: b.name })),
+          },
+        ]
+      : []),
+    {
+      key: "category",
+      label: tr("Category"),
+      options: choices(CAR_CATEGORIES).map((o) =>
+        o.value === "suv" ? { ...o, label: "SUV" } : o,
+      ),
+    },
+    {
+      key: "transmission",
+      label: tr("Transmission"),
+      options: choices(TRANSMISSIONS),
+    },
+  ];
+  const filtering = Boolean(
+    search.trim() || Object.values(filters).some(Boolean),
+  );
+  const { hasNextPage, isFetching, isError, fetchNextPage } = query;
+  // A search includes cars beyond the loaded pages. Browsing remains paged.
+  useEffect(() => {
+    if (filtering && hasNextPage && !isFetching && !isError)
+      void fetchNextPage();
+  }, [
+    filtering,
+    hasNextPage,
+    isFetching,
+    isError,
+    fetchNextPage,
+    query.data?.pages.length,
+  ]);
+  const cars = loaded.filter((car) => matchesVehicle(car, search, filters));
+  const searching = filtering && hasNextPage && !isError;
 
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Fleet</h1>
+        <h1 className="text-3xl">{tr("My fleet")}</h1>
         {canWrite ? (
           <Link href="/agency/fleet/new" className={buttonVariants({})}>
-            Add car
+            {tr("Add car")}
           </Link>
         ) : null}
       </div>
 
-      {/* Only once there is something to search: a filter over an empty or
-          failed list is a control that cannot do anything. */}
-      {loaded.length > 0 ? (
-        <div className="mt-4 max-w-sm space-y-1.5">
-          <Label htmlFor="fleet-search">Find a car</Label>
-          <Input
-            id="fleet-search"
-            type="search"
-            placeholder="Make, model, year or plate"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
+      {(loaded.length > 0 || filtering) && (
+        <div className="mt-5">
+          <SearchFilters
+            label={tr("Find a car")}
+            placeholder={tr("Car or plate")}
+            title={tr("Fleet filters")}
+            search={search}
+            onSearch={setSearch}
+            fields={fields}
+            filters={filters}
+            onApply={setFilters}
           />
+          <p
+            role="status"
+            className="mt-4 text-sm font-medium text-muted-foreground"
+          >
+            {searching
+              ? tr("Searching all cars…")
+              : cars.length +
+                " " +
+                (cars.length === 1 ? "car" : "cars") +
+                (query.hasNextPage ? " loaded" : "")}
+          </p>
         </div>
-      ) : null}
-
-      <div className="mt-6">
+      )}
+      <div className="mt-3">
         {query.isLoading ? (
-          <LoadingState label="Loading fleet…" />
+          <LoadingState label={tr("Loading fleet…")} />
         ) : query.isError ? (
           <ErrorState
-            title="Could not load your fleet"
+            title={tr("Could not load your fleet")}
             message={query.error.message}
             onRetry={() => query.refetch()}
           />
         ) : cars.length === 0 ? (
-          needle ? (
-            /* A filter that matched nothing is not an empty fleet — and with
-               more pages unloaded it is not even a complete answer. */
+          searching ? (
+            <LoadingState label={tr("Searching fleet…")} />
+          ) : filtering ? (
             <EmptyState
-              title={`No loaded car matches “${search.trim()}”`}
-              description={
-                query.hasNextPage
-                  ? `Searching the ${loaded.length} cars loaded so far. Load more below to widen it.`
-                  : "Try part of the make, model, year or plate."
-              }
+              title={tr("No matching cars")}
+              description={tr("Try a different search or change the filters.")}
               action={
-                <Button variant="outline" onClick={() => setSearch("")}>
-                  Clear search
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSearch("");
+                    setFilters({});
+                  }}
+                >
+                  {tr("Clear search and filters")}
                 </Button>
               }
             />
@@ -170,18 +209,18 @@ function FleetList() {
             <EmptyState
               title={
                 query.hasNextPage
-                  ? "No cars on these pages"
-                  : "No cars available"
+                  ? tr("No cars on these pages")
+                  : tr("No cars available")
               }
               description={
                 query.hasNextPage
-                  ? "Load more to find cars in your assigned branches."
-                  : "There are no cars available within your access."
+                  ? tr("Load more to find cars in your assigned branches.")
+                  : tr("There are no cars available within your access.")
               }
               action={
                 canWrite ? (
                   <Link href="/agency/fleet/new" className={buttonVariants({})}>
-                    Add car
+                    {tr("Add car")}
                   </Link>
                 ) : undefined
               }
@@ -189,32 +228,32 @@ function FleetList() {
           )
         ) : (
           <>
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 2xl:grid-cols-3">
               {cars.map((car) => {
                 const photo = carPhoto(car);
                 return (
-                  <Card key={car.id}>
-                    <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+                  <Card key={car.id} className="rounded-[1.25rem]">
+                    <CardContent className="flex h-full flex-col justify-between gap-4 p-4">
                       <div className="flex min-w-0 items-center gap-3">
                         {/* Cover thumb — real photo or the branded placeholder. */}
-                        <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-border bg-muted">
+                        <div className="relative aspect-[4/3] w-[34%] max-w-40 shrink-0 overflow-hidden rounded-2xl border border-border bg-muted">
                           <CoverThumb photo={photo} />
                         </div>
                         <div className="min-w-0">
                           <Link
                             href={`/agency/fleet/${car.id}`}
-                            className="block truncate font-medium hover:text-primary hover:underline"
+                            className="block font-bold leading-tight tracking-tight hover:text-primary hover:underline"
                           >
-                            {car.make?.name ?? "Make"}{" "}
-                            {car.model?.name ?? "Model"} {car.year}
+                            {car.make?.name ?? tr("Make")}{" "}
+                            {car.model?.name ?? tr("Model")} {car.year}
                           </Link>
-                          <p className="truncate text-sm text-muted-foreground">
+                          <p className="mt-1 text-sm leading-snug text-muted-foreground [overflow-wrap:anywhere]">
                             {car.plate ? `${car.plate} · ` : ""}
-                            {car.color} · {car.transmission} · {car.seats} seats
+                            {tr(car.color)} · {tr(car.transmission)} · {car.seats}{" "}{tr("seats")}
                           </p>
                           {showRegistration ? (
                             <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                              Registration
+                              {tr("Registration")}
                               <CarDocumentStatusBadge
                                 document={car.registration ?? null}
                               />
@@ -229,7 +268,18 @@ function FleetList() {
                           />
                         </div>
                       </div>
-                      <div className="flex items-center gap-4">
+                      <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3 max-sm:[&_a]:min-h-11 max-sm:[&_a]:flex-1">
+                        <div className="flex w-full items-center justify-between gap-2 sm:order-last sm:ml-auto sm:w-auto">
+                          <span className="text-sm font-semibold">
+                            {formatMoneyCents(car.hostDailyRateCents)}/day
+                          </span>
+                          <Badge
+                            className="capitalize"
+                            variant={STATUS_VARIANT[car.status]}
+                          >
+                            {car.status}
+                          </Badge>
+                        </div>
                         <Link
                           href={`/agency/fleet/${car.id}`}
                           className={buttonVariants({
@@ -238,7 +288,7 @@ function FleetList() {
                           })}
                         >
                           <Settings2 className="mr-1.5 h-4 w-4" />
-                          Manage
+                          {canWrite ? tr("Manage") : tr("View car")}
                         </Link>
                         {canWrite ? (
                           <Link
@@ -249,15 +299,9 @@ function FleetList() {
                             })}
                           >
                             <ImagePlus className="mr-1.5 h-4 w-4" />
-                            Photos
+                            {tr("Photos")}
                           </Link>
                         ) : null}
-                        <span className="font-semibold">
-                          {formatMoneyCents(car.hostDailyRateCents)}/day
-                        </span>
-                        <Badge variant={STATUS_VARIANT[car.status]}>
-                          {car.status}
-                        </Badge>
                       </div>
                     </CardContent>
                   </Card>
@@ -266,14 +310,15 @@ function FleetList() {
             </div>
           </>
         )}
-        {!query.isLoading && !query.isError ? (
+        {!query.isLoading &&
+        !query.isError &&
+        !filtering &&
+        query.hasNextPage ? (
           <div className="mt-6 flex flex-col items-center gap-2">
             <p className="text-sm text-muted-foreground">
-              {needle
-                ? `Showing ${cars.length} of ${loaded.length} loaded cars`
-                : branchScope?.mode === "all"
-                  ? `Showing ${cars.length} of ${total} cars`
-                  : `Showing ${cars.length} accessible cars`}
+              {branchScope?.mode === "all"
+                ? "Showing " + cars.length + " of " + total + " cars"
+                : "Showing " + cars.length + " accessible cars"}
             </p>
             {query.hasNextPage ? (
               <Button
@@ -282,7 +327,7 @@ function FleetList() {
                 disabled={query.isFetchingNextPage}
                 onClick={() => query.fetchNextPage()}
               >
-                {query.isFetchingNextPage ? "Loading…" : "Load more"}
+                {query.isFetchingNextPage ? tr("Loading…") : tr("Load more")}
               </Button>
             ) : null}
           </div>
@@ -302,14 +347,15 @@ function FleetList() {
  * car". Now the row answers it where the question is asked.
  */
 function StorefrontStatus({ blockers }: { blockers: StorefrontBlocker[] }) {
+  const tr = useTranslate();
   if (blockers.length === 0) {
     return (
-      <p className="mt-1 text-xs text-success">Live on your public page</p>
+      <p className="mt-1 text-xs text-success">{tr("Live on your public page")}</p>
     );
   }
   return (
     <p className="mt-1 text-xs text-muted-foreground">
-      Not on your public page: {blockers.map((b) => BLOCKER_COPY[b]).join("; ")}
+      {tr("Not on your public page:")}{" "}{blockers.map((b) => BLOCKER_COPY[b]).join("; ")}
     </p>
   );
 }

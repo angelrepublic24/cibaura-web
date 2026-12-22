@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useTranslate } from "@/shared/i18n/use-translate";
+import { useSearchParams } from "next/navigation";
+import { BookingCover } from "@/modules/agency/components/workspace";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useAgencyRequests } from "@/modules/agency/hooks/agency.hook";
 import type { AgencyRequest } from "@/modules/agency/types/agency.types";
@@ -19,51 +22,58 @@ import {
 } from "@/shared/components/states";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
-import { Label } from "@/shared/components/ui/label";
-import { Select } from "@/shared/components/ui/select";
+import { SearchFilters } from "@/shared/components/search-filters";
+import {
+  matchesSearch,
+  choices,
+  pickupOptions,
+} from "@/shared/utils/search-filters";
+import { useWorkQueue } from "@/modules/agency/hooks/workspace";
 
 /** Empty-inbox copy per state filter — what WOULD be listed, not a generic line. */
-const EMPTY_COPY: Record<BookingState, { title: string; description: string }> = {
-  requested: {
-    title: "No pending requests",
-    description:
-      "New booking requests from customers appear here for you to accept or reject before they expire.",
-  },
-  accepted: {
-    title: "No upcoming rentals",
-    description:
-      "Accepted bookings waiting for the customer to pick up the car will appear here.",
-  },
-  active: {
-    title: "No active rentals",
-    description:
-      "Bookings whose car is currently out with the customer will appear here.",
-  },
-  returned: {
-    title: "No rentals awaiting settlement",
-    description:
-      "Cars marked as returned show up here until their payout is settled to your wallet.",
-  },
-  settled: {
-    title: "No settled bookings yet",
-    description:
-      "Completed rentals whose earnings were released to your wallet will appear here.",
-  },
-  rejected: {
-    title: "No rejected requests",
-    description: "Requests you declined will appear here with the reason given.",
-  },
-  expired: {
-    title: "No expired requests",
-    description:
-      "Requests that were not answered before their deadline will appear here.",
-  },
-  cancelled: {
-    title: "No cancelled bookings",
-    description:
-      "Bookings cancelled by you, the customer or the platform will appear here.",
-  },
-};
+const EMPTY_COPY: Record<BookingState, { title: string; description: string }> =
+  {
+    requested: {
+      title: "No pending requests",
+      description:
+        "New booking requests from customers appear here for you to accept or reject before they expire.",
+    },
+    accepted: {
+      title: "No upcoming rentals",
+      description:
+        "Accepted bookings waiting for the customer to pick up the car will appear here.",
+    },
+    active: {
+      title: "No active rentals",
+      description:
+        "Bookings whose car is currently out with the customer will appear here.",
+    },
+    returned: {
+      title: "No rentals awaiting settlement",
+      description:
+        "Cars marked as returned show up here until their payout is settled to your wallet.",
+    },
+    settled: {
+      title: "No settled bookings yet",
+      description:
+        "Completed rentals whose earnings were released to your wallet will appear here.",
+    },
+    rejected: {
+      title: "No rejected requests",
+      description:
+        "Requests you declined will appear here with the reason given.",
+    },
+    expired: {
+      title: "No expired requests",
+      description:
+        "Requests that were not answered before their deadline will appear here.",
+    },
+    cancelled: {
+      title: "No cancelled bookings",
+      description:
+        "Bookings cancelled by you, the customer or the platform will appear here.",
+    },
+  };
 
 /**
  * /agency/requests — the booking inbox (`bookings:read`). Defaults to
@@ -76,72 +86,141 @@ const EMPTY_COPY: Record<BookingState, { title: string; description: string }> =
  * `no_longer_available` — the server owns that).
  */
 export default function AgencyRequestsPage() {
+  const tr = useTranslate();
   return (
     <PermissionGate permission="bookings:read">
-      <RequestsInbox />
+      <Suspense fallback={<LoadingState label={tr("Loading requests…")} />}>
+        <FilteredInbox />
+      </Suspense>
     </PermissionGate>
   );
 }
 
-function RequestsInbox() {
-  const [state, setState] = useState<BookingState>("requested");
+function FilteredInbox() {
+  const requested = useSearchParams().get("state");
+  const initial = BOOKING_STATES.find((s) => s === requested) ?? "requested";
+  return <RequestsInbox key={initial} initial={initial} />;
+}
+
+function RequestsInbox({ initial }: { initial: BookingState }) {
+  const tr = useTranslate();
+  const [state, setState] = useState<BookingState>(initial);
   const [page, setPage] = useState(1);
 
-  const query = useAgencyRequests({ state, page });
-
-  const total = query.data?.total ?? 0;
-  const pageSize = query.data?.pageSize ?? 20;
-  const hasNext = page * pageSize < total;
-
-  // Accepting/rejecting the last row on a later page shrinks the result set so
-  // that page refetches empty. The Previous/Next controls live only in the
-  // non-empty branch, so clamp back to page 1 instead of stranding the operator
-  // on an empty screen with no way to reach the still-full earlier pages.
-  const itemCount = query.data?.items.length ?? 0;
+  const [search, setSearch] = useState("");
+  const [pickup, setPickup] = useState("");
+  const filtering = Boolean(search.trim() || pickup);
+  const paged = useAgencyRequests({ state, page }, !filtering);
+  const queue = useWorkQueue(state, filtering);
+  const query = filtering ? queue : paged;
+  const matches = filtering
+    ? queue.data?.filter(
+        (b) =>
+          (!pickup || b.pickup.type === pickup) &&
+          matchesSearch(search, [
+            b.customer?.name,
+            b.car.make,
+            b.car.model,
+            b.branch.name,
+            b.id,
+          ]),
+      )
+    : undefined;
+  const pageSize = paged.data?.pageSize ?? 20;
+  const hasNext =
+    page * pageSize <
+    (filtering ? (matches?.length ?? 0) : (paged.data?.total ?? 0));
+  const rows = filtering
+    ? (matches ?? []).slice((page - 1) * pageSize, page * pageSize)
+    : (paged.data?.items ?? []);
+  const itemCount = rows.length;
   useEffect(() => {
     if (query.isSuccess && itemCount === 0 && page > 1) setPage(1);
   }, [query.isSuccess, itemCount, page]);
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Booking requests</h1>
-
-      <div className="mt-4 max-w-xs space-y-1.5">
-        <Label htmlFor="req-state">Status</Label>
-        <Select
-          id="req-state"
-          value={state}
-          onChange={(e) => {
-            setState(e.target.value as BookingState);
+      <h1 className="text-3xl">{tr("Booking requests")}</h1>
+      <div className="mt-5 space-y-4">
+        <SearchFilters
+          label={tr("Search bookings")}
+          title={tr("Booking filters")}
+          placeholder={tr("Customer or car")}
+          search={search}
+          onSearch={(text) => {
+            setSearch(text);
             setPage(1);
           }}
-        >
-          {BOOKING_STATES.map((s) => (
-            <option key={s} value={s} className="capitalize">
-              {s}
-            </option>
+          filters={{ status: state, pickup }}
+          fields={[
+            {
+              key: "status",
+              label: tr("Booking status"),
+              options: choices(BOOKING_STATES),
+              defaultValue: "requested",
+            },
+            { key: "pickup", label: tr("Pickup"), options: pickupOptions },
+          ]}
+          onApply={(values) => {
+            setState(
+              BOOKING_STATES.find((s) => s === values.status) ?? "requested",
+            );
+            setPickup(values.pickup ?? "");
+            setPage(1);
+          }}
+        />
+        <div className="grid max-w-sm grid-cols-3 gap-1 rounded-2xl border border-border bg-muted p-1">
+          {(["requested", "accepted", "active"] as const).map((tab, i) => (
+            <button
+              type="button"
+              key={tab}
+              aria-pressed={state === tab}
+              className="min-h-11 cursor-pointer rounded-xl text-xs font-semibold text-muted-foreground aria-pressed:bg-surface aria-pressed:text-primary aria-pressed:shadow-sm sm:text-sm"
+              onClick={() => {
+                setState(tab);
+                setPage(1);
+              }}
+            >
+              {["New", "Upcoming", "In progress"][i]}
+            </button>
           ))}
-        </Select>
+        </div>
       </div>
-
-      <div className="mt-6">
+      <div className="mt-5">
         {query.isLoading ? (
-          <LoadingState label="Loading requests…" />
+          <LoadingState label={tr("Loading requests…")} />
         ) : query.isError ? (
           <ErrorState
-            title="Could not load requests"
+            title={tr("Could not load requests")}
             message={query.error.message}
             onRetry={() => query.refetch()}
           />
-        ) : (query.data?.items.length ?? 0) === 0 ? (
+        ) : !rows.length && filtering ? (
           <EmptyState
-            title={EMPTY_COPY[state].title}
-            description={EMPTY_COPY[state].description}
+            title={tr("No matching bookings")}
+            description={tr("Try another customer, car or pickup type.")}
+            action={
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setSearch("");
+                  setPickup("");
+                  setPage(1);
+                }}
+              >
+                {tr("Clear search and pickup")}
+              </Button>
+            }
+          />
+        ) : rows.length === 0 ? (
+          <EmptyState
+            title={tr(EMPTY_COPY[state].title)}
+            description={tr(EMPTY_COPY[state].description)}
           />
         ) : (
           <>
             <div className="space-y-3">
-              {(query.data?.items ?? []).map((b) => (
+              {rows.map((b) => (
                 <RequestRow key={b.id} booking={b} />
               ))}
             </div>
@@ -153,16 +232,16 @@ function RequestsInbox() {
                 disabled={page <= 1}
                 onClick={() => setPage((p) => p - 1)}
               >
-                Previous
+                {tr("Previous")}
               </Button>
-              <span className="text-sm text-muted-foreground">Page {page}</span>
+              <span className="text-sm text-muted-foreground">{tr("Page")}{" "}{page}</span>
               <Button
                 variant="outline"
                 size="sm"
                 disabled={!hasNext}
                 onClick={() => setPage((p) => p + 1)}
               >
-                Next
+                {tr("Next")}
               </Button>
             </div>
           </>
@@ -173,26 +252,31 @@ function RequestsInbox() {
 }
 
 function RequestRow({ booking }: { booking: AgencyRequest }) {
+  const tr = useTranslate();
   return (
     <Card>
       <CardContent className="space-y-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+          <BookingCover
+            car={booking.car}
+            className="h-24 w-32 sm:h-28 sm:w-40"
+          />
+          <div className="min-w-0 flex-1 basis-56 break-words">
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href={`/agency/requests/${booking.id}`}
-                className="font-medium hover:underline"
+                className="font-bold tracking-tight hover:underline"
               >
                 {booking.car.make} {booking.car.model} {booking.car.year}
               </Link>
               <RequestDeadline expiresAt={booking.expiresAt} />
             </div>
             <p className="text-sm text-muted-foreground">
-              {formatIsoDate(booking.period.start)} →{" "}
-              {formatIsoDate(booking.period.end)} ·{" "}
+              {formatIsoDate(booking.period.start, tr.language)} →{" "}
+              {formatIsoDate(booking.period.end, tr.language)} ·{" "}
               {booking.pickup.type === "delivery"
-                ? `Delivery: ${booking.pickup.deliveryZoneName ?? "zone"}`
-                : "Branch pickup"}
+                ? tr("Delivery: {0}", booking.pickup.deliveryZoneName ?? "zone")
+                : "Branch pickup · " + booking.branch.name}
             </p>
             {booking.customer ? (
               <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
@@ -220,8 +304,8 @@ function RequestRow({ booking }: { booking: AgencyRequest }) {
                 {!booking.customer.phone && !booking.customer.email ? (
                   <span className="text-muted-foreground">
                     {identityAvailable(booking.state)
-                      ? "No contact details on file."
-                      : "Contact details are shared from acceptance until the car is returned."}
+                      ? tr("No contact details on file.")
+                      : tr("Contact details are shared from acceptance until the car is returned.")}
                   </span>
                 ) : null}
               </p>

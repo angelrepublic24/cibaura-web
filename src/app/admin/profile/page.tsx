@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import { ChangePasswordForm } from "@/modules/auth/components/change-password-form";
 import { useMe } from "@/modules/auth/hooks/auth.hook";
@@ -71,6 +72,7 @@ function fmtDate(iso?: string): string | null {
 }
 
 export default function AdminProfilePage() {
+  const tr = useTranslate();
   // `useMe()` is deduped with the guard's call (same query key); the store user
   // is already hydrated by the layout's RoleGuard, so use it as an instant
   // fallback while the query settles.
@@ -84,22 +86,22 @@ export default function AdminProfilePage() {
   return (
     <div>
       <div>
-        <h1 className="text-2xl font-bold">Your account</h1>
+        <h1 className="text-2xl font-bold">{tr("Your account")}</h1>
         <p className="text-muted-foreground mt-1 text-sm">
-          Your platform-admin identity and sign-in credentials.
+          {tr("Your platform-admin identity and sign-in credentials.")}
         </p>
       </div>
 
       {!user && meQuery.isLoading ? (
-        <LoadingState label="Loading your profile…" className="mt-8" />
+        <LoadingState label={tr("Loading your profile…")} className="mt-8" />
       ) : !user ? (
         <ErrorState
           className="mt-8"
-          title="Could not load your profile"
+          title={tr("Could not load your profile")}
           message={
             meQuery.error instanceof Error
               ? meQuery.error.message
-              : "Please try again."
+              : tr("Please try again.")
           }
           onRetry={() => meQuery.refetch()}
         />
@@ -122,7 +124,7 @@ export default function AdminProfilePage() {
             {memberSince ? (
               <div className="ml-auto text-right">
                 <p className="text-[0.65rem] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-                  Member since
+                  {tr("Member since")}
                 </p>
                 <p className="mt-0.5 text-sm font-semibold text-foreground">
                   {memberSince}
@@ -132,23 +134,23 @@ export default function AdminProfilePage() {
           </div>
 
           <SettingGroup
-            title="Access"
+            title={tr("Access")}
             className="mt-8"
-            description="What this account can reach. Roles are granted by another platform admin, not from here."
+            description={tr("What this account can reach. Roles are granted by another platform admin, not from here.")}
           >
             <SettingRow
               name="Role"
               description={
                 user.roles.length > 0
                   ? user.roles.map((r) => ROLE_MEANING[r]).join(" ")
-                  : "This account carries no role, so it can reach nothing."
+                  : tr("This account carries no role, so it can reach nothing.")
               }
               control={
                 user.roles.length > 0 ? (
                   <div className="flex flex-wrap justify-end gap-1.5">
                     {user.roles.map((r) => (
                       <Badge key={r} variant="secondary">
-                        {ROLE_LABELS[r] ?? r}
+                        {tr(ROLE_LABELS[r] ?? r)}
                       </Badge>
                     ))}
                   </div>
@@ -159,7 +161,7 @@ export default function AdminProfilePage() {
             />
             <SettingRow
               name="Sign-in email"
-              description="The address you sign in with. Changing it is not something this screen does."
+              description={tr("The address you sign in with. Changing it is not something this screen does.")}
               control={
                 <span className="break-all text-sm font-semibold text-foreground sm:text-right">
                   {user.email}
@@ -169,13 +171,13 @@ export default function AdminProfilePage() {
           </SettingGroup>
 
           <SettingGroup
-            title="Security"
+            title={tr("Security")}
             className="mt-8"
-            description="Credentials for this account."
+            description={tr("Credentials for this account.")}
           >
             <SettingRow
               name="Password"
-              description="Between 8 and 72 characters. Changing it signs you out of every device, including this one, and you will need to log in again."
+              description={tr("Between 8 and 72 characters. Changing it signs you out of every device, including this one, and you will need to log in again.")}
               control={
                 changing ? null : (
                   <Button
@@ -183,7 +185,7 @@ export default function AdminProfilePage() {
                     variant="outline"
                     onClick={() => setChanging(true)}
                   >
-                    Change password
+                    {tr("Change password")}
                   </Button>
                 )
               }

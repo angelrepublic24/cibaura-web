@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -35,6 +36,7 @@ import { formatDateTime, formatRemaining } from "@/shared/utils/dates";
  * claims still belong to the customer until the response window closes.
  */
 export default function AdminClaimDetailPage() {
+  const tr = useTranslate();
   const { id } = useParams<{ id: string }>();
   const query = useAdminClaim(id);
 
@@ -45,14 +47,14 @@ export default function AdminClaimDetailPage() {
           href="/admin/claims"
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft className="h-4 w-4" /> Back to claims
+          <ArrowLeft className="h-4 w-4" />{" "}{tr("Back to claims")}
         </Link>
 
         {query.isPending ? (
-          <LoadingState label="Loading claim…" />
+          <LoadingState label={tr("Loading claim…")} />
         ) : query.isError ? (
           <ErrorState
-            title="Could not load this claim"
+            title={tr("Could not load this claim")}
             message={getErrorMessage(query.error, "Please try again.")}
             onRetry={() => query.refetch()}
           />
@@ -65,6 +67,7 @@ export default function AdminClaimDetailPage() {
 }
 
 function ClaimDetail({ claim }: { claim: ClaimAdminDto }) {
+  const tr = useTranslate();
   const [decideOpen, setDecideOpen] = useState(false);
   const now = useNow();
   const currency = claimCurrency(claim.deposit);
@@ -78,16 +81,16 @@ function ClaimDetail({ claim }: { claim: ClaimAdminDto }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="font-display text-2xl text-foreground">
-              Claim by {claim.agencyName}
+              {tr("Claim by")}{" "}{claim.agencyName}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Against {claim.customerName} · filed {formatDateTime(claim.createdAt)}
+              {tr("Against")}{" "}{claim.customerName}{" "}{tr("· filed")}{" "}{formatDateTime(claim.createdAt, tr.language)}
             </p>
             <Link
               href={`/admin/orders/${claim.bookingId}`}
               className="mt-1 inline-flex items-center gap-1 text-sm text-primary hover:underline"
             >
-              Open the order
+              {tr("Open the order")}
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -96,12 +99,12 @@ function ClaimDetail({ claim }: { claim: ClaimAdminDto }) {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Amounts</CardTitle>
+            <CardTitle className="text-base">{tr("Amounts")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-sm">
             <ClaimAmounts claim={claim} currency={currency} />
             <div>
-              <p className="text-xs text-muted-foreground">Host&apos;s description</p>
+              <p className="text-xs text-muted-foreground">{tr("Host's description")}</p>
               <p className="mt-1 whitespace-pre-line rounded-[var(--radius-sm)] border border-border bg-muted/40 p-3 text-foreground">
                 {claim.description}
               </p>
@@ -111,25 +114,24 @@ function ClaimDetail({ claim }: { claim: ClaimAdminDto }) {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Customer response</CardTitle>
+            <CardTitle className="text-base">{tr("Customer response")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
             {claim.customerResponse === "accepted" ? (
               <p className="text-success">
-                The customer accepted the claim — it was approved automatically
-                at the requested amount (capped by the deposit).
+                {tr("The customer accepted the claim — it was approved automatically at the requested amount (capped by the deposit).")}
               </p>
             ) : claim.customerResponse === "rejected" ? (
-              <p className="text-foreground">The customer rejected the claim.</p>
+              <p className="text-foreground">{tr("The customer rejected the claim.")}</p>
             ) : claim.status === "open" ? (
               <p className="text-muted-foreground">
-                Waiting for the customer until {formatDateTime(claim.respondBy)}
-                {respondBy > now ? ` (${formatRemaining(respondBy - now)} left)` : " — window closed, escalating"}
+                {tr("Waiting for the customer until")}{" "}{formatDateTime(claim.respondBy, tr.language)}
+                {respondBy > now ? " " + tr("({0} left)", formatRemaining(respondBy - now)) : " " + tr("— window closed, escalating")}
                 .
               </p>
             ) : (
               <p className="text-muted-foreground">
-                The customer did not respond before {formatDateTime(claim.respondBy)}.
+                {tr("The customer did not respond before")}{" "}{formatDateTime(claim.respondBy, tr.language)}.
               </p>
             )}
             {claim.customerNote ? (
@@ -142,12 +144,12 @@ function ClaimDetail({ claim }: { claim: ClaimAdminDto }) {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Evidence</CardTitle>
+            <CardTitle className="text-base">{tr("Evidence")}</CardTitle>
           </CardHeader>
           <CardContent>
             {claim.inspections.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                No inspection records are attached to this booking.
+                {tr("No inspection records are attached to this booking.")}
               </p>
             ) : (
               <div className="space-y-8">
@@ -171,14 +173,14 @@ function ClaimDetail({ claim }: { claim: ClaimAdminDto }) {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <Gavel className="h-4 w-4 text-primary" />
-              Decision
+              {tr("Decision")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             {claim.decidedAt ? (
               <>
                 <p className="text-muted-foreground">
-                  Decided {formatDateTime(claim.decidedAt)}.
+                  {tr("Decided")}{" "}{formatDateTime(claim.decidedAt, tr.language)}.
                 </p>
                 {claim.decisionNote ? (
                   <p className="whitespace-pre-line rounded-[var(--radius-sm)] border border-border bg-muted/40 p-3 text-foreground">
@@ -189,20 +191,17 @@ function ClaimDetail({ claim }: { claim: ClaimAdminDto }) {
             ) : decidable ? (
               <>
                 <p className="text-muted-foreground">
-                  Review the evidence, then approve an amount the deposit
-                  covers or reject the claim. Both parties are notified and
-                  the booking settles afterwards.
+                  {tr("Review the evidence, then approve an amount the deposit covers or reject the claim. Both parties are notified and the booking settles afterwards.")}
                 </p>
-                <Button onClick={() => setDecideOpen(true)}>Decide…</Button>
+                <Button onClick={() => setDecideOpen(true)}>{tr("Decide…")}</Button>
               </>
             ) : claim.status === "open" ? (
               <p className="text-muted-foreground">
-                The customer&apos;s response window is still open. The claim
-                becomes decidable when they reject it or the window closes.
+                {tr("The customer's response window is still open. The claim becomes decidable when they reject it or the window closes.")}
               </p>
             ) : (
               <p className="text-muted-foreground">
-                No decision is pending for this claim.
+                {tr("No decision is pending for this claim.")}
               </p>
             )}
           </CardContent>

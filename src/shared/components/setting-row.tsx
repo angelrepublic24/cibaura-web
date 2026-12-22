@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { cn } from "@/lib/utils";
 
 /**
@@ -46,6 +49,7 @@ export function SettingRow({
   htmlFor?: string;
   className?: string;
 }) {
+  const tr = useTranslate();
   const Heading = htmlFor ? "label" : "span";
   return (
     <div
@@ -62,16 +66,16 @@ export function SettingRow({
             htmlFor && "cursor-pointer",
           )}
         >
-          {name}
+          {tr(name)}
           {changed ? (
             <span className="rounded-full border border-primary/25 bg-accent-soft px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-primary">
-              Unsaved
+              {tr("Unsaved")}
             </span>
           ) : null}
         </Heading>
         {description ? (
           <p className="mt-1 max-w-[52ch] text-sm leading-relaxed text-muted-foreground">
-            {description}
+            {tr(description)}
           </p>
         ) : null}
       </div>
@@ -84,7 +88,7 @@ export function SettingRow({
         {control}
         {error ? (
           <p role="alert" className="text-sm text-destructive sm:text-right">
-            {error}
+            {tr(error)}
           </p>
         ) : null}
       </div>
@@ -108,14 +112,15 @@ export function SettingGroup({
   children: React.ReactNode;
   className?: string;
 }) {
+  const tr = useTranslate();
   return (
     <section className={cn("mt-8 first:mt-0", className)}>
       <h3 className="text-[0.7rem] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-        {title}
+        {tr(title)}
       </h3>
       {description ? (
         <p className="mt-1.5 max-w-[68ch] text-sm text-muted-foreground">
-          {description}
+          {tr(description)}
         </p>
       ) : null}
       <div className="mt-2">{children}</div>

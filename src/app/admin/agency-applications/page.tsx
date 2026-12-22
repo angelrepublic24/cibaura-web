@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 
 import {
@@ -69,10 +70,11 @@ const DOC_TYPE_LABELS: Record<string, string> = {
 };
 
 function KindBadge({ kind }: { kind: AgencyKind }) {
+  const tr = useTranslate();
   return kind === "individual" ? (
-    <Badge variant="accent">Private host</Badge>
+    <Badge variant="accent">{tr("Private host")}</Badge>
   ) : (
-    <Badge variant="outline">Business</Badge>
+    <Badge variant="outline">{tr("Business")}</Badge>
   );
 }
 
@@ -88,14 +90,16 @@ function fmtDate(iso: string): string {
 }
 
 function StatusBadge({ status }: { status: AgencyVerificationStatus }) {
+  const tr = useTranslate();
   if (status === "verified")
-    return <Badge variant="success">Verified</Badge>;
+    return <Badge variant="success">{tr("Verified")}</Badge>;
   if (status === "rejected")
-    return <Badge variant="destructive">Rejected</Badge>;
-  return <Badge variant="warning">Pending</Badge>;
+    return <Badge variant="destructive">{tr("Rejected")}</Badge>;
+  return <Badge variant="warning">{tr("Pending")}</Badge>;
 }
 
 export default function AdminAgencyApplicationsPage() {
+  const tr = useTranslate();
   const [status, setStatus] = useState<StatusFilter>("pending");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -109,16 +113,15 @@ export default function AdminAgencyApplicationsPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="font-display text-2xl text-foreground">
-              Agency applications
+              {tr("Agency applications")}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Review agency KYC submissions, inspect their documents, then verify
-              or reject each application.
+              {tr("Review agency KYC submissions, inspect their documents, then verify or reject each application.")}
             </p>
           </div>
           <div className="w-44 space-y-1.5">
             <Label htmlFor="status-filter" className="text-xs">
-              Status
+              {tr("Status")}
             </Label>
             <Select
               id="status-filter"
@@ -130,7 +133,7 @@ export default function AdminAgencyApplicationsPage() {
             >
               {STATUS_FILTERS.map((s) => (
                 <option key={s.value} value={s.value}>
-                  {s.label}
+                  {tr(s.label)}
                 </option>
               ))}
             </Select>
@@ -148,14 +151,14 @@ export default function AdminAgencyApplicationsPage() {
               </div>
             ) : listQuery.isError ? (
               <ErrorState
-                title="Could not load applications"
+                title={tr("Could not load applications")}
                 message={(listQuery.error as Error).message}
                 onRetry={() => listQuery.refetch()}
               />
             ) : applications.length === 0 ? (
               <EmptyState
-                title={`No ${status} applications`}
-                description="Nothing to review here right now."
+                title={tr("No {0} applications", status)}
+                description={tr("Nothing to review here right now.")}
                 className="py-12"
               />
             ) : (
@@ -186,13 +189,13 @@ export default function AdminAgencyApplicationsPage() {
                         </div>
                         <dl className="mt-1.5 space-y-0.5 text-xs text-muted-foreground">
                           <div className="flex gap-1">
-                            <dt className="shrink-0">Legal name:</dt>
+                            <dt className="shrink-0">{tr("Legal name:")}</dt>
                             <dd className="text-foreground/80">
                               {app.kyc.legalName || "—"}
                             </dd>
                           </div>
                           <div className="flex gap-1">
-                            <dt className="shrink-0">Tax ID:</dt>
+                            <dt className="shrink-0">{tr("Tax ID:")}</dt>
                             <dd className="text-foreground/80">
                               {app.kyc.taxId || "—"}
                             </dd>
@@ -201,11 +204,9 @@ export default function AdminAgencyApplicationsPage() {
                         <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
                           <span>
                             {app.documentCount}{" "}
-                            {app.documentCount === 1 ? "document" : "documents"}
+                            {app.documentCount === 1 ? tr("document") : tr("documents")}
                             {app.carDocumentsPending > 0
-                              ? ` · ${app.carDocumentsPending} car doc${
-                                  app.carDocumentsPending === 1 ? "" : "s"
-                                } pending`
+                              ? " " + tr("· {0} car doc{1} pending", app.carDocumentsPending, app.carDocumentsPending === 1 ? "" : "s")
                               : ""}
                           </span>
                           <span>{fmtDate(app.createdAt)}</span>
@@ -227,8 +228,7 @@ export default function AdminAgencyApplicationsPage() {
               <Card>
                 <CardContent className="py-16">
                   <p className="text-center text-sm text-muted-foreground">
-                    Select an application to review its KYC details and
-                    documents.
+                    {tr("Select an application to review its KYC details and documents.")}
                   </p>
                 </CardContent>
               </Card>
@@ -241,6 +241,7 @@ export default function AdminAgencyApplicationsPage() {
 }
 
 function ApplicationDetail({ id }: { id: string }) {
+  const tr = useTranslate();
   /*
    * WHICH PANEL IS OPEN, as one value rather than a boolean per panel.
    *
@@ -311,7 +312,7 @@ function ApplicationDetail({ id }: { id: string }) {
     return (
       <Card>
         <CardContent className="p-5">
-          <LoadingState label="Loading application…" />
+          <LoadingState label={tr("Loading application…")} />
         </CardContent>
       </Card>
     );
@@ -319,7 +320,7 @@ function ApplicationDetail({ id }: { id: string }) {
   if (detailQuery.isError) {
     return (
       <ErrorState
-        title="Could not load application"
+        title={tr("Could not load application")}
         message={(detailQuery.error as Error).message}
         onRetry={() => detailQuery.refetch()}
       />
@@ -332,17 +333,17 @@ function ApplicationDetail({ id }: { id: string }) {
 
   const individual = app.kind === "individual";
   const kycRows: { label: string; value: string | null }[] = [
-    { label: individual ? "Full name" : "Legal name", value: app.kyc.legalName },
-    ...(individual ? [] : [{ label: "Tax ID", value: app.kyc.taxId }]),
-    { label: "Owner name", value: app.kyc.ownerName },
+    { label: individual ? tr("Full name") : tr("Legal name"), value: app.kyc.legalName },
+    ...(individual ? [] : [{ label: tr("Tax ID"), value: app.kyc.taxId }]),
+    { label: tr("Owner name"), value: app.kyc.ownerName },
     {
-      label: individual ? "Cédula" : "Owner ID number",
+      label: individual ? "Cédula" : tr("Owner ID number"),
       value: app.kyc.ownerIdNumber,
     },
-    { label: "Identity document type", value: app.kyc.ownerIdType },
-    { label: "Issuing country / region", value: app.kyc.ownerIdIssuer },
-    { label: "Phone", value: app.kyc.phone },
-    { label: individual ? "Home address (pickup)" : "Address", value: app.kyc.address },
+    { label: tr("Identity document type"), value: app.kyc.ownerIdType },
+    { label: tr("Issuing country / region"), value: app.kyc.ownerIdIssuer },
+    { label: tr("Phone"), value: app.kyc.phone },
+    { label: individual ? tr("Home address (pickup)") : tr("Address"), value: app.kyc.address },
   ];
 
   return (
@@ -361,7 +362,7 @@ function ApplicationDetail({ id }: { id: string }) {
             <p className="mt-0.5 text-sm text-muted-foreground">/{app.slug}</p>
           </div>
           <span className="text-xs text-muted-foreground">
-            Applied {fmtDate(app.createdAt)}
+            {tr("Applied")}{" "}{fmtDate(app.createdAt)}
           </span>
         </div>
 
@@ -372,12 +373,12 @@ function ApplicationDetail({ id }: { id: string }) {
         {/* KYC block */}
         <section>
           <h3 className="text-sm font-semibold text-foreground">
-            KYC details
+            {tr("KYC details")}
           </h3>
           <dl className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2">
             {kycRows.map((row) => (
               <div key={row.label} className="space-y-0.5">
-                <dt className="text-xs text-muted-foreground">{row.label}</dt>
+                <dt className="text-xs text-muted-foreground">{tr(row.label)}</dt>
                 <dd className="text-sm text-foreground">{row.value || "—"}</dd>
               </div>
             ))}
@@ -387,7 +388,7 @@ function ApplicationDetail({ id }: { id: string }) {
         {/* Documents */}
         <section>
           <h3 className="text-sm font-semibold text-foreground">
-            Documents{" "}
+            {tr("Documents")}{" "}
             <span className="font-normal text-muted-foreground">
               ({app.documents.length})
             </span>
@@ -395,7 +396,7 @@ function ApplicationDetail({ id }: { id: string }) {
           <div className="mt-3">
             {app.documents.length === 0 ? (
               <p className="rounded-[var(--radius-sm)] border border-dashed border-border bg-muted/40 px-3 py-4 text-sm text-muted-foreground">
-                No documents were uploaded with this application.
+                {tr("No documents were uploaded with this application.")}
               </p>
             ) : (
               <ul className="divide-y divide-border rounded-[var(--radius-sm)] border border-border">
@@ -412,7 +413,7 @@ function ApplicationDetail({ id }: { id: string }) {
                           {doc.filename}
                         </p>
                         <p className="mt-0.5 text-xs text-muted-foreground">
-                          {DOC_TYPE_LABELS[doc.type] ?? doc.type} ·{" "}
+                          {tr(DOC_TYPE_LABELS[doc.type] ?? doc.type)} ·{" "}
                           {fmtDate(doc.uploadedAt)}
                         </p>
                       </div>
@@ -422,7 +423,7 @@ function ApplicationDetail({ id }: { id: string }) {
                         disabled={loading}
                         onClick={() => viewDoc.mutate(doc.id)}
                       >
-                        {loading ? "Opening…" : "View"}
+                        {loading ? tr("Opening…") : tr("View")}
                       </Button>
                     </li>
                   );
@@ -444,7 +445,7 @@ function ApplicationDetail({ id }: { id: string }) {
         {app.verificationStatus === "rejected" && app.verificationReason ? (
           <div className="rounded-[var(--radius-sm)] border border-red-200 bg-red-50 px-3.5 py-3">
             <p className="text-xs font-medium text-red-800">
-              Rejection reason
+              {tr("Rejection reason")}
             </p>
             <p className="mt-0.5 text-sm text-red-700">
               {app.verificationReason}
@@ -457,8 +458,8 @@ function ApplicationDetail({ id }: { id: string }) {
         {app.documentsRequested ? (
           <div className="rounded-[var(--radius-sm)] border border-amber-200 bg-amber-50 px-3.5 py-3">
             <p className="text-xs font-medium text-amber-900">
-              Waiting on the applicant since{" "}
-              {formatIsoDate(app.documentsRequested.requestedAt.slice(0, 10))}
+              {tr("Waiting on the applicant since")}{" "}
+              {formatIsoDate(app.documentsRequested.requestedAt.slice(0, 10), tr.language)}
             </p>
             <p className="mt-0.5 text-sm text-amber-800">
               {app.documentsRequested.note}
@@ -476,7 +477,7 @@ function ApplicationDetail({ id }: { id: string }) {
                     onClick={() => verify.mutate(id)}
                     disabled={busy}
                   >
-                    {verify.isPending ? "Verifying…" : "Verify agency"}
+                    {verify.isPending ? tr("Verifying…") : tr("Verify agency")}
                   </Button>
                   {/* The move that was missing. A blurry cédula is not
                       grounds for rejection, and it was the only answer the
@@ -490,8 +491,8 @@ function ApplicationDetail({ id }: { id: string }) {
                     disabled={busy}
                   >
                     {app.documentsRequested
-                      ? "Ask for something else…"
-                      : "Ask for documents…"}
+                      ? tr("Ask for something else…")
+                      : tr("Ask for documents…")}
                   </Button>
                   <Button
                     variant="outline"
@@ -501,23 +502,21 @@ function ApplicationDetail({ id }: { id: string }) {
                     }}
                     disabled={busy}
                   >
-                    Reject…
+                    {tr("Reject…")}
                   </Button>
                 </div>
               ) : openPanel === "request" ? (
                 <div className="space-y-2 rounded-[var(--radius-sm)] border border-border bg-muted/40 p-3.5">
                   <div className="space-y-1.5">
-                    <Label htmlFor="request-note">What do you need?</Label>
+                    <Label htmlFor="request-note">{tr("What do you need?")}</Label>
                     <Textarea
                       id="request-note"
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
-                      placeholder="The back of the cédula is cut off — send a photo of the whole card…"
+                      placeholder={tr("The back of the cédula is cut off — send a photo of the whole card…")}
                     />
                     <p className="text-xs text-muted-foreground">
-                      Emailed to the applicant and shown in their onboarding,
-                      word for word. Name the document and what is wrong with
-                      it — the application stays open either way.
+                      {tr("Emailed to the applicant and shown in their onboarding, word for word. Name the document and what is wrong with it — the application stays open either way.")}
                     </p>
                   </div>
                   <div className="flex gap-2">
@@ -528,8 +527,8 @@ function ApplicationDetail({ id }: { id: string }) {
                       onClick={() => requestDocuments.mutate()}
                     >
                       {requestDocuments.isPending
-                        ? "Sending…"
-                        : "Send the request"}
+                        ? tr("Sending…")
+                        : tr("Send the request")}
                     </Button>
                     <Button
                       variant="ghost"
@@ -538,7 +537,7 @@ function ApplicationDetail({ id }: { id: string }) {
                         closePanel();
                       }}
                     >
-                      Cancel
+                      {tr("Cancel")}
                     </Button>
                   </div>
                   {requestDocuments.error ? (
@@ -550,15 +549,15 @@ function ApplicationDetail({ id }: { id: string }) {
               ) : (
                 <div className="space-y-2 rounded-[var(--radius-sm)] border border-border bg-muted/40 p-3.5">
                   <div className="space-y-1.5">
-                    <Label htmlFor="reject-reason">Reason for rejection</Label>
+                    <Label htmlFor="reject-reason">{tr("Reason for rejection")}</Label>
                     <Textarea
                       id="reject-reason"
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
-                      placeholder="Explain what is missing or invalid so the agency can fix and re-apply…"
+                      placeholder={tr("Explain what is missing or invalid so the agency can fix and re-apply…")}
                     />
                     <p className="text-xs text-muted-foreground">
-                      This reason is shown to the agency. A reason is required.
+                      {tr("This reason is shown to the agency. A reason is required.")}
                     </p>
                   </div>
                   <div className="flex gap-2">
@@ -567,7 +566,7 @@ function ApplicationDetail({ id }: { id: string }) {
                       disabled={reason.trim().length < 3 || reject.isPending}
                       onClick={() => reject.mutate()}
                     >
-                      {reject.isPending ? "Rejecting…" : "Confirm rejection"}
+                      {reject.isPending ? tr("Rejecting…") : tr("Confirm rejection")}
                     </Button>
                     <Button
                       variant="ghost"
@@ -576,7 +575,7 @@ function ApplicationDetail({ id }: { id: string }) {
                         closePanel();
                       }}
                     >
-                      Cancel
+                      {tr("Cancel")}
                     </Button>
                   </div>
                 </div>
@@ -595,9 +594,9 @@ function ApplicationDetail({ id }: { id: string }) {
             </div>
           ) : (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>This application is</span>
+              <span>{tr("This application is")}</span>
               <StatusBadge status={app.verificationStatus} />
-              <span>— no further action is needed.</span>
+              <span>{tr("— no further action is needed.")}</span>
             </div>
           )}
         </section>

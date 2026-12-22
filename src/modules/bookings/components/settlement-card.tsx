@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { Clock, Receipt } from "lucide-react";
 import { settlementCaseLabel } from "@/shared/utils/lifecycle-labels";
 import type { BookingDetail, SettlementDto } from "@/shared/types/domain";
@@ -23,6 +24,7 @@ import {
  * booking it explains the dispute window instead.
  */
 export function SettlementCard({ booking }: { booking: BookingDetail }) {
+  const tr = useTranslate();
   const settlement = booking.settlement;
 
   if (!settlement) {
@@ -32,14 +34,11 @@ export function SettlementCard({ booking }: { booking: BookingDetail }) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <Receipt className="h-4 w-4" />
-            Settlement
+            {tr("Settlement")}
           </CardTitle>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">
-          The car is back. {booking.agency.name} has a short dispute window to
-          report damage; once it closes without a claim, your deposit hold is
-          released and the booking settles automatically. Any refund due — for
-          example after an early return — appears here.
+          {tr("The car is back.")}{" "}{booking.agency.name}{" "}{tr("has a short dispute window to report damage; once it closes without a claim, your deposit hold is released and the booking settles automatically. Any refund due — for example after an early return — appears here.")}
         </CardContent>
       </Card>
     );
@@ -51,16 +50,16 @@ export function SettlementCard({ booking }: { booking: BookingDetail }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <Receipt className="h-4 w-4" />
-            Settlement
+            {tr("Settlement")}
           </CardTitle>
           <Badge
             variant={settlement.status === "finalized" ? "success" : "warning"}
           >
-            {settlement.status === "finalized" ? "Finalized" : "Pending"}
+            {settlement.status === "finalized" ? tr("Finalized") : tr("Pending")}
           </Badge>
         </div>
         <CardDescription>
-          {settlementCaseLabel(settlement.case)}
+          {tr(settlementCaseLabel(settlement.case))}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
@@ -73,7 +72,7 @@ export function SettlementCard({ booking }: { booking: BookingDetail }) {
                 key={`${line.code}-${i}`}
                 className="flex justify-between gap-4"
               >
-                <dt className="text-muted-foreground">{line.label}</dt>
+                <dt className="text-muted-foreground">{tr(line.label)}</dt>
                 <dd className="font-medium text-foreground">
                   {formatMoneyCents(line.amountCents, booking.pricing.currency)}
                 </dd>
@@ -89,11 +88,12 @@ export function SettlementCard({ booking }: { booking: BookingDetail }) {
 }
 
 function SettlementTiming({ settlement }: { settlement: SettlementDto }) {
+  const tr = useTranslate();
   const now = useNow();
   if (settlement.status === "finalized") {
     return settlement.finalizedAt ? (
       <p className="text-xs text-muted-foreground">
-        Finalized on {formatDateTime(settlement.finalizedAt)}.
+        {tr("Finalized on")}{" "}{formatDateTime(settlement.finalizedAt, tr.language)}.
       </p>
     ) : null;
   }
@@ -105,8 +105,8 @@ function SettlementTiming({ settlement }: { settlement: SettlementDto }) {
       <Clock className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
       <span>
         {remaining !== null && remaining > 0
-          ? `The dispute window closes in ${formatRemaining(remaining)} (${formatDateTime(settlement.disputeWindowEndsAt)}). The booking settles automatically afterwards unless a damage claim is open.`
-          : `The dispute window closed on ${formatDateTime(settlement.disputeWindowEndsAt)}; the settlement is being finalized.`}
+          ? tr("The dispute window closes in {0} ({1}). The booking settles automatically afterwards unless a damage claim is open.", formatRemaining(remaining), formatDateTime(settlement.disputeWindowEndsAt, tr.language))
+          : tr("The dispute window closed on {0}; the settlement is being finalized.", formatDateTime(settlement.disputeWindowEndsAt, tr.language))}
       </span>
     </p>
   );
@@ -120,6 +120,7 @@ function RefundSummary({
   booking: BookingDetail;
   settlement: SettlementDto;
 }) {
+  const tr = useTranslate();
   const currency = booking.pricing.currency;
   const refund = formatMoneyCents(settlement.refundCents, currency);
 
@@ -132,14 +133,14 @@ function RefundSummary({
           : "The rental completed as booked — no refund is due.";
       break;
     case "early_return":
-      explanation = `You returned the car early: ${settlement.unusedDays} unused day${settlement.unusedDays === 1 ? "" : "s"}, minus the early-return penalty, are refunded. Delivery fees are not refundable.`;
+      explanation = tr("You returned the car early. The refund accounts for unused days, the early return policy and nonrefundable delivery fees.");
       break;
     case "cancelled_free":
       explanation =
         "Cancelled within the free window — the full amount goes back to your card.";
       break;
     case "cancelled_late":
-      explanation = `Late cancellation: ${formatMoneyCents(settlement.retentionCents, currency)} was retained by the host under the cancellation policy and the rest is refunded.`;
+      explanation = tr("The late cancellation fee was {0}. The rest is refunded.", formatMoneyCents(settlement.retentionCents, currency));
       break;
     case "cancelled_by_host":
       explanation =
@@ -161,25 +162,25 @@ function RefundSummary({
     <div className="space-y-2">
       <dl className="space-y-1.5 rounded-[var(--radius-sm)] bg-muted/60 p-3">
         <div className="flex items-center justify-between">
-          <dt>Host net</dt>
+          <dt>{tr("Host net")}</dt>
           <dd>{formatMoneyCents(settlement.hostNetCents, currency)}</dd>
         </div>
         <div className="flex items-center justify-between">
-          <dt>Platform net</dt>
+          <dt>{tr("Platform net")}</dt>
           <dd>{formatMoneyCents(settlement.platformNetCents, currency)}</dd>
         </div>
         <div className="flex items-center justify-between">
-          <dt>Tax allocated to the tax authority</dt>
+          <dt>{tr("Tax allocated to the tax authority")}</dt>
           <dd>{formatMoneyCents(settlement.taxCents, currency)}</dd>
         </div>
         <div className="flex items-center justify-between">
-          <dt className="text-muted-foreground">Refunded to your card</dt>
+          <dt className="text-muted-foreground">{tr("Refunded to your card")}</dt>
           <dd className="text-lg font-semibold text-foreground">{refund}</dd>
         </div>
         {settlement.retentionCents > 0 ? (
           <div className="flex items-center justify-between">
             <dt className="text-muted-foreground">
-              Retained by {booking.agency.name}
+              {tr("Retained amount")}
             </dt>
             <dd className="font-medium text-red-700">
               {formatMoneyCents(settlement.retentionCents, currency)}
@@ -189,8 +190,7 @@ function RefundSummary({
         {settlement.earlyReturnRefundCents > 0 ? (
           <div className="flex items-center justify-between">
             <dt className="text-muted-foreground">
-              Early-return refund ({settlement.unusedDays} unused day
-              {settlement.unusedDays === 1 ? "" : "s"})
+              {tr(settlement.unusedDays === 1 ? "Early return refund for {0} unused day" : "Early return refund for {0} unused days", settlement.unusedDays)}
             </dt>
             <dd className="font-medium text-foreground">
               {formatMoneyCents(settlement.earlyReturnRefundCents, currency)}
@@ -200,7 +200,7 @@ function RefundSummary({
         {settlement.claimCents > 0 ? (
           <div className="flex items-center justify-between">
             <dt className="text-muted-foreground">
-              Damage claim captured from your deposit
+              {tr("Damage claim captured from your deposit")}
             </dt>
             <dd className="font-medium text-red-700">
               {formatMoneyCents(settlement.claimCents, currency)}
@@ -209,9 +209,9 @@ function RefundSummary({
         ) : null}
       </dl>
       <p className="text-xs text-muted-foreground">
-        {explanation}
+        {tr(explanation)}
         {settlement.refundCents > 0
-          ? " Refunds go back to the original card within a few business days."
+          ? " " + tr("Refunds go back to the original card within a few business days.")
           : ""}
       </p>
     </div>

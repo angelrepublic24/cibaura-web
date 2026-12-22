@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
@@ -33,7 +34,7 @@ export function DateRangePicker({
   minDate,
   maxDate,
   isDayBlocked,
-  locale = "en-US",
+  locale: requestedLocale,
   showAvailabilityLegend = true,
   editing,
   className,
@@ -52,6 +53,8 @@ export function DateRangePicker({
   editing?: "from" | "to";
   className?: string;
 }) {
+  const tr = useTranslate();
+  const locale = requestedLocale ?? (tr.language === "es" ? "es" : "en-US");
   const initialDate = useRef(
     (editing && value[editing]) ||
       (editing === "to"
@@ -135,7 +138,7 @@ export function DateRangePicker({
         className,
       )}
       role="group"
-      aria-label="Rental dates"
+      aria-label={tr("Rental dates")}
     >
       <div className="mb-2 flex items-center justify-between">
         <Button
@@ -143,7 +146,7 @@ export function DateRangePicker({
           variant="ghost"
           size="icon"
           className="h-8 w-8"
-          aria-label="Previous month"
+          aria-label={tr("Previous month")}
           disabled={!canPrev}
           onClick={() => setMonth(shiftMonth(month, -1))}
         >
@@ -157,7 +160,7 @@ export function DateRangePicker({
           variant="ghost"
           size="icon"
           className="h-8 w-8"
-          aria-label="Next month"
+          aria-label={tr("Next month")}
           disabled={!canNext}
           onClick={() => setMonth(shiftMonth(month, 1))}
         >
@@ -167,7 +170,7 @@ export function DateRangePicker({
 
       <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
         {WEEKDAYS.map((w) => (
-          <span key={w}>{w}</span>
+          <span key={w}>{tr(w)}</span>
         ))}
       </div>
 
@@ -208,12 +211,12 @@ export function DateRangePicker({
               disabled={disabled}
               aria-disabled={disabled}
               aria-pressed={isFrom || isTo}
-              aria-label={`${formatLong(iso, locale)}${blocked ? " (unavailable)" : ""}`}
+              aria-label={`${formatLong(iso, locale)}${blocked ? " " + tr("(unavailable)") : ""}`}
               title={
                 blocked
                   ? validReturnBoundary
-                    ? "Unavailable from this day — you can return the car this morning"
-                    : "Unavailable"
+                    ? tr("Unavailable from this day — you can return the car this morning")
+                    : tr("Unavailable")
                   : undefined
               }
               onMouseEnter={() => setHover(iso)}
@@ -247,13 +250,13 @@ export function DateRangePicker({
         {showAvailabilityLegend ? (
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-3 w-3 rounded-sm bg-[repeating-linear-gradient(135deg,transparent,transparent_2px,rgba(220,38,38,0.35)_2px,rgba(220,38,38,0.35)_4px)]" />
-            Unavailable
+            {tr("Unavailable")}
           </span>
         ) : null}
         <span>
           {picking === "from"
-            ? "Select your pickup day"
-            : "Now select the return day"}
+            ? tr("Select your pickup day")
+            : tr("Now select the return day")}
         </span>
       </div>
     </div>

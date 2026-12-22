@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -29,6 +30,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 
 export function RegisterForm({ next }: { next?: string }) {
+  const tr = useTranslate();
   const router = useRouter();
   const signIn = useAuthStore((s) => s.signIn);
   const legal = useLegalCurrent();
@@ -53,9 +55,9 @@ export function RegisterForm({ next }: { next?: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Create your account</CardTitle>
+        <CardTitle>{tr("Create your account")}</CardTitle>
         <CardDescription>
-          Book cars from local agencies in minutes.
+          {tr("Book cars from local agencies in minutes.")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -105,7 +107,7 @@ export function RegisterForm({ next }: { next?: string }) {
           noValidate
         >
           <div className="space-y-1.5">
-            <Label htmlFor="reg-name">Full name</Label>
+            <Label htmlFor="reg-name">{tr("Full name")}</Label>
             <Input
               id="reg-name"
               autoComplete="name"
@@ -115,13 +117,13 @@ export function RegisterForm({ next }: { next?: string }) {
             />
             {errors.fullName ? (
               <p id="reg-name-error" className="text-sm text-red-600" role="alert">
-                {errors.fullName.message}
+                {tr(errors.fullName.message)}
               </p>
             ) : null}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="reg-email">Email</Label>
+            <Label htmlFor="reg-email">{tr("Email")}</Label>
             <Input
               id="reg-email"
               type="email"
@@ -132,13 +134,13 @@ export function RegisterForm({ next }: { next?: string }) {
             />
             {errors.email ? (
               <p id="reg-email-error" className="text-sm text-red-600" role="alert">
-                {errors.email.message}
+                {tr(errors.email.message)}
               </p>
             ) : null}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="reg-phone">Phone (optional)</Label>
+            <Label htmlFor="reg-phone">{tr("Phone (optional)")}</Label>
             <Input
               id="reg-phone"
               type="tel"
@@ -149,13 +151,13 @@ export function RegisterForm({ next }: { next?: string }) {
             />
             {errors.phone ? (
               <p id="reg-phone-error" className="text-sm text-red-600" role="alert">
-                {errors.phone.message}
+                {tr(errors.phone.message)}
               </p>
             ) : null}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="reg-password">Password</Label>
+            <Label htmlFor="reg-password">{tr("Password")}</Label>
             <Input
               id="reg-password"
               type="password"
@@ -166,13 +168,13 @@ export function RegisterForm({ next }: { next?: string }) {
             />
             {errors.password ? (
               <p id="reg-password-error" className="text-sm text-red-600" role="alert">
-                {errors.password.message}
+                {tr(errors.password.message)}
               </p>
             ) : null}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="reg-confirm">Confirm password</Label>
+            <Label htmlFor="reg-confirm">{tr("Confirm password")}</Label>
             <Input
               id="reg-confirm"
               type="password"
@@ -185,7 +187,7 @@ export function RegisterForm({ next }: { next?: string }) {
             />
             {errors.confirmPassword ? (
               <p id="reg-confirm-error" className="text-sm text-red-600" role="alert">
-                {errors.confirmPassword.message}
+                {tr(errors.confirmPassword.message)}
               </p>
             ) : null}
           </div>
@@ -194,23 +196,23 @@ export function RegisterForm({ next }: { next?: string }) {
             id="reg-terms"
             inputProps={form.register("acceptTerms")}
             disabled={!legalReady}
-            error={errors.acceptTerms?.message}
+            error={tr(errors.acceptTerms?.message)}
             hint={
               legal.isLoading ? (
-                "Loading the current terms…"
+                tr("Loading the current terms…")
               ) : legal.isError ? (
                 <>
-                  The current terms could not be loaded.{" "}
+                  {tr("The current terms could not be loaded.")}{" "}
                   <button
                     type="button"
                     className="text-primary underline underline-offset-2"
                     onClick={() => legal.refetch()}
                   >
-                    Try again
+                    {tr("Try again")}
                   </button>
                 </>
               ) : legal.data ? (
-                `Terms version ${legal.data.termsVersion}`
+                tr("Terms version {0}", legal.data.termsVersion)
               ) : null
             }
           />
@@ -239,19 +241,19 @@ export function RegisterForm({ next }: { next?: string }) {
             className="w-full"
             disabled={mutation.isPending || !legalReady}
           >
-            {mutation.isPending ? "Creating account…" : "Create account"}
+            {mutation.isPending ? tr("Creating account…") : tr("Create account")}
           </Button>
         </form>
 
         <p className="mt-4 text-center text-sm text-muted-foreground">
-          Already registered?{" "}
+          {tr("Already registered?")}{" "}
           <Link
             href={
               next ? `/auth/login?next=${encodeURIComponent(next)}` : "/auth/login"
             }
             className="text-primary underline"
           >
-            Log in
+            {tr("Log in")}
           </Link>
         </p>
       </CardContent>

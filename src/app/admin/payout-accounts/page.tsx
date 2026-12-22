@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useState } from "react";
 
 import { Building2 } from "lucide-react";
@@ -48,6 +49,7 @@ const FILTER_LABELS: Record<PayoutAccountStatus, string> = {
 };
 
 export default function AdminPayoutAccountsPage() {
+  const tr = useTranslate();
   const [status, setStatus] = useState<StatusFilter>("");
   const [page, setPage] = useState(1);
 
@@ -61,17 +63,15 @@ export default function AdminPayoutAccountsPage() {
     <RoleGuard allow={["platform_admin"]}>
       <div>
         <div>
-          <h1 className="font-display text-2xl text-foreground">Payout accounts</h1>
+          <h1 className="font-display text-2xl text-foreground">{tr("Payout accounts")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Stripe recipients of every host. Settlements are paid out
-            automatically only while an account is active; disabling one
-            keeps the host&apos;s money in the wallet for manual transfers.
+            {tr("Stripe recipients of every host. Settlements are paid out automatically only while an account is active; disabling one keeps the host's money in the wallet for manual transfers.")}
           </p>
         </div>
 
         <div
           role="tablist"
-          aria-label="Account status"
+          aria-label={tr("Account status")}
           className="mt-6 inline-flex flex-wrap overflow-hidden rounded-md border border-border"
         >
           {FILTERS.map((s, i) => (
@@ -92,7 +92,7 @@ export default function AdminPayoutAccountsPage() {
                   : "text-muted-foreground hover:bg-muted",
               )}
             >
-              {s ? FILTER_LABELS[s] : "All"}
+              {s ? tr(FILTER_LABELS[s]) : tr("All")}
             </button>
           ))}
         </div>
@@ -106,24 +106,24 @@ export default function AdminPayoutAccountsPage() {
             </div>
           ) : list.isError ? (
             <ErrorState
-              title="Could not load payout accounts"
+              title={tr("Could not load payout accounts")}
               message={getErrorMessage(list.error, "Please try again.")}
               onRetry={() => list.refetch()}
             />
           ) : rows.length === 0 ? (
             <EmptyState
-              title="No payout accounts"
+              title={tr("No payout accounts")}
               description={
                 status
-                  ? "No account is in this status."
-                  : "No host has started the Stripe payout setup yet."
+                  ? tr("No account is in this status.")
+                  : tr("No host has started the Stripe payout setup yet.")
               }
               className="py-12"
             />
           ) : (
             <>
               <p className="mb-3 text-sm text-muted-foreground">
-                {total} account{total === 1 ? "" : "s"}
+                {total}{" "}{tr("account")}{total === 1 ? "" : "s"}
               </p>
               <Card className="overflow-hidden">
                 <div className="overflow-x-auto">
@@ -135,14 +135,14 @@ export default function AdminPayoutAccountsPage() {
                   >
                     <thead>
                       <tr className="border-b border-border text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                        <th className="px-4 py-3 font-medium">Agency</th>
-                        <th className="px-4 py-3 font-medium">Status</th>
-                        <th className="px-4 py-3 font-medium">Bank account</th>
-                        <th className="px-4 py-3 font-medium">Requirements due</th>
-                        <th className="px-4 py-3 font-medium">Stripe account</th>
-                        <th className="px-4 py-3 font-medium">Last synced</th>
+                        <th className="px-4 py-3 font-medium">{tr("Agency")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Status")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Bank account")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Requirements due")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Stripe account")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Last synced")}</th>
                         <th className="px-4 py-3 font-medium">
-                          <span className="sr-only">Actions</span>
+                          <span className="sr-only">{tr("Actions")}</span>
                         </th>
                       </tr>
                     </thead>
@@ -158,7 +158,7 @@ export default function AdminPayoutAccountsPage() {
               {pageCount > 1 ? (
                 <div className="mt-6 flex items-center justify-between">
                   <p className="text-sm text-muted-foreground">
-                    Page {page} of {pageCount}
+                    {tr("Page")}{" "}{page}{" "}{tr("of")}{" "}{pageCount}
                   </p>
                   <div className="flex gap-2">
                     <Button
@@ -167,7 +167,7 @@ export default function AdminPayoutAccountsPage() {
                       disabled={page <= 1 || list.isFetching}
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                     >
-                      Previous
+                      {tr("Previous")}
                     </Button>
                     <Button
                       variant="outline"
@@ -175,7 +175,7 @@ export default function AdminPayoutAccountsPage() {
                       disabled={page >= pageCount || list.isFetching}
                       onClick={() => setPage((p) => p + 1)}
                     >
-                      Next
+                      {tr("Next")}
                     </Button>
                   </div>
                 </div>
@@ -196,6 +196,7 @@ function mapAccountError(error: unknown): string | undefined {
 }
 
 function AccountRow({ account: a }: { account: PayoutAccountAdminDto }) {
+  const tr = useTranslate();
   const [action, setAction] = useState<null | "disable" | "enable">(null);
   // The hook refreshes the directory.
   const disable = useDisablePayoutAccount();
@@ -224,14 +225,14 @@ function AccountRow({ account: a }: { account: PayoutAccountAdminDto }) {
       <td className="px-4 py-3 text-xs text-muted-foreground">
         {a.payoutMethod ? (
           <div className="space-y-0.5">
-            <p className="text-foreground">{a.payoutMethod.bankName ?? "Bank account"}</p>
+            <p className="text-foreground">{a.payoutMethod.bankName ?? tr("Bank account")}</p>
             <p className="font-mono">
               {a.payoutMethod.last4 ? `•••• ${a.payoutMethod.last4}` : "—"} ·{" "}
               {a.payoutMethod.currency.toUpperCase()}
             </p>
           </div>
         ) : (
-          <span>No bank account attached</span>
+          <span>{tr("No bank account attached")}</span>
         )}
       </td>
       <td className="px-4 py-3 text-xs text-muted-foreground">
@@ -251,32 +252,32 @@ function AccountRow({ account: a }: { account: PayoutAccountAdminDto }) {
         {a.stripeAccountId ?? "—"}
       </td>
       <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
-        {formatDateTime(a.lastSyncedAt)}
+        {formatDateTime(a.lastSyncedAt, tr.language)}
       </td>
       <td className="whitespace-nowrap px-4 py-3 text-right">
         {a.status === "disabled" ? (
           <Button size="sm" variant="outline" onClick={() => setAction("enable")}>
-            Enable
+            {tr("Enable")}
           </Button>
         ) : a.status !== "not_started" ? (
           <Button size="sm" variant="outline" onClick={() => setAction("disable")}>
-            Disable
+            {tr("Disable")}
           </Button>
         ) : null}
 
         <ReasonDialog
           open={action === "disable"}
           onClose={() => setAction(null)}
-          title={`Disable Stripe payouts for ${a.agencyName}?`}
-          description="Settlements stop being paid out automatically; the host's balance stays in the wallet until re-enabled or paid by bank transfer."
+          title={tr("Disable Stripe payouts for {0}?", a.agencyName)}
+          description={tr("Settlements stop being paid out automatically; the host's balance stays in the wallet until re-enabled or paid by bank transfer.")}
           field={{
-            label: "Reason",
-            placeholder: "e.g. Bank account under review after a returned payout",
-            hint: "Kept on the account; shown to the host.",
+            label: tr("Reason"),
+            placeholder: tr("e.g. Bank account under review after a returned payout"),
+            hint: tr("Kept on the account; shown to the host."),
             minLength: 2,
             maxLength: 300,
           }}
-          confirmLabel="Disable payouts"
+          confirmLabel={tr("Disable payouts")}
           destructive
           onConfirm={async (value) => {
             await disable.mutateAsync({
@@ -284,7 +285,7 @@ function AccountRow({ account: a }: { account: PayoutAccountAdminDto }) {
               reason: value ?? "",
             });
           }}
-          mapError={mapAccountError}
+          mapError={(error) => tr(mapAccountError(error))}
         />
         <EnableDialog
           open={action === "enable"}
@@ -305,6 +306,7 @@ function EnableDialog({
   onClose: () => void;
   account: PayoutAccountAdminDto;
 }) {
+  const tr = useTranslate();
   const enable = useEnablePayoutAccount();
   const mutation = {
     isPending: enable.isPending,
@@ -326,8 +328,8 @@ function EnableDialog({
       onClose={() => {
         if (!busy) onClose();
       }}
-      title={`Re-enable Stripe payouts for ${account.agencyName}?`}
-      description="The account goes back to the status Stripe reports; automatic payouts resume once it is active."
+      title={tr("Re-enable Stripe payouts for {0}?", account.agencyName)}
+      description={tr("The account goes back to the status Stripe reports; automatic payouts resume once it is active.")}
     >
       {mutation.error ? (
         <p className="mb-4 text-sm text-destructive" role="alert">
@@ -337,10 +339,10 @@ function EnableDialog({
       ) : null}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-          Keep disabled
+          {tr("Keep disabled")}
         </Button>
         <Button type="button" disabled={busy} onClick={() => mutation.mutate()}>
-          {busy ? "Enabling…" : "Enable payouts"}
+          {busy ? tr("Enabling…") : tr("Enable payouts")}
         </Button>
       </div>
     </Dialog>

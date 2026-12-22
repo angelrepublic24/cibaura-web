@@ -1,3 +1,4 @@
+import { Localized } from "@/shared/i18n/localized";
 import Link from "next/link";
 import { AcceptInviteForm } from "@/modules/admin/components/accept-invite-form";
 import { Logo } from "@/shared/components/logo";
@@ -33,7 +34,7 @@ export default async function AcceptInvitePage({ searchParams }: Props) {
           <Logo priority />
         </Link>
         <p className="mt-3 text-sm text-muted-foreground">
-          Platform administrator invitation.
+          <Localized text={"Platform administrator invitation."} />
         </p>
       </div>
       <AcceptInviteForm token={token} />

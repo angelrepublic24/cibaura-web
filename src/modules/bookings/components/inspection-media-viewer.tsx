@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, ImageOff, Play } from "lucide-react";
 import { mediaLabelText } from "@/shared/utils/lifecycle-labels";
@@ -27,6 +28,7 @@ export function InspectionMediaGrid({
   emptyLabel?: string;
   className?: string;
 }) {
+  const tr = useTranslate();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const items = [...media].sort((a, b) => a.position - b.position);
 
@@ -43,11 +45,11 @@ export function InspectionMediaGrid({
               type="button"
               onClick={() => setOpenIndex(i)}
               className="group relative block aspect-square w-full overflow-hidden rounded-[var(--radius-sm)] border border-border bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-              aria-label={`Open ${item.kind} — ${mediaLabelText(item.label)}`}
+              aria-label={tr("Open {0} — {1}", item.kind, tr(mediaLabelText(item.label)))}
             >
               <MediaThumb item={item} />
               <span className="absolute inset-x-0 bottom-0 truncate bg-navy/60 px-1.5 py-0.5 text-left text-[11px] text-cream">
-                {mediaLabelText(item.label)}
+                {tr(mediaLabelText(item.label))}
               </span>
             </button>
           </li>
@@ -66,6 +68,7 @@ export function InspectionMediaGrid({
 }
 
 function MediaThumb({ item }: { item: InspectionMediaDto }) {
+  const tr = useTranslate();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const broken = item.url !== null && failedUrl === item.url;
 
@@ -74,7 +77,7 @@ function MediaThumb({ item }: { item: InspectionMediaDto }) {
       <span className="flex h-full w-full flex-col items-center justify-center gap-1 text-muted-foreground">
         <ImageOff className="h-5 w-5" />
         <span className="text-[10px]">
-          {item.url ? "Link expired" : "Not available"}
+          {item.url ? tr("Link expired") : tr("Not available")}
         </span>
       </span>
     );
@@ -102,7 +105,7 @@ function MediaThumb({ item }: { item: InspectionMediaDto }) {
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={item.url}
-      alt={mediaLabelText(item.label)}
+      alt={tr(mediaLabelText(item.label))}
       loading="lazy"
       className="absolute inset-0 h-full w-full object-cover transition-transform group-hover:scale-[1.03]"
       onError={() => setFailedUrl(item.url)}
@@ -121,6 +124,7 @@ export function MediaViewerDialog({
   onIndexChange: (next: number) => void;
   onClose: () => void;
 }) {
+  const tr = useTranslate();
   const item = items[index];
   const hasPrev = index > 0;
   const hasNext = index < items.length - 1;
@@ -130,9 +134,9 @@ export function MediaViewerDialog({
     <Dialog
       open
       onClose={onClose}
-      title={`${mediaLabelText(item.label)} · ${item.kind === "video" ? "video" : "photo"} ${index + 1} of ${items.length}`}
+      title={tr("{0} · {1} {2} of {3}", tr(mediaLabelText(item.label)), item.kind === "video" ? "video" : "photo", index + 1, items.length)}
       description={
-        item.durationSeconds !== null ? `${item.durationSeconds}s` : undefined
+        item.durationSeconds !== null ? tr("{0}s", item.durationSeconds) : undefined
       }
       className="max-w-3xl"
     >
@@ -140,7 +144,7 @@ export function MediaViewerDialog({
         <div className="flex max-h-[70vh] items-center justify-center overflow-hidden rounded-[var(--radius-sm)] bg-navy">
           {!item.url ? (
             <p className="p-10 text-sm text-cream">
-              This file is not available yet.
+              {tr("This file is not available yet.")}
             </p>
           ) : item.kind === "video" ? (
             <video
@@ -156,7 +160,7 @@ export function MediaViewerDialog({
             <img
               key={item.id}
               src={item.url}
-              alt={mediaLabelText(item.label)}
+              alt={tr(mediaLabelText(item.label))}
               className="max-h-[70vh] w-auto max-w-full object-contain"
             />
           )}
@@ -170,7 +174,7 @@ export function MediaViewerDialog({
             onClick={() => onIndexChange(index - 1)}
           >
             <ChevronLeft className="h-4 w-4" />
-            Previous
+            {tr("Previous")}
           </Button>
           <Button
             type="button"
@@ -179,7 +183,7 @@ export function MediaViewerDialog({
             disabled={!hasNext}
             onClick={() => onIndexChange(index + 1)}
           >
-            Next
+            {tr("Next")}
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>

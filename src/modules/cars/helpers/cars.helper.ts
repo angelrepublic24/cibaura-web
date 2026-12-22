@@ -247,9 +247,8 @@ export function carPhoto(car: Pick<Car, "primaryPhoto">): string | null {
 export function carGallery(
   car: Pick<CarDetail, "photos" | "primaryPhoto">,
 ): string[] {
-  if (car.photos && car.photos.length > 0) {
-    return car.photos.map(resolveCarPhotoUrl);
-  }
+  const photos = (car.photos ?? []).map((src) => src.trim()).filter(Boolean);
+  if (photos.length) return Array.from(new Set(photos.map(resolveCarPhotoUrl)));
   // Older payloads may carry only primaryPhoto — still real, never stock.
   const photo = carPhoto(car);
   return photo ? [photo] : [];

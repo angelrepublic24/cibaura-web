@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { KeyRound } from "lucide-react";
@@ -34,6 +35,7 @@ import { cn } from "@/lib/utils";
  * this one, and returns to login.
  */
 export function ChangePasswordForm({ className }: { className?: string }) {
+  const tr = useTranslate();
   const mutation = useChangePassword();
 
   const form = useForm<ChangePasswordFormValues>({
@@ -51,11 +53,10 @@ export function ChangePasswordForm({ className }: { className?: string }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <KeyRound className="h-4 w-4" />
-          Change password
+          {tr("Change password")}
         </CardTitle>
         <CardDescription>
-          Enter your current password, then a new one (8–72 characters). All
-          devices will be signed out, and you will need to log in again.
+          {tr("Enter your current password, then a new one (8–72 characters). All devices will be signed out, and you will need to log in again.")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -75,7 +76,7 @@ export function ChangePasswordForm({ className }: { className?: string }) {
                   ) {
                     form.setError("currentPassword", {
                       type: "server",
-                      message: "That password is not correct.",
+                      message: tr("That password is not correct."),
                     });
                     form.setFocus("currentPassword");
                   }
@@ -90,7 +91,7 @@ export function ChangePasswordForm({ className }: { className?: string }) {
           noValidate
         >
           <div className="space-y-1.5">
-            <Label htmlFor="current-password">Current password</Label>
+            <Label htmlFor="current-password">{tr("Current password")}</Label>
             <Input
               id="current-password"
               type="password"
@@ -100,13 +101,13 @@ export function ChangePasswordForm({ className }: { className?: string }) {
             />
             {errors.currentPassword ? (
               <p className="text-sm text-destructive">
-                {errors.currentPassword.message}
+                {tr(errors.currentPassword.message)}
               </p>
             ) : null}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="new-password">New password</Label>
+            <Label htmlFor="new-password">{tr("New password")}</Label>
             <Input
               id="new-password"
               type="password"
@@ -116,13 +117,13 @@ export function ChangePasswordForm({ className }: { className?: string }) {
             />
             {errors.newPassword ? (
               <p className="text-sm text-destructive">
-                {errors.newPassword.message}
+                {tr(errors.newPassword.message)}
               </p>
             ) : null}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="confirm-password">Confirm new password</Label>
+            <Label htmlFor="confirm-password">{tr("Confirm new password")}</Label>
             <Input
               id="confirm-password"
               type="password"
@@ -132,7 +133,7 @@ export function ChangePasswordForm({ className }: { className?: string }) {
             />
             {errors.confirmPassword ? (
               <p className="text-sm text-destructive">
-                {errors.confirmPassword.message}
+                {tr(errors.confirmPassword.message)}
               </p>
             ) : null}
           </div>
@@ -148,12 +149,12 @@ export function ChangePasswordForm({ className }: { className?: string }) {
           ) : null}
           {mutation.isSuccess ? (
             <p className="text-sm text-success" role="status">
-              Your password has been changed.
+              {tr("Your password has been changed.")}
             </p>
           ) : null}
 
           <Button type="submit" disabled={mutation.isPending}>
-            {mutation.isPending ? "Saving…" : "Change password"}
+            {mutation.isPending ? tr("Saving…") : tr("Change password")}
           </Button>
         </form>
       </CardContent>

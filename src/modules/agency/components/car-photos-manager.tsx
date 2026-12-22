@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useRef, useState } from "react";
 
 import {
@@ -35,6 +36,7 @@ import { Button } from "@/shared/components/ui/button";
  * order, so the grid always reflects what customers will actually see.
  */
 export function CarPhotosManager({ carId }: { carId: string }) {
+  const tr = useTranslate();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const galleryQuery = useCarPhotos(carId);
@@ -105,11 +107,11 @@ export function CarPhotosManager({ carId }: { carId: string }) {
     reorderMutation.mutate(ids);
   }
 
-  if (galleryQuery.isLoading) return <LoadingState label="Loading photos…" />;
+  if (galleryQuery.isLoading) return <LoadingState label={tr("Loading photos…")} />;
   if (galleryQuery.isError) {
     return (
       <ErrorState
-        title="Could not load this car’s photos"
+        title={tr("Could not load this car’s photos")}
         message={galleryQuery.error.message}
         onRetry={() => galleryQuery.refetch()}
       />
@@ -136,8 +138,7 @@ export function CarPhotosManager({ carId }: { carId: string }) {
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
-          {photos.length}/{MAX_PHOTOS_PER_CAR} photos · JPEG, PNG or WEBP, up
-          to 5 MB each. The first photo is the cover customers see in search.
+          {photos.length}/{MAX_PHOTOS_PER_CAR}{" "}{tr("photos · JPEG, PNG or WEBP, up to 5 MB each. The first photo is the cover customers see in search.")}
         </p>
         <Button
           type="button"
@@ -149,7 +150,7 @@ export function CarPhotosManager({ carId }: { carId: string }) {
           ) : (
             <ImagePlus className="mr-2 h-4 w-4" />
           )}
-          {uploading ? "Uploading…" : full ? "Gallery full" : "Add photos"}
+          {uploading ? tr("Uploading…") : full ? tr("Gallery full") : tr("Add photos")}
         </Button>
       </div>
 
@@ -182,8 +183,8 @@ export function CarPhotosManager({ carId }: { carId: string }) {
                   {row.status === "uploading"
                     ? `${row.percent}%`
                     : row.status === "done"
-                      ? "Uploaded"
-                      : (row.error ?? "Upload failed")}
+                      ? tr("Uploaded")
+                      : (row.error ?? tr("Upload failed"))}
                 </span>
               </div>
               {row.status === "uploading" ? (
@@ -201,8 +202,8 @@ export function CarPhotosManager({ carId }: { carId: string }) {
 
       {photos.length === 0 ? (
         <EmptyState
-          title="No photos yet"
-          description="Cars with real photos get far more requests. Add up to 10 — the first one becomes the cover."
+          title={tr("No photos yet")}
+          description={tr("Cars with real photos get far more requests. Add up to 10 — the first one becomes the cover.")}
         />
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -217,13 +218,13 @@ export function CarPhotosManager({ carId }: { carId: string }) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={resolveCarPhotoUrl(photo.url)}
-                  alt={`Car photo ${i + 1}`}
+                  alt={tr("Car photo {0}", i + 1)}
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               </div>
               {i === 0 ? (
                 <Badge className="absolute left-2 top-2" variant="secondary">
-                  Cover
+                  {tr("Cover")}
                 </Badge>
               ) : null}
               <div className="flex items-center justify-between gap-1 border-t border-border bg-surface p-1.5">
@@ -232,7 +233,7 @@ export function CarPhotosManager({ carId }: { carId: string }) {
                     type="button"
                     size="sm"
                     variant="ghost"
-                    aria-label="Move photo earlier"
+                    aria-label={tr("Move photo earlier")}
                     disabled={busy || i === 0}
                     onClick={() => move(i, -1)}
                   >
@@ -242,7 +243,7 @@ export function CarPhotosManager({ carId }: { carId: string }) {
                     type="button"
                     size="sm"
                     variant="ghost"
-                    aria-label="Move photo later"
+                    aria-label={tr("Move photo later")}
                     disabled={busy || i === photos.length - 1}
                     onClick={() => move(i, 1)}
                   >
@@ -253,7 +254,7 @@ export function CarPhotosManager({ carId }: { carId: string }) {
                   type="button"
                   size="sm"
                   variant="ghost"
-                  aria-label="Delete photo"
+                  aria-label={tr("Delete photo")}
                   className="text-destructive hover:text-destructive"
                   disabled={busy}
                   onClick={() => deleteMutation.mutate(photo.id)}
@@ -273,8 +274,7 @@ export function CarPhotosManager({ carId }: { carId: string }) {
       ) : null}
       {reorderMutation.isError ? (
         <p className="text-sm text-red-600">
-          Could not reorder — the gallery changed. It has been refreshed;
-          try again.
+          {tr("Could not reorder — the gallery changed. It has been refreshed; try again.")}
         </p>
       ) : null}
     </div>

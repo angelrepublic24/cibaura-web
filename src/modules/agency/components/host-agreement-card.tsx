@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { ExternalLink, FilePenLine } from "lucide-react";
 import {
   useHostAgreement,
@@ -28,6 +29,7 @@ import {
  * signer (owner-only; staff read an explanation).
  */
 export function HostAgreementCard() {
+  const tr = useTranslate();
   const query = useHostAgreement();
 
   // The PDF lives behind a signed URL that expires in minutes, so it is
@@ -39,10 +41,10 @@ export function HostAgreementCard() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Host agreement</CardTitle>
+          <CardTitle className="text-base">{tr("Host agreement")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <LoadingState label="Loading the host agreement…" className="py-6" />
+          <LoadingState label={tr("Loading the host agreement…")} className="py-6" />
         </CardContent>
       </Card>
     );
@@ -51,11 +53,11 @@ export function HostAgreementCard() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Host agreement</CardTitle>
+          <CardTitle className="text-base">{tr("Host agreement")}</CardTitle>
         </CardHeader>
         <CardContent>
           <ErrorState
-            title="Could not load the host agreement"
+            title={tr("Could not load the host agreement")}
             message={getErrorMessage(query.error, "Please try again.")}
             onRetry={() => query.refetch()}
             className="py-8"
@@ -75,20 +77,18 @@ export function HostAgreementCard() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <FilePenLine className="h-4 w-4 text-primary" />
-            Host agreement
+            {tr("Host agreement")}
           </CardTitle>
           {!signed ? (
-            <Badge variant="warning">Not signed</Badge>
+            <Badge variant="warning">{tr("Not signed")}</Badge>
           ) : status.resignRequired ? (
-            <Badge variant="warning">New version to sign</Badge>
+            <Badge variant="warning">{tr("New version to sign")}</Badge>
           ) : (
-            <Badge variant="success">Signed · v{signed.templateVersion}</Badge>
+            <Badge variant="success">{tr("Signed · v")}{signed.templateVersion}</Badge>
           )}
         </div>
         <CardDescription>
-          Your association agreement with the platform. Cars can only be
-          published once it is signed; the signed copy is kept as an
-          immutable PDF.
+          {tr("Your association agreement with the platform. Cars can only be published once it is signed; the signed copy is kept as an immutable PDF.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -104,7 +104,7 @@ export function HostAgreementCard() {
                 onClick={pdf.open}
               >
                 <ExternalLink className="h-3.5 w-3.5" />
-                {pdf.isPending ? "Preparing PDF…" : "Open signed PDF"}
+                {pdf.isPending ? tr("Preparing PDF…") : tr("Open signed PDF")}
               </Button>
               {pdf.fallback ? (
                 <a
@@ -113,7 +113,7 @@ export function HostAgreementCard() {
                   rel="noopener noreferrer"
                   className="text-sm text-primary underline underline-offset-2"
                 >
-                  Your browser blocked the tab — open the PDF here
+                  {tr("Your browser blocked the tab — open the PDF here")}
                 </a>
               ) : null}
             </div>
@@ -132,9 +132,7 @@ export function HostAgreementCard() {
                 className="rounded-[var(--radius-sm)] border border-warning/30 bg-warning-soft p-3 text-sm text-warning"
                 role="status"
               >
-                The host agreement has not been signed yet. Until the owner
-                signs it, cars cannot be activated and requests cannot be
-                accepted.
+                {tr("The host agreement has not been signed yet. Until the owner signs it, cars cannot be activated and requests cannot be accepted.")}
               </p>
             ) : null}
             <HostAgreementSigner />

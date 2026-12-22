@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -48,6 +49,7 @@ type AcceptInviteFormValues = z.infer<typeof acceptInviteSchema>;
  * single clear error — the page never leaks whether an email exists.
  */
 export function AcceptInviteForm({ token }: { token?: string }) {
+  const tr = useTranslate();
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [done, setDone] = useState(false);
@@ -79,26 +81,26 @@ export function AcceptInviteForm({ token }: { token?: string }) {
 
   const invalid = (
     <ErrorState
-      title="Invite unavailable"
-      message="This invite is invalid or has expired. Ask a platform admin to send you a new one."
+      title={tr("Invite unavailable")}
+      message={tr("This invite is invalid or has expired. Ask a platform admin to send you a new one.")}
     />
   );
 
   if (!token) return invalid;
-  if (verify.isPending) return <LoadingState label="Checking your invite…" />;
+  if (verify.isPending) return <LoadingState label={tr("Checking your invite…")} />;
   if (verify.isError || !verify.data) return invalid;
 
   if (done) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Account ready</CardTitle>
+          <CardTitle>{tr("Account ready")}</CardTitle>
           <CardDescription>
-            Your platform admin account for{" "}
+            {tr("Your platform admin account for")}{" "}
             <span className="font-medium text-foreground">
               {verify.data.email}
             </span>{" "}
-            is set up. You can log in now.
+            {tr("is set up. You can log in now.")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -106,10 +108,10 @@ export function AcceptInviteForm({ token }: { token?: string }) {
             href="/auth/login"
             className={cn(buttonVariants(), "w-full")}
           >
-            Go to log in
+            {tr("Go to log in")}
           </Link>
           <p className="mt-3 text-center text-xs text-muted-foreground">
-            Redirecting you to the login page…
+            {tr("Redirecting you to the login page…")}
           </p>
         </CardContent>
       </Card>
@@ -122,16 +124,16 @@ export function AcceptInviteForm({ token }: { token?: string }) {
     <Card>
       <CardHeader>
         <CardTitle>
-          Welcome
+          {tr("Welcome")}
           {verify.data.firstName ? `, ${verify.data.firstName}` : ""}
         </CardTitle>
         <CardDescription>
-          You&rsquo;ve been invited as{" "}
+          {tr("You’ve been invited as")}{" "}
           <span className="font-medium text-foreground">
             {INVITE_ROLES.find((r) => r.value === verify.data.role)?.label ??
               verify.data.role}
           </span>
-          . Set a password to activate your account for{" "}
+          {tr(". Set a password to activate your account for")}{" "}
           <span className="font-medium text-foreground">
             {verify.data.email}
           </span>
@@ -145,7 +147,7 @@ export function AcceptInviteForm({ token }: { token?: string }) {
           noValidate
         >
           <div className="space-y-1.5">
-            <Label htmlFor="accept-password">Password</Label>
+            <Label htmlFor="accept-password">{tr("Password")}</Label>
             <div className="relative">
               <Input
                 id="accept-password"
@@ -158,7 +160,7 @@ export function AcceptInviteForm({ token }: { token?: string }) {
                 type="button"
                 onClick={() => setShowPassword((s) => !s)}
                 className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground transition-colors hover:text-foreground"
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={showPassword ? tr("Hide password") : tr("Show password")}
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" />
@@ -168,12 +170,12 @@ export function AcceptInviteForm({ token }: { token?: string }) {
               </button>
             </div>
             {errors.password ? (
-              <p className="text-sm text-red-600">{errors.password.message}</p>
+              <p className="text-sm text-red-600">{tr(errors.password.message)}</p>
             ) : null}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="accept-confirm">Confirm password</Label>
+            <Label htmlFor="accept-confirm">{tr("Confirm password")}</Label>
             <Input
               id="accept-confirm"
               type={showPassword ? "text" : "password"}
@@ -182,7 +184,7 @@ export function AcceptInviteForm({ token }: { token?: string }) {
             />
             {errors.confirmPassword ? (
               <p className="text-sm text-red-600">
-                {errors.confirmPassword.message}
+                {tr(errors.confirmPassword.message)}
               </p>
             ) : null}
           </div>
@@ -192,14 +194,14 @@ export function AcceptInviteForm({ token }: { token?: string }) {
           ) : null}
 
           <Button type="submit" className="w-full" disabled={mutation.isPending}>
-            {mutation.isPending ? "Activating…" : "Set password & activate"}
+            {mutation.isPending ? tr("Activating…") : tr("Set password & activate")}
           </Button>
         </form>
 
         <p className="mt-4 text-center text-sm text-muted-foreground">
-          Already activated?{" "}
+          {tr("Already activated?")}{" "}
           <Link href="/auth/login" className="text-primary underline">
-            Log in
+            {tr("Log in")}
           </Link>
         </p>
       </CardContent>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import Link from "next/link";
 
@@ -62,18 +63,20 @@ function fmtDate(iso: string): string {
 }
 
 function StatusBadge({ status }: { status: AgencyVerificationStatus }) {
-  if (status === "verified") return <Badge variant="success">Verified</Badge>;
+  const tr = useTranslate();
+  if (status === "verified") return <Badge variant="success">{tr("Verified")}</Badge>;
   if (status === "rejected")
-    return <Badge variant="destructive">Rejected</Badge>;
+    return <Badge variant="destructive">{tr("Rejected")}</Badge>;
   if (status === "suspended")
-    return <Badge variant="destructive">Suspended</Badge>;
+    return <Badge variant="destructive">{tr("Suspended")}</Badge>;
   // Not destructive: nobody did this TO them. Distinct from the two refusals
   // because it is the one status no admin action can undo.
-  if (status === "closed") return <Badge variant="secondary">Closed</Badge>;
-  return <Badge variant="warning">Pending</Badge>;
+  if (status === "closed") return <Badge variant="secondary">{tr("Closed")}</Badge>;
+  return <Badge variant="warning">{tr("Pending")}</Badge>;
 }
 
 export default function AdminAgenciesPage() {
+  const tr = useTranslate();
   const [status, setStatus] = useState<StatusFilter>("all");
   const [page, setPage] = useState(1);
 
@@ -98,16 +101,14 @@ export default function AdminAgenciesPage() {
       <div>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-2xl text-foreground">Agencies</h1>
+            <h1 className="font-display text-2xl text-foreground">{tr("Agencies")}</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Every agency on the platform across all statuses — their
-              footprint, rating, a link to each public storefront, and the
-              suspend switch.
+              {tr("Every agency on the platform across all statuses — their footprint, rating, a link to each public storefront, and the suspend switch.")}
             </p>
           </div>
           <div className="w-44 space-y-1.5">
             <Label htmlFor="status-filter" className="text-xs">
-              Status
+              {tr("Status")}
             </Label>
             <Select
               id="status-filter"
@@ -116,7 +117,7 @@ export default function AdminAgenciesPage() {
             >
               {STATUS_FILTERS.map((s) => (
                 <option key={s.value} value={s.value}>
-                  {s.label}
+                  {tr(s.label)}
                 </option>
               ))}
             </Select>
@@ -132,7 +133,7 @@ export default function AdminAgenciesPage() {
             </div>
           ) : query.isError ? (
             <ErrorState
-              title="Could not load agencies"
+              title={tr("Could not load agencies")}
               message={query.error.message}
               onRetry={() => query.refetch()}
             />
@@ -140,16 +141,16 @@ export default function AdminAgenciesPage() {
             <EmptyState
               title={
                 status === "all"
-                  ? "No agencies yet"
-                  : `No ${status} agencies`
+                  ? tr("No agencies yet")
+                  : tr("No {0} agencies", status)
               }
-              description="Nothing to show for this filter."
+              description={tr("Nothing to show for this filter.")}
               className="py-12"
             />
           ) : (
             <>
               <p className="mb-3 text-sm text-muted-foreground">
-                {total} agenc{total === 1 ? "y" : "ies"}
+                {total}{" "}{tr("agenc")}{total === 1 ? "y" : tr("ies")}
               </p>
 
               <Card className="overflow-hidden">
@@ -157,19 +158,19 @@ export default function AdminAgenciesPage() {
                   <table className="w-full min-w-[860px] border-collapse text-sm">
                     <thead>
                       <tr className="border-b border-border text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                        <th className="px-4 py-3 font-medium">Agency</th>
-                        <th className="px-4 py-3 font-medium">Status</th>
-                        <th className="px-4 py-3 font-medium">Cities</th>
+                        <th className="px-4 py-3 font-medium">{tr("Agency")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Status")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Cities")}</th>
                         <th className="px-4 py-3 text-right font-medium">
-                          Branches
+                          {tr("Branches")}
                         </th>
                         <th className="px-4 py-3 text-right font-medium">
-                          Cars
+                          {tr("Cars")}
                         </th>
-                        <th className="px-4 py-3 font-medium">Rating</th>
-                        <th className="px-4 py-3 font-medium">Created</th>
+                        <th className="px-4 py-3 font-medium">{tr("Rating")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Created")}</th>
                         <th className="px-4 py-3 font-medium">
-                          <span className="sr-only">Actions</span>
+                          <span className="sr-only">{tr("Actions")}</span>
                         </th>
                       </tr>
                     </thead>
@@ -190,10 +191,10 @@ export default function AdminAgenciesPage() {
                     disabled={page <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                   >
-                    Previous
+                    {tr("Previous")}
                   </Button>
                   <span className="text-sm text-muted-foreground">
-                    Page {page}
+                    {tr("Page")}{" "}{page}
                   </span>
                   <Button
                     variant="outline"
@@ -201,7 +202,7 @@ export default function AdminAgenciesPage() {
                     disabled={!hasNext}
                     onClick={() => setPage((p) => p + 1)}
                   >
-                    Next
+                    {tr("Next")}
                   </Button>
                 </div>
               )}
@@ -214,6 +215,7 @@ export default function AdminAgenciesPage() {
 }
 
 function AgencyRow({ agency }: { agency: AdminAgencyRow }) {
+  const tr = useTranslate();
   const [action, setAction] = useState<null | "suspend" | "reactivate">(null);
   // The hook refreshes the directory, the overview counts AND the
   // applications queue — the same agency row appears in all three.
@@ -283,7 +285,7 @@ function AgencyRow({ agency }: { agency: AdminAgencyRow }) {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
           >
-            Storefront
+            {tr("Storefront")}
             <ExternalLink className="h-3.5 w-3.5" />
           </Link>
           {agency.verificationStatus === "verified" ? (
@@ -293,7 +295,7 @@ function AgencyRow({ agency }: { agency: AdminAgencyRow }) {
               className="text-destructive hover:text-destructive"
               onClick={() => setAction("suspend")}
             >
-              Suspend
+              {tr("Suspend")}
             </Button>
           ) : agency.verificationStatus === "suspended" ? (
             <Button
@@ -301,7 +303,7 @@ function AgencyRow({ agency }: { agency: AdminAgencyRow }) {
               variant="outline"
               onClick={() => setAction("reactivate")}
             >
-              Reactivate
+              {tr("Reactivate")}
             </Button>
           ) : /*
              * Pending and rejected belong to the applications queue, and a
@@ -317,16 +319,16 @@ function AgencyRow({ agency }: { agency: AdminAgencyRow }) {
         <ReasonDialog
           open={action === "suspend"}
           onClose={() => setAction(null)}
-          title={`Suspend ${agency.name}?`}
-          description="Their dashboard locks immediately, their cars leave public search and staff cannot act on bookings. Existing bookings are not cancelled."
+          title={tr("Suspend {0}?", agency.name)}
+          description={tr("Their dashboard locks immediately, their cars leave public search and staff cannot act on bookings. Existing bookings are not cancelled.")}
           field={{
-            label: "Reason",
-            placeholder: "e.g. Repeated no-shows under investigation",
-            hint: "Shown to the agency on their locked dashboard.",
+            label: tr("Reason"),
+            placeholder: tr("e.g. Repeated no-shows under investigation"),
+            hint: tr("Shown to the agency on their locked dashboard."),
             minLength: 2,
             maxLength: 300,
           }}
-          confirmLabel="Suspend agency"
+          confirmLabel={tr("Suspend agency")}
           destructive
           onConfirm={async (value) => {
             await setStatus.mutateAsync({ status: "suspended", reason: value });
@@ -335,16 +337,16 @@ function AgencyRow({ agency }: { agency: AdminAgencyRow }) {
         <ReasonDialog
           open={action === "reactivate"}
           onClose={() => setAction(null)}
-          title={`Reactivate ${agency.name}?`}
-          description="Restores full dashboard access and puts their cars back in search."
+          title={tr("Reactivate {0}?", agency.name)}
+          description={tr("Restores full dashboard access and puts their cars back in search.")}
           field={{
-            label: "Note",
-            placeholder: "e.g. Issue resolved with the owner",
+            label: tr("Note"),
+            placeholder: tr("e.g. Issue resolved with the owner"),
             minLength: 2,
             maxLength: 300,
             optional: true,
           }}
-          confirmLabel="Reactivate agency"
+          confirmLabel={tr("Reactivate agency")}
           onConfirm={async (value) => {
             await setStatus.mutateAsync({ status: "verified", reason: value });
           }}

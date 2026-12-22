@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { BellRing, CheckCircle2, FileWarning } from "lucide-react";
 import {
   usePermission,
@@ -112,6 +113,7 @@ function describeRemindError(error: unknown): string {
  * failure. The clock ticks (`useNow`), so the button re-enables on its own.
  */
 export function RenterDocumentsNotice({ booking }: { booking: Booking }) {
+  const tr = useTranslate();
   const now = useNow();
   const { can } = usePermission();
   const remind = useRemindRenterDocuments(booking.id);
@@ -135,12 +137,11 @@ export function RenterDocumentsNotice({ booking }: { booking: Booking }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base text-amber-900">
           <FileWarning className="h-4 w-4" />
-          The renter still owes documents
+          {tr("The renter still owes documents")}
         </CardTitle>
         <CardDescription className="text-amber-900/80">
           {consequence ? `${consequence} ` : ""}
-          Sending a reminder notifies the renter; it changes nothing on the
-          booking.
+          {tr("Sending a reminder notifies the renter; it changes nothing on the booking.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
@@ -155,14 +156,13 @@ export function RenterDocumentsNotice({ booking }: { booking: Booking }) {
           </ul>
         ) : (
           <p className="text-amber-900">
-            Something on their file is still missing. The details are shared
-            with you once you accept the booking.
+            {tr("Something on their file is still missing. The details are shared with you once you accept the booking.")}
           </p>
         )}
 
         {status.lastRemindedAt ? (
           <p className="text-xs text-amber-900/80">
-            Last reminded {formatDateTime(status.lastRemindedAt)}.
+            {tr("Last reminded")}{" "}{formatDateTime(status.lastRemindedAt, tr.language)}.
           </p>
         ) : null}
 
@@ -177,24 +177,24 @@ export function RenterDocumentsNotice({ booking }: { booking: Booking }) {
             >
               <BellRing className="h-3.5 w-3.5" />
               {remind.isPending
-                ? "Sending…"
+                ? tr("Sending…")
                 : status.lastRemindedAt
-                  ? "Remind again"
-                  : "Remind the renter about documents"}
+                  ? tr("Remind again")
+                  : tr("Remind the renter about documents")}
             </Button>
             {waiting && nextAt !== null ? (
               <span className="text-xs text-amber-900/80">
                 {/* `formatRemaining` floors to whole minutes, and "in 0m"
                     reads like a bug on a button that is still disabled. */}
                 {nextAt - now < 60_000
-                  ? "Already reminded — you can send another in under a minute."
-                  : `Already reminded — you can send another in ${formatRemaining(nextAt - now)}.`}
+                  ? tr("Already reminded — you can send another in under a minute.")
+                  : tr("Already reminded — you can send another in {0}.", formatRemaining(nextAt - now))}
               </span>
             ) : null}
           </div>
         ) : (
           <p className="text-xs text-amber-900/80">
-            Ask a teammate who can handle bookings to send the reminder.
+            {tr("Ask a teammate who can handle bookings to send the reminder.")}
           </p>
         )}
 
@@ -207,13 +207,13 @@ export function RenterDocumentsNotice({ booking }: { booking: Booking }) {
             role="status"
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
-            Reminder sent.
+            {tr("Reminder sent.")}
           </p>
         ) : null}
 
         {remind.isError ? (
           <p className="text-xs text-destructive" role="alert">
-            {describeRemindError(remind.error)}
+            {tr(describeRemindError(remind.error))}
           </p>
         ) : null}
       </CardContent>

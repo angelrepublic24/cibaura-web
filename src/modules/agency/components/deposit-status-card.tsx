@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { ShieldCheck } from "lucide-react";
 import { DepositStatusBadge } from "@/shared/components/claim-deposit-labels";
 import type { BookingDetail, DepositDto } from "@/shared/types/domain";
@@ -26,71 +27,70 @@ const TONE_CLASS: Record<Tone, string> = {
 function describeDeposit(
   deposit: DepositDto,
   amount: string,
+  tr: ReturnType<typeof useTranslate>,
 ): { tone: Tone; title: string; body: string } {
   switch (deposit.status) {
     case "pending_hold":
       return {
         tone: "info",
-        title: "Placing the hold",
-        body: `The platform is placing a hold of ${amount} on the customer's card. The check-in can be submitted once it is held — this page updates automatically.`,
+        title: tr("Placing the hold"),
+        body: tr("Cibaura is requesting a hold of {0} on the customer’s card. You can complete check-in once the bank confirms it. This page updates automatically.", amount),
       };
     case "requires_action":
       return {
         tone: "warning",
-        title: "The customer's bank needs a verification step",
-        body: `The hold of ${amount} is waiting for the customer to complete a bank verification in their app. The check-in cannot be submitted until the hold is confirmed — ask them to finish it.`,
+        title: tr("The customer's bank needs a verification step"),
+        body: tr("Ask the customer to verify the {0} hold in their banking app. Check-in is available once the bank confirms the hold.", amount),
       };
     case "held":
       return {
         tone: "success",
-        title: `${amount} is held on the customer's card`,
-        body: `A hold, not a charge. It is released after check-out unless you flag damage${
-          deposit.captureBefore
-            ? `; the bank hold is valid until ${formatDateTime(deposit.captureBefore)} and is renewed automatically on the same card if the rental runs longer.`
-            : "."
-        }`,
+        title: tr("The bank is holding {0} on the customer’s card", amount),
+        body: deposit.captureBefore
+          ? tr("The bank releases the hold after check-out unless you report damage. If the rental continues past {0}, the hold renews automatically on the same card.", formatDateTime(deposit.captureBefore, tr.language))
+          : tr("The bank releases the hold after check-out unless you report damage."),
       };
     case "reauthorizing":
       return {
         tone: "info",
-        title: "Renewing the hold",
-        body: `The bank's hold window is ending, so a fresh hold of ${amount} is being placed on the same card. No action is needed.`,
+        title: tr("Renewing the hold"),
+        body: tr("The current hold is about to expire. Cibaura is requesting a new hold of {0} on the same card. No action is needed.", amount),
       };
     case "released":
       return {
         tone: "info",
-        title: "Deposit released",
-        body: `The hold of ${amount} was released to the customer — no damage was flagged, or no claim was filed within the dispute window.`,
+        title: tr("Deposit released"),
+        body: tr("The {0} hold was released because no damage was reported or no claim was filed in time.", amount),
       };
     case "captured":
       return {
         tone: "success",
-        title: "Deposit captured for the approved claim",
-        body: `${formatMoneyCents(deposit.capturedCents, deposit.currency)} of the ${amount} hold was captured and is credited to your wallet at settlement. Any remainder was released to the customer.`,
+        title: tr("Deposit captured for the approved claim"),
+        body: tr("Cibaura collected {0} of the {1} deposit. This amount goes to your wallet at settlement. Any remaining hold was released.", formatMoneyCents(deposit.capturedCents, deposit.currency), amount),
       };
     case "failed":
       return {
         tone: "danger",
-        title: "The hold failed",
-        body: `The customer's card declined the hold of ${amount}. They can place it again with another saved card from their booking page; the check-in cannot be submitted until a deposit is held.`,
+        title: tr("The hold failed"),
+        body: tr("The bank declined the {0} hold. The customer can try another saved card from their booking. Confirm the hold before completing check-in.", amount),
       };
     case "lapsed":
       return {
         tone: "danger",
-        title: "The hold expired",
-        body: `The bank hold on ${amount} expired before it could be renewed. You can still file a damage claim within the dispute window, but collection is handled by our team off-platform.`,
+        title: tr("The hold expired"),
+        body: tr("The {0} hold expired before renewal. You can still file a damage claim within the allowed period. Our team handles collection outside the platform.", amount),
       };
     case "waived":
       return {
         tone: "info",
-        title: "No deposit on this booking",
-        body: "Counter sales and cars without a deposit have nothing to hold.",
+        title: tr("No deposit on this booking"),
+        body: tr("Counter sales and cars without a deposit have nothing to hold."),
       };
     default:
       return {
         tone: "info",
-        title: `Deposit status: ${deposit.status}`,
-        body: `${amount} deposit on this booking.`,
+        title: tr("Deposit status · {0}", deposit.status),
+        body: tr("This booking has a {0} deposit.", amount),
       };
   }
 }
@@ -102,6 +102,7 @@ function describeDeposit(
  * here is derived; the customer's own card actions live on their side.
  */
 export function DepositStatusCard({ booking }: { booking: BookingDetail }) {
+  const tr = useTranslate();
   const deposit = booking.deposit;
   const currency = booking.pricing.currency;
 
@@ -115,23 +116,22 @@ export function DepositStatusCard({ booking }: { booking: BookingDetail }) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <ShieldCheck className="h-4 w-4 text-primary" />
-            Security deposit
+            {tr("Security deposit")}
           </CardTitle>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">
-          A deposit of{" "}
+          {tr("A deposit of")}{" "}
           <span className="font-medium text-foreground">
             {formatMoneyCents(booking.depositCents, currency)}
           </span>{" "}
-          is held on the customer&apos;s card when you start the check-in. It is
-          released after check-out unless you flag damage and file a claim.
+          {tr("is held on the customer's card when you start the check-in. It is released after check-out unless you flag damage and file a claim.")}
         </CardContent>
       </Card>
     );
   }
 
   const amount = formatMoneyCents(deposit.amountCents, deposit.currency);
-  const copy = describeDeposit(deposit, amount);
+  const copy = describeDeposit(deposit, amount, tr);
 
   return (
     <Card>
@@ -139,7 +139,7 @@ export function DepositStatusCard({ booking }: { booking: BookingDetail }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <ShieldCheck className="h-4 w-4 text-primary" />
-            Security deposit · {amount}
+            {tr("Security deposit ·")}{" "}{amount}
           </CardTitle>
           <DepositStatusBadge status={deposit.status} />
         </div>

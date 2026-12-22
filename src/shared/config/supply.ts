@@ -19,10 +19,4 @@ export const HOST_SIGNUP_PATH = "/become-host";
 /** Rent-a-car business with a fleet and branches. */
 export const AGENCY_SIGNUP_PATH = "/become-agency";
 
-/**
- * Header + homepage-band label for the host funnel. Phrased as the owner's own
- * words ("your car"), not as platform jargon ("become a host") — the person who
- * should click has a car, not a hosting ambition. The footer column keeps its
- * longer "Rent out your car", which it has the room for.
- */
-export const HOST_SIGNUP_LABEL = "List your car";
+export const HOST_SIGNUP_LABEL = "Become a host";

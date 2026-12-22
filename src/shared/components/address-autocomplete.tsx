@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, MapPin } from "lucide-react";
 import { useGoogleMaps } from "@/shared/hooks/use-google-maps";
@@ -82,6 +83,7 @@ export function AddressAutocomplete({
   /** Country of the rental/branch, rather than the customer's residence. */
   countryCode?: string;
 }) {
+  const tr = useTranslate();
   const { loaded, error: loadError } = useGoogleMaps();
   const inputRef = useRef<HTMLInputElement>(null);
   const acRef = useRef<google.maps.places.Autocomplete | null>(null);
@@ -262,19 +264,19 @@ export function AddressAutocomplete({
             onClick={findAirport}
             className="text-xs font-medium text-primary underline disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {airportLoading ? "Finding airport…" : "Find airport location"}
+            {airportLoading ? tr("Finding airport…") : tr("Find airport location")}
           </button>
         </div>
       ) : null}
-      {airportError ? <p role="alert" className="text-xs text-destructive">{airportError}</p> : null}
+      {airportError ? <p role="alert" className="text-xs text-destructive">{tr(airportError)}</p> : null}
       {error && !selected ? (
-        <p className="text-xs text-destructive">{error}</p>
+        <p className="text-xs text-destructive">{tr(error)}</p>
       ) : value && !selected && loaded ? (
         <p className="text-xs text-amber-600">
-          Select an address or airport from the suggestions to confirm its location.
+          {tr("Select an address or airport from the suggestions to confirm its location.")}
         </p>
       ) : !value ? (
-        <p className="text-xs text-muted-foreground">Search an address, hotel, airport name or airport code.</p>
+        <p className="text-xs text-muted-foreground">{tr("Search an address, hotel, airport name or airport code.")}</p>
       ) : null}
     </div>
   );

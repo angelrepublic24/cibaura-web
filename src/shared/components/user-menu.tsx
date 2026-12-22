@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useId, useReducer, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,6 +12,7 @@ import { SUPPORT_PATH } from "@/shared/config/support";
 
 /** Pointer, touch and keyboard account navigation share the same disclosure. */
 export function UserMenu() {
+  const tr = useTranslate();
   const [mode, dispatch] = useReducer(accountMenuReducer, "closed");
   const open = mode !== "closed";
   const rootRef = useRef<HTMLDivElement>(null);
@@ -71,7 +73,7 @@ export function UserMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        aria-label="Account menu"
+        aria-label={tr("Account menu")}
         onClick={(event) => {
           dispatch("toggle");
           if (event.detail === 0 && mode !== "explicit") focusEdge();
@@ -94,7 +96,7 @@ export function UserMenu() {
             ref={menuRef}
             id={menuId}
             role="menu"
-            aria-label="Account"
+            aria-label={tr("Account")}
             className="max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-[var(--radius)] border border-border bg-surface shadow-lg"
             onKeyDown={(event) => {
               if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
@@ -108,21 +110,21 @@ export function UserMenu() {
             }}
           >
             <div className="border-b border-border px-4 py-3">
-              <p className="truncate text-sm font-medium text-foreground">{user?.fullName ?? "Account"}</p>
+              <p className="truncate text-sm font-medium text-foreground">{user?.fullName ?? tr("Account")}</p>
               <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
             </div>
             <div className="py-1">
-              <MenuLink href="/account" icon={CalendarRange} close={() => dispatch("close")}>Rentals</MenuLink>
-              <MenuLink href="/account/favorites" icon={Heart} close={() => dispatch("close")}>Favorites</MenuLink>
-              <MenuLink href={accountSettingsHref(pathname, roles)} icon={Settings} close={() => dispatch("close")}>Settings</MenuLink>
-              <MenuLink href={SUPPORT_PATH} icon={HelpCircle} close={() => dispatch("close")}>Help &amp; support</MenuLink>
+              <MenuLink href="/account" icon={CalendarRange} close={() => dispatch("close")}>{tr("Rentals")}</MenuLink>
+              <MenuLink href="/account/favorites" icon={Heart} close={() => dispatch("close")}>{tr("Favorites")}</MenuLink>
+              <MenuLink href={accountSettingsHref(pathname, roles)} icon={Settings} close={() => dispatch("close")}>{tr("Settings")}</MenuLink>
+              <MenuLink href={SUPPORT_PATH} icon={HelpCircle} close={() => dispatch("close")}>{tr("Help & support")}</MenuLink>
             </div>
             {workspaces.length || isAdmin ? (
               <div className="border-t border-border py-1">
                 {workspaces.map((item) => (
-                  <MenuLink key={item.href} href={item.href} icon={item.kind === "customer" ? Store : item.kind === "agency" ? Building2 : ShieldCheck} close={() => dispatch("close")}>{item.label}</MenuLink>
+                  <MenuLink key={item.href} href={item.href} icon={item.kind === "customer" ? Store : item.kind === "agency" ? Building2 : ShieldCheck} close={() => dispatch("close")}>{tr(item.label)}</MenuLink>
                 ))}
-                {isAdmin ? <MenuLink href="/admin/settings" icon={SlidersHorizontal} close={() => dispatch("close")}>Platform settings</MenuLink> : null}
+                {isAdmin ? <MenuLink href="/admin/settings" icon={SlidersHorizontal} close={() => dispatch("close")}>{tr("Platform settings")}</MenuLink> : null}
               </div>
             ) : null}
             <div className="border-t border-border py-1">
@@ -132,7 +134,7 @@ export function UserMenu() {
                 onClick={() => { dispatch("close"); void logout(); }}
                 className="flex w-full items-center gap-2.5 px-4 py-2 text-sm text-foreground transition-colors hover:bg-muted"
               >
-                <LogOut className="h-4 w-4 text-muted-foreground" />Log out
+                <LogOut className="h-4 w-4 text-muted-foreground" />{tr("Log out")}
               </button>
             </div>
           </div>

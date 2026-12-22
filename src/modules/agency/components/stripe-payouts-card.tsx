@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
@@ -95,6 +96,7 @@ const ACTION_LABEL: Record<string, string> = {
  * Reads `useSearchParams` — mount inside a `<Suspense>` boundary.
  */
 export function StripePayoutsCard() {
+  const tr = useTranslate();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -124,15 +126,14 @@ export function StripePayoutsCard() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <CreditCard className="h-4 w-4 text-primary" />
-            Payouts by Stripe
+            {tr("Payouts by Stripe")}
           </CardTitle>
           {accountQuery.isSuccess ? (
             <PayoutAccountStatusBadge status={accountQuery.data.status} />
           ) : null}
         </div>
         <CardDescription>
-          Automatic settlement payouts to your bank, handled by Stripe. Paid
-          in Dominican pesos at Stripe&apos;s exchange rate.
+          {tr("Automatic settlement payouts to your bank, handled by Stripe. Paid in Dominican pesos at Stripe's exchange rate.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -142,10 +143,10 @@ export function StripePayoutsCard() {
             role="status"
           >
             {sync.isPending
-              ? "Welcome back — checking your Stripe setup…"
+              ? tr("Welcome back — checking your Stripe setup…")
               : sync.isError
-                ? "We could not refresh your Stripe status automatically. Use \"Refresh status\" below."
-                : "Stripe setup updated."}
+                ? tr("We could not refresh your Stripe status automatically. Use \"Refresh status\" below.")
+                : tr("Stripe setup updated.")}
           </p>
         ) : notice === "refresh" ? (
           <p
@@ -153,16 +154,16 @@ export function StripePayoutsCard() {
             role="status"
           >
             {sync.isPending
-              ? "Your Stripe setup link expired — checking what was saved…"
-              : "Your Stripe setup link expired or was interrupted. Start it again from the button below — nothing was lost."}
+              ? tr("Your Stripe setup link expired — checking what was saved…")
+              : tr("Your Stripe setup link expired or was interrupted. Start it again from the button below — nothing was lost.")}
           </p>
         ) : null}
 
         {accountQuery.isPending ? (
-          <LoadingState label="Loading Stripe payout status…" className="py-4" />
+          <LoadingState label={tr("Loading Stripe payout status…")} className="py-4" />
         ) : accountQuery.isError ? (
           <ErrorState
-            title="Could not load your Stripe payout status"
+            title={tr("Could not load your Stripe payout status")}
             message={getErrorMessage(accountQuery.error, "Please try again.")}
             onRetry={() => accountQuery.refetch()}
             className="py-6"
@@ -174,7 +175,7 @@ export function StripePayoutsCard() {
             isOwner={role === "owner"}
             onSetUp={() => link.mutate()}
             settingUp={link.isPending}
-            linkError={link.isError ? describeLinkError(link.error) : null}
+            linkError={link.isError ? tr(describeLinkError(link.error)) : null}
             onSync={() => sync.mutate()}
             syncing={sync.isPending}
             syncError={
@@ -210,6 +211,7 @@ function AccountBody({
   syncing: boolean;
   syncError: string | null;
 }) {
+  const tr = useTranslate();
   const actionLabel = ACTION_LABEL[account.status];
   const showAction = account.onboardingAvailable && !!actionLabel;
   const method = account.payoutMethod;
@@ -217,16 +219,16 @@ function AccountBody({
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        {STATUS_COPY[account.status] ?? "Stripe reported an unknown status."}
+        {STATUS_COPY[account.status] ?? tr("Stripe reported an unknown status.")}
       </p>
 
       {method ? (
         <div className="rounded-[var(--radius-sm)] border border-border bg-muted/40 p-3 text-sm">
           <p className="text-xs uppercase tracking-wide text-muted-foreground">
-            Bank account on file
+            {tr("Bank account on file")}
           </p>
           <p className="mt-0.5 font-medium text-foreground">
-            {method.bankName ?? "Bank account"}
+            {method.bankName ?? tr("Bank account")}
             {method.last4 ? ` •••• ${method.last4}` : ""}
             <span className="ml-1.5 text-xs font-normal text-muted-foreground">
               {method.currency}
@@ -237,7 +239,7 @@ function AccountBody({
 
       {account.requirementsDue.length > 0 ? (
         <div className="rounded-[var(--radius-sm)] border border-warning/30 bg-warning-soft p-3 text-sm">
-          <p className="font-medium text-warning">Stripe still needs</p>
+          <p className="font-medium text-warning">{tr("Stripe still needs")}</p>
           <ul className="mt-1 flex flex-wrap gap-1.5">
             {account.requirementsDue.map((key) => (
               <li
@@ -253,8 +255,7 @@ function AccountBody({
 
       {!account.onboardingAvailable ? (
         <p className="text-xs text-muted-foreground">
-          Stripe payouts are not enabled on this platform yet. Manual bank
-          transfers (below) keep working meanwhile.
+          {tr("Stripe payouts are not enabled on this platform yet. Manual bank transfers (below) keep working meanwhile.")}
         </p>
       ) : null}
 
@@ -262,7 +263,7 @@ function AccountBody({
         {showAction && canSetUp ? (
           <Button type="button" disabled={settingUp} onClick={onSetUp}>
             <ExternalLink className="h-4 w-4" />
-            {settingUp ? "Opening Stripe…" : actionLabel}
+            {settingUp ? tr("Opening Stripe…") : actionLabel}
           </Button>
         ) : null}
         <Button
@@ -273,11 +274,11 @@ function AccountBody({
           onClick={onSync}
         >
           <RefreshCw className={syncing ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} />
-          {syncing ? "Refreshing…" : "Refresh status"}
+          {syncing ? tr("Refreshing…") : tr("Refresh status")}
         </Button>
         {account.lastSyncedAt ? (
           <span className="text-xs text-muted-foreground">
-            Last checked {fmtDateTime(account.lastSyncedAt)}
+            {tr("Last checked")}{" "}{fmtDateTime(account.lastSyncedAt)}
           </span>
         ) : null}
       </div>
@@ -285,19 +286,19 @@ function AccountBody({
       {showAction && !canSetUp ? (
         <p className="text-xs text-muted-foreground">
           {isOwner
-            ? "You need the \"Withdraw money\" permission to set up payouts."
-            : "Only the agency owner can set up or change Stripe payouts."}
+            ? tr("You need the \"Withdraw money\" permission to set up payouts.")
+            : tr("Only the agency owner can set up or change Stripe payouts.")}
         </p>
       ) : null}
 
       {linkError ? (
         <p className="text-sm text-destructive" role="alert">
-          {linkError}
+          {tr(linkError)}
         </p>
       ) : null}
       {syncError ? (
         <p className="text-sm text-destructive" role="alert">
-          {syncError}
+          {tr(syncError)}
         </p>
       ) : null}
     </div>

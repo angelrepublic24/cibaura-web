@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import Image from "next/image";
 import { isOptimizableImage } from "@/shared/config/media";
@@ -42,6 +43,7 @@ export function AgencyProfile({
   slug: string;
   filters: AgencyCarsFilters;
 }) {
+  const tr = useTranslate();
   const router = useRouter();
 
   const profileQuery = useAgencyProfile(slug);
@@ -64,12 +66,12 @@ export function AgencyProfile({
   }
 
   if (profileQuery.isPending) {
-    return <LoadingState label="Loading agency…" />;
+    return <LoadingState label={tr("Loading agency…")} />;
   }
   if (profileQuery.isError) {
     return (
       <ErrorState
-        title="Could not load this agency"
+        title={tr("Could not load this agency")}
         message={profileQuery.error.message}
         onRetry={() => profileQuery.refetch()}
       />
@@ -147,11 +149,12 @@ function LocationPicker({
   value?: string;
   onChange: (branchId: string | undefined) => void;
 }) {
+  const tr = useTranslate();
   return (
     <div className="flex items-center gap-2 rounded-[var(--radius)] border border-border bg-surface p-3 shadow-sm">
       <MapPin className="h-4 w-4 shrink-0 text-primary" />
       <Label htmlFor="ap-branch" className="whitespace-nowrap text-sm">
-        Location
+        {tr("Location")}
       </Label>
       <Select
         id="ap-branch"
@@ -159,7 +162,7 @@ function LocationPicker({
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value || undefined)}
       >
-        <option value="">All locations</option>
+        <option value="">{tr("All locations")}</option>
         {branches.map((b) => (
           <option key={b.id} value={b.id}>
             {b.name}
@@ -200,6 +203,7 @@ function AgencyHeader({
   reviewCount: number;
   agencyId: string;
 }) {
+  const tr = useTranslate();
   return (
     <header className="overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-sm">
       {/* Storefront banner: the agency's cover image when set, otherwise the
@@ -246,7 +250,7 @@ function AgencyHeader({
                 <a
                   href="#agency-reviews"
                   className="inline-flex rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-primary"
-                  aria-label={`Read ${reviewCount} agency reviews, rated ${ratingAvg} out of 5`}
+                  aria-label={tr("Read {0} agency reviews, rated {1} out of 5", reviewCount, ratingAvg)}
                 >
                   <StarRating rating={ratingAvg} count={reviewCount} />
                 </a>
@@ -272,14 +276,14 @@ function AgencyHeader({
         <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <CarFront className="h-4 w-4 text-primary" />
-            <span className="font-medium text-foreground">{carCount}</span> cars
+            <span className="font-medium text-foreground">{carCount}</span>{" "}{tr("cars")}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <Building2 className="h-4 w-4 text-primary" />
             <span className="font-medium text-foreground">
               {branchCount}
             </span>{" "}
-            branch{branchCount === 1 ? "" : "es"}
+            {tr("branch")}{branchCount === 1 ? "" : "es"}
           </span>
           {cities.length > 0 ? (
             <span className="inline-flex items-center gap-1.5">
@@ -294,11 +298,12 @@ function AgencyHeader({
 }
 
 function VerificationBadge({ status }: { status: AgencyVerificationStatus }) {
+  const tr = useTranslate();
   if (status === "verified") {
     return (
       <Badge variant="success">
         <BadgeCheck className="h-3.5 w-3.5" />
-        Verified agency
+        {tr("Verified agency")}
       </Badge>
     );
   }
@@ -306,11 +311,11 @@ function VerificationBadge({ status }: { status: AgencyVerificationStatus }) {
     return (
       <Badge variant="warning">
         <Clock className="h-3.5 w-3.5" />
-        Pending verification
+        {tr("Pending verification")}
       </Badge>
     );
   }
-  return <Badge variant="secondary">Unverified</Badge>;
+  return <Badge variant="secondary">{tr("Unverified")}</Badge>;
 }
 
 // -------------------------------------------------------------- filter bar
@@ -334,6 +339,7 @@ function AgencyCarsGrid({
   onApply: (next: AgencyCarsFilters) => void;
   onPage: (page: number) => void;
 }) {
+  const tr = useTranslate();
   const query = useAgencyCars(slug, filters);
 
   const total = query.data?.total ?? 0;
@@ -348,16 +354,16 @@ function AgencyCarsGrid({
         <p className="text-sm text-muted-foreground">
           {query.data ? (
             <>
-              <span className="font-medium text-foreground">{total}</span> car
+              <span className="font-medium text-foreground">{total}</span>{" "}{tr("car")}
               {total === 1 ? "" : "s"}
             </>
           ) : (
-            "Cars"
+            tr("Cars")
           )}
         </p>
         <div className="flex items-center gap-2">
           <Label htmlFor="af-sort" className="normal-case">
-            Sort
+            {tr("Sort")}
           </Label>
           <Select
             id="af-sort"
@@ -372,7 +378,7 @@ function AgencyCarsGrid({
               })
             }
           >
-            <option value="">Recommended</option>
+            <option value="">{tr("Recommended")}</option>
             {SORTS.map((s) => (
               <option key={s.value} value={s.value}>
                 {s.label}
@@ -400,17 +406,17 @@ function AgencyCarsGrid({
         </div>
       ) : query.isError ? (
         <ErrorState
-          title="Could not load cars"
+          title={tr("Could not load cars")}
           message={query.error.message}
           onRetry={() => query.refetch()}
         />
       ) : (query.data?.items.length ?? 0) === 0 ? (
         <EmptyState
-          title="No cars match these filters"
-          description="Try clearing some filters to see this agency's full fleet."
+          title={tr("No cars match these filters")}
+          description={tr("Try clearing some filters to see this agency's full fleet.")}
           action={
             <Button variant="outline" onClick={() => onApply({})}>
-              Clear filters
+              {tr("Clear filters")}
             </Button>
           }
         />
@@ -434,16 +440,16 @@ function AgencyCarsGrid({
                 disabled={page <= 1}
                 onClick={() => onPage(page - 1)}
               >
-                Previous
+                {tr("Previous")}
               </Button>
-              <span className="text-sm text-muted-foreground">Page {page}</span>
+              <span className="text-sm text-muted-foreground">{tr("Page")}{" "}{page}</span>
               <Button
                 variant="outline"
                 size="sm"
                 disabled={!hasNext}
                 onClick={() => onPage(page + 1)}
               >
-                Next
+                {tr("Next")}
               </Button>
             </div>
           )}
@@ -462,6 +468,7 @@ export function AgencyReviews({
   slug: string;
   reviewCount: number;
 }) {
+  const tr = useTranslate();
   const [page, setPage] = useState(1);
   const [expanded, setExpanded] = useState(false);
 
@@ -483,7 +490,7 @@ export function AgencyReviews({
       className="mt-8 scroll-mt-24 border-t border-border pt-8"
     >
       <h2 className="font-display text-2xl text-foreground">
-        Reviews
+        {tr("Reviews")}
         {total > 0 ? (
           <span className="ml-2 text-base font-normal text-muted-foreground">
             ({total})
@@ -507,12 +514,12 @@ export function AgencyReviews({
           </div>
         ) : query.isError ? (
           <ErrorState
-            title="Could not load reviews"
+            title={tr("Could not load reviews")}
             message={query.error.message}
             onRetry={() => query.refetch()}
           />
         ) : (query.data?.items.length ?? 0) === 0 ? (
-          <p className="text-sm text-muted-foreground">No reviews yet.</p>
+          <p className="text-sm text-muted-foreground">{tr("No reviews yet.")}</p>
         ) : (
           <>
             <ul className="space-y-4">
@@ -531,7 +538,7 @@ export function AgencyReviews({
                   size="sm"
                   onClick={() => setExpanded(true)}
                 >
-                  See all {total} reviews
+                  {tr("See all")}{" "}{total}{" "}{tr("reviews")}
                 </Button>
               </div>
             ) : null}
@@ -544,10 +551,10 @@ export function AgencyReviews({
                   disabled={page <= 1}
                   onClick={() => setPage((p) => p - 1)}
                 >
-                  Previous
+                  {tr("Previous")}
                 </Button>
                 <span className="text-sm text-muted-foreground">
-                  Page {page}
+                  {tr("Page")}{" "}{page}
                 </span>
                 <Button
                   variant="outline"
@@ -555,7 +562,7 @@ export function AgencyReviews({
                   disabled={!hasNext}
                   onClick={() => setPage((p) => p + 1)}
                 >
-                  Next
+                  {tr("Next")}
                 </Button>
               </div>
             )}

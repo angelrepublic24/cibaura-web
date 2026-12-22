@@ -1,3 +1,4 @@
+import { Localized } from "@/shared/i18n/localized";
 import Link from "next/link";
 import { LoginForm } from "@/modules/auth/components/login-form";
 import { RedirectIfAuthenticated } from "@/modules/auth/components/redirect-if-authenticated";
@@ -27,7 +28,7 @@ export default async function LoginPage({ searchParams }: Props) {
           <Logo priority />
         </Link>
         <p className="mt-3 text-sm text-muted-foreground">
-          Reservations and rentals, all in one place.
+          <Localized text={"Reservations and rentals, all in one place."} />
         </p>
       </div>
       <RedirectIfAuthenticated next={next}>

@@ -1,3 +1,4 @@
+import { translationHooks } from "./translation-fixture.mjs";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -20,6 +21,7 @@ export function sourceLoader(mocks = {}, globals = {}, additions = {}) {
     }).outputText;
     runInNewContext(output, { exports, Date, Error, URL, URLSearchParams, console, ...globals, require(id) {
       if (Object.hasOwn(mocks, id)) return mocks[id];
+      if (id === "@/shared/i18n/use-translate") return translationHooks;
       if (id.startsWith("@/") || id.startsWith(".")) {
         const base = id.startsWith("@/") ? path.join(root, "src", id.slice(2)) : path.resolve(path.dirname(file), id);
         const target = [base, `${base}.ts`, `${base}.tsx`].find(candidate => existsSync(candidate) && statSync(candidate).isFile());

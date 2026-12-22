@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import {
   useAdditionalAction,
@@ -29,6 +30,7 @@ import { Textarea } from "@/shared/components/ui/textarea";
 import { ErrorState, LoadingState } from "@/shared/components/states";
 
 function ReviewAdditional({ request }: { request: AdditionalRequest }) {
+  const tr = useTranslate();
   const [note, setNote] = useState("");
   const [withdrawReason, setWithdrawReason] = useState("");
   const action = useAdditionalAction();
@@ -42,23 +44,22 @@ function ReviewAdditional({ request }: { request: AdditionalRequest }) {
     <section className="rounded-lg border border-border p-4">
       <div className="flex flex-wrap justify-between gap-3">
         <h4 className="font-medium">
-          {ADDITIONAL_DOCUMENT_LABELS[request.documentType]}
+          {tr(ADDITIONAL_DOCUMENT_LABELS[request.documentType])}
         </h4>
         <Badge
           variant={request.status === "approved" ? "success" : "secondary"}
         >
-          {ADDITIONAL_STATUS_LABELS[request.status]}
+          {tr(ADDITIONAL_STATUS_LABELS[request.status])}
         </Badge>
       </div>
       <p className="mt-3 text-sm">{request.reason}</p>
       {request.requestedBy && (
         <p className="mt-2 text-xs text-muted-foreground">
-          Requested by {formatIsoDate(request.requestedBy)}
+          {tr("Requested by")}{" "}{formatIsoDate(request.requestedBy, tr.language)}
         </p>
       )}
       <p className="mt-3 text-xs text-muted-foreground">
-        License verification is independent of this additional request. Customer
-        drafts are private until submission.
+        {tr("License verification is independent of this additional request. Customer drafts are private until submission.")}
       </p>
       <ul className="mt-4 space-y-3">
         {submitted.map((file) => (
@@ -69,7 +70,7 @@ function ReviewAdditional({ request }: { request: AdditionalRequest }) {
             <div className="min-w-0">
               <p className="break-all text-sm">{file.filename}</p>
               <p className="text-xs text-muted-foreground">
-                {ADDITIONAL_SLOT_LABELS[file.slot]} · revision {file.revision}
+                {tr(ADDITIONAL_SLOT_LABELS[file.slot])}{" "}{tr("· revision")}{" "}{file.revision}
               </p>
             </div>
             <AdditionalFileLink requestId={request.id} file={file} />
@@ -78,21 +79,21 @@ function ReviewAdditional({ request }: { request: AdditionalRequest }) {
       </ul>
       {submitted.length === 0 && (
         <p className="mt-4 text-sm text-muted-foreground">
-          No files have been submitted for review.
+          {tr("No files have been submitted for review.")}
         </p>
       )}
       {request.reviewNote && (
-        <p className="mt-4 text-sm">Previous review: {request.reviewNote}</p>
+        <p className="mt-4 text-sm">{tr("Previous review:")}{" "}{request.reviewNote}</p>
       )}
       {reviewable && (
         <div className="mt-5 space-y-3">
           <label className="block text-sm">
-            Review note
+            {tr("Review note")}
             <Textarea
               value={note}
               onChange={(event) => setNote(event.target.value)}
               maxLength={2000}
-              placeholder="Explain any correction needed"
+              placeholder={tr("Explain any correction needed")}
             />
           </label>
           <div className="flex flex-wrap gap-2">
@@ -111,7 +112,7 @@ function ReviewAdditional({ request }: { request: AdditionalRequest }) {
                 })
               }
             >
-              Approve additional documents
+              {tr("Approve additional documents")}
             </Button>
             <Button
               type="button"
@@ -129,7 +130,7 @@ function ReviewAdditional({ request }: { request: AdditionalRequest }) {
                 })
               }
             >
-              Request correction
+              {tr("Request correction")}
             </Button>
           </div>
         </div>
@@ -137,11 +138,11 @@ function ReviewAdditional({ request }: { request: AdditionalRequest }) {
       {!["approved", "withdrawn"].includes(request.status) && (
         <details className="mt-5">
           <summary className="cursor-pointer text-xs">
-            Withdraw this request
+            {tr("Withdraw this request")}
           </summary>
           <div className="mt-3 space-y-3">
             <label className="block text-sm">
-              Reason
+              {tr("Reason")}
               <Textarea
                 value={withdrawReason}
                 onChange={(event) => setWithdrawReason(event.target.value)}
@@ -161,7 +162,7 @@ function ReviewAdditional({ request }: { request: AdditionalRequest }) {
                 })
               }
             >
-              Withdraw request
+              {tr("Withdraw request")}
             </Button>
           </div>
         </details>
@@ -184,6 +185,7 @@ export function AdditionalDocumentsAdmin({
 }: {
   customerId: string;
 }) {
+  const tr = useTranslate();
   const query = useAdditionalRequests(customerId);
   const action = useAdditionalAction();
   const [type, setType] = useState("identity_card");
@@ -194,11 +196,10 @@ export function AdditionalDocumentsAdmin({
     <section className="space-y-4 border-t border-border pt-6">
       <div>
         <h3 className="text-base font-semibold">
-          Additional document requests
+          {tr("Additional document requests")}
         </h3>
         <p className="mt-1 text-xs text-muted-foreground">
-          Request and review extra evidence separately from the driver&apos;s
-          license.
+          {tr("Request and review extra evidence separately from the driver's license.")}
         </p>
       </div>
       <form
@@ -230,7 +231,7 @@ export function AdditionalDocumentsAdmin({
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-sm">
-            Document type
+            {tr("Document type")}
             <select
               className="mt-1 w-full rounded-md border border-border bg-surface p-2"
               value={type}
@@ -238,13 +239,13 @@ export function AdditionalDocumentsAdmin({
             >
               {additionalDocumentTypeSchema.options.map((option) => (
                 <option key={option} value={option}>
-                  {ADDITIONAL_DOCUMENT_LABELS[option]}
+                  {tr(ADDITIONAL_DOCUMENT_LABELS[option])}
                 </option>
               ))}
             </select>
           </label>
           <label className="block text-sm">
-            Requested by (optional)
+            {tr("Requested by (optional)")}
             <Input
               type="date"
               min={businessTodayIso()}
@@ -254,7 +255,7 @@ export function AdditionalDocumentsAdmin({
           </label>
         </div>
         <label className="block text-sm">
-          Why this is needed
+          {tr("Why this is needed")}
           <Textarea
             value={reason}
             onChange={(event) => setReason(event.target.value)}
@@ -269,20 +270,20 @@ export function AdditionalDocumentsAdmin({
           </p>
         )}
         <Button type="submit" disabled={action.isPending}>
-          {action.isPending ? "Creating…" : "Send additional document request"}
+          {action.isPending ? tr("Creating…") : tr("Send additional document request")}
         </Button>
       </form>
       {query.isError ? (
         <ErrorState
-          title="Could not load additional requests"
+          title={tr("Could not load additional requests")}
           message={getErrorMessage(query.error, "Please try again.")}
           onRetry={() => query.refetch()}
         />
       ) : !query.data ? (
-        <LoadingState label="Loading additional requests…" />
+        <LoadingState label={tr("Loading additional requests…")} />
       ) : query.data.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No additional requests for this customer.
+          {tr("No additional requests for this customer.")}
         </p>
       ) : (
         query.data.map((request) => (

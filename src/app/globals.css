@@ -232,3 +232,56 @@ input[type="password"]::-ms-reveal,
 input[type="password"]::-ms-clear {
   display: none;
 }
+
+body:has(.workspace-drawer[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-drawer[open] > div {
+    animation: open-workspace-menu 190ms ease-out;
+  }
+}
+
+@keyframes open-workspace-menu {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@media (max-width: 47.999rem) {
+  header:has(#workspace-menu-slot button) .site-account-avatar {
+    display: none;
+  }
+}
+
+@media (max-width: 47.999rem) {
+  /* Leave room for the header, search form and tabs on short phones.
+     Keep the same hero height before and after sign-in. */
+  .rental-hero {
+    container: rental-hero / size;
+    max-height: clamp(
+      204px,
+      calc(100svh - 25.625rem - env(safe-area-inset-bottom)),
+      390px
+    );
+  }
+
+  @container rental-hero (height < 17.5rem) {
+    .rental-hero-copy {
+      padding-top: 1rem;
+    }
+    .rental-hero-copy > p:first-child {
+      display: none;
+    }
+    .rental-hero-copy h1 {
+      font-size: clamp(27px, 7.6vw, 35px);
+    }
+  }
+
+  body:has(.customer-tabs) {
+    padding-bottom: calc(4.6rem + env(safe-area-inset-bottom));
+  }
+  html:has(.customer-tabs) {
+    scroll-padding-bottom: calc(4.6rem + env(safe-area-inset-bottom));
+  }
+}

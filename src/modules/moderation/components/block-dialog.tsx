@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect } from "react";
 import Link from "next/link";
 
@@ -61,6 +62,7 @@ export function BlockDialog({
   /** Who is being blocked, for the copy. */
   subjectName: string;
 }) {
+  const tr = useTranslate();
   const mutation = useBlockSubject();
 
   const { reset: resetMutation } = mutation;
@@ -78,26 +80,26 @@ export function BlockDialog({
       onClose={() => {
         if (!busy) onClose();
       }}
-      title={blocked ? `${subjectName} is blocked` : `Block ${subjectName}?`}
+      title={blocked ? tr("{0} is blocked", subjectName) : tr("Block {0}?", subjectName)}
       description={
-        blocked ? undefined : "They are not told, and you can undo it later."
+        blocked ? undefined : tr("They are not told, and you can undo it later.")
       }
     >
       {blocked ? (
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Done. You can undo this whenever you want from{" "}
+            {tr("Done. You can undo this whenever you want from")}{" "}
             <Link
               href="/account/settings/blocked"
               className="text-primary underline underline-offset-2"
             >
-              your blocked list
+              {tr("your blocked list")}
             </Link>
             .
           </p>
           <div className="flex justify-end">
             <Button type="button" onClick={onClose}>
-              Done
+              {tr("Done")}
             </Button>
           </div>
         </div>
@@ -108,21 +110,20 @@ export function BlockDialog({
               <li className="flex gap-2">
                 <span aria-hidden>·</span>
                 <span>
-                  Their cars stop appearing in your search results and filters.
+                  {tr("Their cars stop appearing in your search results and filters.")}
                 </span>
               </li>
             ) : null}
             <li className="flex gap-2">
               <span aria-hidden>·</span>
               <span>
-                Neither of you can start a new booking with the other.
+                {tr("Neither of you can start a new booking with the other.")}
               </span>
             </li>
             <li className="flex gap-2">
               <span aria-hidden>·</span>
               <span>
-                {subjectName} is <span className="font-medium">not</span> told
-                about this.
+                {subjectName}{" "}{tr("is")}{" "}<span className="font-medium">{tr("not")}</span>{" "}{tr("told about this.")}
               </span>
             </li>
           </ul>
@@ -133,14 +134,12 @@ export function BlockDialog({
             gates NEW bookings only.
           */}
           <p className="rounded-[var(--radius-sm)] border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-            Bookings already under way are not affected — they run to the end,
-            chat included. This does not cancel anything and does not refund
-            anything.
+            {tr("Bookings already under way are not affected — they run to the end, chat included. This does not cancel anything and does not refund anything.")}
           </p>
 
           {mutation.error ? (
             <p className="text-sm text-destructive" role="alert">
-              {describeModerationError(mutation.error)}
+              {tr(describeModerationError(mutation.error))}
             </p>
           ) : null}
 
@@ -151,7 +150,7 @@ export function BlockDialog({
               disabled={busy}
               onClick={onClose}
             >
-              Not now
+              {tr("Not now")}
             </Button>
             <Button
               type="button"
@@ -159,7 +158,7 @@ export function BlockDialog({
               disabled={busy}
               onClick={() => mutation.mutate({ subjectType, subjectId })}
             >
-              {busy ? "Blocking…" : `Block ${isAgency ? "agency" : "person"}`}
+              {busy ? tr("Blocking…") : tr("Block {0}", isAgency ? "agency" : "person")}
             </Button>
           </div>
         </div>

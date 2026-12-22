@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useAgencySettings } from "@/modules/agency/hooks/agency.hook";
 import {
   AgencyProfileForm,
@@ -24,13 +25,14 @@ export default function AgencySettingsPage() {
 }
 
 function SettingsBody() {
+  const tr = useTranslate();
   const query = useAgencySettings();
 
-  if (query.isPending) return <LoadingState label="Loading settings…" />;
+  if (query.isPending) return <LoadingState label={tr("Loading settings…")} />;
   if (query.isError) {
     return (
       <ErrorState
-        title="Could not load your settings"
+        title={tr("Could not load your settings")}
         message={query.error.message}
         onRetry={() => query.refetch()}
       />
@@ -42,10 +44,9 @@ function SettingsBody() {
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       <div>
-        <h1 className="font-display text-2xl text-foreground">Settings</h1>
+        <h1 className="font-display text-2xl text-foreground">{tr("Settings")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Your public profile, the conditions customers accept when they book,
-          your host agreement, and where your payouts go.
+          {tr("Your public profile, the conditions customers accept when they book, your host agreement, and where your payouts go.")}
         </p>
       </div>
 

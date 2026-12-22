@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
@@ -149,6 +150,7 @@ function StepIndicator({
   current: WizardStep;
   locked?: WizardStep;
 }) {
+  const tr = useTranslate();
   const currentIndex = stepIndex(current);
   return (
     <ol className="flex flex-wrap items-center gap-3 text-sm">
@@ -175,7 +177,7 @@ function StepIndicator({
                   active ? "font-medium text-foreground" : "text-muted-foreground"
                 }
               >
-                {s.label}
+                {tr(s.label)}
               </span>
             </span>
             {i < STEPS.length - 1 ? (
@@ -196,6 +198,7 @@ export function HostWizard({
   /** The caller already holds an agency role (the session store's view). */
   isMember: boolean;
 }) {
+  const tr = useTranslate();
   const store = useHostOnboardingStore();
 
   // Deferred hydration: the persisted draft is read after mount so server
@@ -214,7 +217,7 @@ export function HostWizard({
   const [applied, setApplied] = useState(false);
   const member = isMember || applied;
 
-  if (!store.hydrated) return <LoadingState label="Resuming your application…" />;
+  if (!store.hydrated) return <LoadingState label={tr("Resuming your application…")} />;
 
   if (!member) {
     return (
@@ -248,16 +251,16 @@ function DocumentsRequestedNotice({
   request: { note: string; requestedAt: string } | null;
   onReviewDocuments: () => void;
 }) {
+  const tr = useTranslate();
   if (!request) return null;
   return (
     <div className="rounded-[var(--radius)] border border-amber-200 bg-amber-50 p-4">
       <p className="text-sm font-semibold text-amber-900">
-        We need one more thing
+        {tr("We need one more thing")}
       </p>
       <p className="mt-1 text-sm text-amber-800">{request.note}</p>
       <p className="mt-2 text-xs text-amber-700">
-        Your application stays open — upload it and we pick the review back
-        up where we left off.
+        {tr("Your application stays open — upload it and we pick the review back up where we left off.")}
       </p>
       <Button
         type="button"
@@ -265,7 +268,7 @@ function DocumentsRequestedNotice({
         className="mt-3"
         onClick={onReviewDocuments}
       >
-        Upload documents
+        {tr("Upload documents")}
       </Button>
     </div>
   );
@@ -274,6 +277,7 @@ function DocumentsRequestedNotice({
 // ── Step 1: personal data ─────────────────────────────────────────────────────
 
 function PersonalStep() {
+  const tr = useTranslate();
   const savePersonal = useHostOnboardingStore((s) => s.savePersonal);
   const draft = useHostOnboardingStore((s) => s.personal);
   const legal = useLegalCurrent();
@@ -326,10 +330,9 @@ function PersonalStep() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-display text-base">About you</CardTitle>
+        <CardTitle className="font-display text-base">{tr("About you")}</CardTitle>
         <CardDescription>
-          Your legal identity as the owner of the car(s) you will rent out.
-          Renters see only your first name and last initial.
+          {tr("Your legal identity as the owner of the car(s) you will rent out. Renters see only your first name and last initial.")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -340,7 +343,7 @@ function PersonalStep() {
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="host-first">First name</Label>
+              <Label htmlFor="host-first">{tr("First name")}</Label>
               <Input
                 id="host-first"
                 autoComplete="given-name"
@@ -349,11 +352,11 @@ function PersonalStep() {
                 {...form.register("firstName")}
               />
               {errors.firstName ? (
-                <p className="text-sm text-destructive">{errors.firstName.message}</p>
+                <p className="text-sm text-destructive">{tr(errors.firstName.message)}</p>
               ) : null}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="host-last">Last name</Label>
+              <Label htmlFor="host-last">{tr("Last name")}</Label>
               <Input
                 id="host-last"
                 autoComplete="family-name"
@@ -362,14 +365,14 @@ function PersonalStep() {
                 {...form.register("lastName")}
               />
               {errors.lastName ? (
-                <p className="text-sm text-destructive">{errors.lastName.message}</p>
+                <p className="text-sm text-destructive">{tr(errors.lastName.message)}</p>
               ) : null}
             </div>
             {/* WHICH document, then WHO issued it, then the number — in that
                 order, because each answer decides what the next one means.
                 A cédula is 11 digits; a passport number is not. */}
             <div className="space-y-1.5">
-              <Label htmlFor="host-id-type">ID document</Label>
+              <Label htmlFor="host-id-type">{tr("ID document")}</Label>
               <Select
                 id="host-id-type"
                 aria-invalid={!!errors.idType}
@@ -377,19 +380,19 @@ function PersonalStep() {
               >
                 {ID_DOCUMENT_TYPES.map((t) => (
                   <option key={t.value} value={t.value}>
-                    {t.label}
+                    {tr(t.label)}
                   </option>
                 ))}
               </Select>
               {errors.idType ? (
                 <p className="text-sm text-destructive">
-                  {errors.idType.message}
+                  {tr(errors.idType.message)}
                 </p>
               ) : null}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="host-id-country">Issued by</Label>
+              <Label htmlFor="host-id-country">{tr("Issued by")}</Label>
               <Select
                 id="host-id-country"
                 disabled={countriesQuery.isLoading || countriesQuery.isError}
@@ -398,8 +401,8 @@ function PersonalStep() {
               >
                 <option value="">
                   {countriesQuery.isError
-                    ? "Countries unavailable"
-                    : "Select the issuing country"}
+                    ? tr("Countries unavailable")
+                    : tr("Select the issuing country")}
                 </option>
                 {(countriesQuery.data ?? []).map((c) => (
                   <option key={c.id} value={c.code}>
@@ -409,7 +412,7 @@ function PersonalStep() {
               </Select>
               {errors.idIssuerCountry ? (
                 <p className="text-sm text-destructive">
-                  {errors.idIssuerCountry.message}
+                  {tr(errors.idIssuerCountry.message)}
                 </p>
               ) : null}
             </div>
@@ -419,7 +422,7 @@ function PersonalStep() {
                 issuing authority. */}
             {needsState ? (
               <div className="space-y-1.5">
-                <Label htmlFor="host-id-state">Issuing state</Label>
+                <Label htmlFor="host-id-state">{tr("Issuing state")}</Label>
                 <Select
                   id="host-id-state"
                   disabled={regionsQuery.isLoading || regionsQuery.isError}
@@ -428,8 +431,8 @@ function PersonalStep() {
                 >
                   <option value="">
                     {regionsQuery.isError
-                      ? "States unavailable"
-                      : "Select the issuing state"}
+                      ? tr("States unavailable")
+                      : tr("Select the issuing state")}
                   </option>
                   {(regionsQuery.data ?? [])
                     .filter((r) => r.code)
@@ -441,7 +444,7 @@ function PersonalStep() {
                 </Select>
                 {errors.idIssuerSubdivision ? (
                   <p className="text-sm text-destructive">
-                    {errors.idIssuerSubdivision.message}
+                    {tr(errors.idIssuerSubdivision.message)}
                   </p>
                 ) : null}
               </div>
@@ -449,7 +452,7 @@ function PersonalStep() {
 
             <div className="space-y-1.5">
               <Label htmlFor="host-id-number">
-                {idNumberLabel(idType, issuer)}
+                {tr(idNumberLabel(idType, issuer))}
               </Label>
               <Input
                 id="host-id-number"
@@ -462,16 +465,15 @@ function PersonalStep() {
                 {...form.register("idNumber")}
               />
               {errors.idNumber ? (
-                <p className="text-sm text-destructive">{errors.idNumber.message}</p>
+                <p className="text-sm text-destructive">{tr(errors.idNumber.message)}</p>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  Exactly as the document prints it; you will upload a photo
-                  of it next.
+                  {tr("Exactly as the document prints it; you will upload a photo of it next.")}
                 </p>
               )}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="host-dob">Date of birth</Label>
+              <Label htmlFor="host-dob">{tr("Date of birth")}</Label>
               <Input
                 id="host-dob"
                 type="date"
@@ -480,11 +482,11 @@ function PersonalStep() {
                 {...form.register("dateOfBirth")}
               />
               {errors.dateOfBirth ? (
-                <p className="text-sm text-destructive">{errors.dateOfBirth.message}</p>
+                <p className="text-sm text-destructive">{tr(errors.dateOfBirth.message)}</p>
               ) : null}
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="host-phone">Phone</Label>
+              <Label htmlFor="host-phone">{tr("Phone")}</Label>
               <Input
                 id="host-phone"
                 type="tel"
@@ -494,10 +496,10 @@ function PersonalStep() {
                 {...form.register("phone")}
               />
               {errors.phone ? (
-                <p className="text-sm text-destructive">{errors.phone.message}</p>
+                <p className="text-sm text-destructive">{tr(errors.phone.message)}</p>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  Shared with renters once a booking is confirmed.
+                  {tr("Shared with renters once a booking is confirmed.")}
                 </p>
               )}
             </div>
@@ -507,19 +509,19 @@ function PersonalStep() {
             id="host-terms"
             inputProps={form.register("acceptTerms")}
             disabled={!legal.isSuccess}
-            error={errors.acceptTerms?.message}
+            error={tr(errors.acceptTerms?.message)}
             hint={
               legal.isLoading ? (
-                "Loading the current terms…"
+                tr("Loading the current terms…")
               ) : legal.isError ? (
                 <>
-                  The current terms could not be loaded.{" "}
+                  {tr("The current terms could not be loaded.")}{" "}
                   <button
                     type="button"
                     className="text-primary underline underline-offset-2"
                     onClick={() => legal.refetch()}
                   >
-                    Try again
+                    {tr("Try again")}
                   </button>
                 </>
               ) : null
@@ -528,10 +530,10 @@ function PersonalStep() {
 
           <div className="flex items-center gap-3">
             <Button type="submit" disabled={!legal.isSuccess}>
-              Continue
+              {tr("Continue")}
             </Button>
             <p className="text-xs text-muted-foreground">
-              Next: where renters pick up the car.
+              {tr("Next: where renters pick up the car.")}
             </p>
           </div>
         </form>
@@ -550,6 +552,7 @@ function describeApplyError(error: unknown): string {
 }
 
 function AddressStep({ onApplied }: { onApplied: () => void }) {
+  const tr = useTranslate();
   const qc = useQueryClient();
   const personal = useHostOnboardingStore((s) => s.personal);
   const draft = useHostOnboardingStore((s) => s.address);
@@ -666,8 +669,8 @@ function AddressStep({ onApplied }: { onApplied: () => void }) {
   if (!personal) {
     return (
       <ErrorState
-        title="Let's start with your details"
-        message="Your personal details are missing — fill them in first."
+        title={tr("Let's start with your details")}
+        message={tr("Your personal details are missing — fill them in first.")}
         onRetry={() => goTo("personal")}
       />
     );
@@ -676,18 +679,15 @@ function AddressStep({ onApplied }: { onApplied: () => void }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-display text-base">Your address</CardTitle>
+        <CardTitle className="font-display text-base">{tr("Your address")}</CardTitle>
         <CardDescription>
-          Where renters pick up and return your car. It is also the starting
-          point for door-to-door delivery, if you offer it later. Only the
-          city is public; the exact address is shared once a booking is
-          confirmed.
+          {tr("Where renters pick up and return your car. It is also the starting point for door-to-door delivery, if you offer it later. Only the city is public; the exact address is shared once a booking is confirmed.")}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-5">
           <div className="space-y-1.5">
-            <Label htmlFor="host-city">City</Label>
+            <Label htmlFor="host-city">{tr("City")}</Label>
             <Select
               id="host-city"
               disabled={citiesQuery.isLoading || citiesQuery.isError}
@@ -695,7 +695,7 @@ function AddressStep({ onApplied }: { onApplied: () => void }) {
               {...form.register("cityId")}
             >
               <option value="">
-                {citiesQuery.isError ? "Cities unavailable" : "Select your city"}
+                {citiesQuery.isError ? tr("Cities unavailable") : tr("Select your city")}
               </option>
               {(citiesQuery.data ?? []).map((c) => (
                 <option key={c.id} value={c.id}>
@@ -704,69 +704,69 @@ function AddressStep({ onApplied }: { onApplied: () => void }) {
               ))}
             </Select>
             {errors.cityId ? (
-              <p className="text-sm text-destructive">{errors.cityId.message}</p>
+              <p className="text-sm text-destructive">{tr(errors.cityId.message)}</p>
             ) : citiesQuery.isError ? (
               <button
                 type="button"
                 className="text-xs text-primary underline underline-offset-2"
                 onClick={() => citiesQuery.refetch()}
               >
-                Could not load cities — try again
+                {tr("Could not load cities — try again")}
               </button>
             ) : null}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="host-search">Find your address</Label>
+            <Label htmlFor="host-search">{tr("Find your address")}</Label>
             <AddressAutocomplete
               id="host-search"
               placeholder={
                 lat !== null
-                  ? "Location set — search to change it"
-                  : "Search your street address…"
+                  ? tr("Location set — search to change it")
+                  : tr("Search your street address…")
               }
               onSelect={pickAddress}
             />
             {lat !== null ? (
-              <p className="text-xs text-success">Location on file.</p>
+              <p className="text-xs text-success">{tr("Location on file.")}</p>
             ) : null}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="host-line">Address line</Label>
+            <Label htmlFor="host-line">{tr("Address line")}</Label>
             <Input
               id="host-line"
               maxLength={300}
-              placeholder="Filled in from the search — add apartment, floor, etc."
+              placeholder={tr("Filled in from the search — add apartment, floor, etc.")}
               aria-invalid={!!errors.line}
               {...form.register("line")}
             />
             {errors.line ? (
-              <p className="text-sm text-destructive">{errors.line.message}</p>
+              <p className="text-sm text-destructive">{tr(errors.line.message)}</p>
             ) : line && lat === null ? (
               <p className="text-xs text-amber-600">
-                Pick the address from the search suggestions so we can locate it.
+                {tr("Pick the address from the search suggestions so we can locate it.")}
               </p>
             ) : null}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="host-ref">Reference (optional)</Label>
+            <Label htmlFor="host-ref">{tr("Reference (optional)")}</Label>
             <Input
               id="host-ref"
               maxLength={300}
-              placeholder="e.g. blue gate, next to the pharmacy"
+              placeholder={tr("e.g. blue gate, next to the pharmacy")}
               aria-invalid={!!errors.reference}
               {...form.register("reference")}
             />
             {errors.reference ? (
-              <p className="text-sm text-destructive">{errors.reference.message}</p>
+              <p className="text-sm text-destructive">{tr(errors.reference.message)}</p>
             ) : null}
           </div>
 
           {apply.isError ? (
             <p className="text-sm text-destructive" role="alert">
-              {describeApplyError(apply.error)}
+              {tr(describeApplyError(apply.error))}
             </p>
           ) : null}
 
@@ -780,13 +780,13 @@ function AddressStep({ onApplied }: { onApplied: () => void }) {
                 goTo("personal");
               }}
             >
-              Back
+              {tr("Back")}
             </Button>
             <Button type="submit" disabled={apply.isPending || !legal.isSuccess}>
-              {apply.isPending ? "Submitting…" : "Submit application"}
+              {apply.isPending ? tr("Submitting…") : tr("Submit application")}
             </Button>
             <p className="text-xs text-muted-foreground">
-              Next: upload your ID.
+              {tr("Next: upload your ID.")}
             </p>
           </div>
         </form>
@@ -798,6 +798,7 @@ function AddressStep({ onApplied }: { onApplied: () => void }) {
 // ── Steps 3–5: server-derived ─────────────────────────────────────────────────
 
 function MemberSteps() {
+  const tr = useTranslate();
   const sessionQuery = useAgencySession();
   const documentsQuery = useMyAgencyDocuments();
   const agreementQuery = useHostAgreement();
@@ -821,13 +822,13 @@ function MemberSteps() {
     if (failed && !queries.some((q) => q.isLoading)) {
       return (
         <ErrorState
-          title="Could not load your application"
+          title={tr("Could not load your application")}
           message={getErrorMessage(failed.error, "Please try again.")}
           onRetry={() => queries.forEach((q) => void q.refetch())}
         />
       );
     }
-    return <LoadingState label="Resuming your application…" />;
+    return <LoadingState label={tr("Resuming your application…")} />;
   }
 
   const docs = documentsQuery.data;
@@ -873,11 +874,10 @@ function MemberSteps() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-display text-base">
               <IdCard className="h-4 w-4 text-primary" />
-              Your ID
+              {tr("Your ID")}
             </CardTitle>
             <CardDescription>
-              Both sides of your ID document, so we can confirm you are the
-              person on the application. Photos or PDFs, clear and uncropped.
+              {tr("Both sides of your ID document, so we can confirm you are the person on the application. Photos or PDFs, clear and uncropped.")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -888,11 +888,11 @@ function MemberSteps() {
             />
             {visiting ? (
               <Button type="button" onClick={() => setVisiting(null)}>
-                Continue
+                {tr("Continue")}
               </Button>
             ) : (
               <p className="text-xs text-muted-foreground">
-                The next step unlocks as soon as both sides are uploaded.
+                {tr("The next step unlocks as soon as both sides are uploaded.")}
               </p>
             )}
           </CardContent>
@@ -900,11 +900,9 @@ function MemberSteps() {
       ) : step === "agreement" ? (
         <Card>
           <CardHeader>
-            <CardTitle className="font-display text-base">Host agreement</CardTitle>
+            <CardTitle className="font-display text-base">{tr("Host agreement")}</CardTitle>
             <CardDescription>
-              Your agreement with the platform: what you commit to as a host,
-              and how bookings, deposits, cancellations and payouts work. Read
-              it, type your name and sign.
+              {tr("Your agreement with the platform: what you commit to as a host, and how bookings, deposits, cancellations and payouts work. Read it, type your name and sign.")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -930,13 +928,14 @@ function MemberSteps() {
 }
 
 function ReviewDocumentsLink({ onClick }: { onClick: () => void }) {
+  const tr = useTranslate();
   return (
     <button
       type="button"
       className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
       onClick={onClick}
     >
-      Need to replace your ID photos? Review documents
+      {tr("Need to replace your ID photos? Review documents")}
     </button>
   );
 }
@@ -950,6 +949,7 @@ function FirstCarStep({
   onRegistrationUploaded: () => void;
   onReviewDocuments: () => void;
 }) {
+  const tr = useTranslate();
   // The host's single "Home" branch, created with the application.
   const branchesQuery = useAgencyBranches(car === null);
 
@@ -975,7 +975,7 @@ function FirstCarStep({
               href={`/agency/fleet/${car.id}`}
               className={buttonVariants({ variant: "outline", size: "sm" })}
             >
-              Edit car
+              {tr("Edit car")}
             </Link>
           </CardContent>
         </Card>
@@ -990,17 +990,17 @@ function FirstCarStep({
   }
 
   if (branchesQuery.isLoading) {
-    return <LoadingState label="Preparing your listing…" />;
+    return <LoadingState label={tr("Preparing your listing…")} />;
   }
   const homeBranch = branchesQuery.data?.[0];
   if (branchesQuery.isError || !homeBranch) {
     return (
       <ErrorState
-        title="Your pickup address is missing"
+        title={tr("Your pickup address is missing")}
         message={
           branchesQuery.isError
             ? getErrorMessage(branchesQuery.error, "Please try again.")
-            : "The address from your application was not found. Contact support."
+            : tr("The address from your application was not found. Contact support.")
         }
         onRetry={branchesQuery.isError ? () => branchesQuery.refetch() : undefined}
       />
@@ -1012,19 +1012,17 @@ function FirstCarStep({
       <CardHeader>
         <CardTitle className="flex items-center gap-2 font-display text-base">
           <CarFront className="h-4 w-4 text-primary" />
-          Your first car
+          {tr("Your first car")}
         </CardTitle>
         <CardDescription>
-          Make and model come from the platform catalog. Add real photos of
-          this exact car — the first one is the cover renters see. You will
-          upload its registration card right after.
+          {tr("Make and model come from the platform catalog. Add real photos of this exact car — the first one is the cover renters see. You will upload its registration card right after.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <CarForm
           mode="create"
           fixedBranchId={homeBranch.id}
-          submitLabel="Save car and continue"
+          submitLabel={tr("Save car and continue")}
           onCreated={() => undefined}
         />
         <ReviewDocumentsLink onClick={onReviewDocuments} />
@@ -1048,33 +1046,34 @@ function DoneStep({
   verified: boolean;
   onReviewDocuments: () => void;
 }) {
+  const tr = useTranslate();
   return (
     <Card>
       <CardContent className="flex flex-col items-start gap-4 p-6">
         <span className="inline-flex items-center gap-2 rounded-full bg-success-soft px-3 py-1 text-sm font-medium text-success">
           <CircleCheck className="h-4 w-4" />
-          {verified ? "You are a verified host" : "Application complete"}
+          {verified ? tr("You are a verified host") : tr("Application complete")}
         </span>
         <div>
           <h2 className="font-display text-lg text-foreground">
-            {verified ? "You're all set" : "We're reviewing your application"}
+            {verified ? tr("You're all set") : tr("We're reviewing your application")}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {verified
-              ? "Publish your car from the dashboard whenever you are ready."
-              : "Our team checks your ID and your details, usually within a few business days. We'll email you the decision — you add your first car as soon as you are verified."}
+              ? tr("Publish your car from the dashboard whenever you are ready.")
+              : tr("Our team checks your ID and your details, usually within a few business days. We'll email you the decision — you add your first car as soon as you are verified.")}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/agency" className={buttonVariants({ variant: "default" })}>
-            {verified ? "Go to your dashboard" : "See your application status"}
+            {verified ? tr("Go to your dashboard") : tr("See your application status")}
           </Link>
           {verified && car ? (
             <Link
               href={`/agency/fleet/${car.id}`}
               className={buttonVariants({ variant: "outline" })}
             >
-              Manage your car
+              {tr("Manage your car")}
             </Link>
           ) : null}
         </div>

@@ -1,36 +1,30 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import Link from "next/link";
 
 import { ArrowLeft } from "lucide-react";
-import { useAgencyBookingDetail } from "@/modules/agency/hooks/agency.hook";
+import { BookingCover } from "@/modules/agency/components/workspace";
+import {
+  useAgencyBookingDetail,
+  useAgencySession,
+  usePermission,
+} from "@/modules/agency/hooks/agency.hook";
 
 import { ChatPanel } from "@/modules/bookings/components/chat-panel";
 import {
   PricingCard,
   StateTimeline,
 } from "@/modules/bookings/components/booking-summary";
-import {
-  AgencySettlementCard,
-} from "@/modules/agency/components/agency-settlement-card";
-import {
-  BookingLifecycleActions,
-} from "@/modules/agency/components/booking-lifecycle-actions";
+import { AgencySettlementCard } from "@/modules/agency/components/agency-settlement-card";
+import { BookingLifecycleActions } from "@/modules/agency/components/booking-lifecycle-actions";
 import { AgreementCard } from "@/modules/agency/components/booking-parties";
 import { ClaimCard } from "@/modules/agency/components/claim-card";
-import {
-  DepositStatusCard,
-} from "@/modules/agency/components/deposit-status-card";
-import {
-  HandoverCodeEntry,
-} from "@/modules/agency/components/handover-code-entry";
+import { DepositStatusCard } from "@/modules/agency/components/deposit-status-card";
+import { HandoverCodeEntry } from "@/modules/agency/components/handover-code-entry";
 import { InspectionPanel } from "@/modules/agency/components/inspection-panel";
-import {
-  RenterDocumentsNotice,
-} from "@/modules/agency/components/renter-documents-notice";
-import {
-  RenterIdentityCard,
-} from "@/modules/agency/components/renter-identity-card";
+import { RenterDocumentsNotice } from "@/modules/agency/components/renter-documents-notice";
+import { RenterIdentityCard } from "@/modules/agency/components/renter-identity-card";
 import { PersonModerationActions } from "@/modules/moderation/components/moderation-actions";
 import { useAuthStore } from "@/shared/auth/store";
 import { BookingStateBadge } from "@/shared/components/booking-state-badge";
@@ -75,13 +69,16 @@ const LIFECYCLE_NOTES: Partial<Record<BookingState, string>> = {
  * surface here (no payment, no review).
  */
 export function AgencyBookingDetail({ bookingId }: { bookingId: string }) {
+  const tr = useTranslate();
+  const { can, branchScope } = usePermission();
+  const session = useAgencySession();
   const query = useAgencyBookingDetail(bookingId);
 
-  if (query.isPending) return <LoadingState label="Loading booking…" />;
+  if (query.isPending) return <LoadingState label={tr("Loading booking…")} />;
   if (query.isError) {
     return (
       <ErrorState
-        title="Could not load this booking"
+        title={tr("Could not load this booking")}
         message={query.error.message}
         onRetry={() => query.refetch()}
       />
@@ -89,59 +86,96 @@ export function AgencyBookingDetail({ bookingId }: { bookingId: string }) {
   }
 
   const booking = query.data;
+  if (
+    session.data?.agency.id !== booking.agency.id ||
+    !branchScope ||
+    (branchScope.mode === "branches" &&
+      !branchScope.branchIds.includes(booking.branch.id))
+  )
+    return (
+      <ErrorState title={tr("This booking is outside your assigned branches")} />
+    );
   const note = LIFECYCLE_NOTES[booking.state];
+  const phase =
+    booking.state === "accepted"
+      ? "Check-in"
+      : booking.state === "active"
+        ? "Check-out"
+        : null;
 
   return (
     <div className="space-y-6">
       <Link
-        href="/agency/requests"
+        href={"/agency/requests?state=" + booking.state}
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="h-4 w-4" />
-        Back to requests
+        {tr("Back to requests")}
       </Link>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
+      <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,360px)]">
+        <div className="min-w-0 space-y-6">
+          <div className="flex flex-wrap items-center gap-4 rounded-[1.25rem] border border-border bg-surface p-4 shadow-sm">
+            <BookingCover
+              car={booking.car}
+              className="aspect-[16/9] w-full sm:aspect-[4/3] sm:w-44"
+            />
+            <div className="min-w-0 flex-1 basis-44">
               <h1 className="text-xl font-semibold">
                 {booking.car.make} {booking.car.model} {booking.car.year}
               </h1>
               <p className="text-sm text-muted-foreground">
-                {formatIsoDate(booking.period.start)} →{" "}
-                {formatIsoDate(booking.period.end)} · Branch:{" "}
+                {formatIsoDate(booking.period.start, tr.language)} →{" "}
+                {formatIsoDate(booking.period.end, tr.language)}{" "}{tr("· Branch:")}{" "}
                 {booking.branch.name}
               </p>
               {booking.pickup.type === "delivery" ? (
                 <p className="text-sm font-medium text-foreground">
-                  Deliver to:{" "}
+                  {tr("Deliver to:")}{" "}
                   {booking.pickup.deliveryAddress ??
                     booking.pickup.deliveryZoneName ??
-                    "delivery zone"}
+                    tr("delivery zone")}
                   {booking.pickup.deliveryReference
                     ? ` (${booking.pickup.deliveryReference})`
                     : ""}
                 </p>
               ) : (
                 <p className="text-sm font-medium text-foreground">
-                  Branch pickup
+                  {tr("Branch pickup")}
                 </p>
               )}
             </div>
             <BookingStateBadge state={booking.state} />
           </div>
 
+          {phase && (
+            <a
+              href="#handover"
+              className="agency-blue flex items-center justify-between gap-3 p-5"
+            >
+              <span className="min-w-0">
+                <strong className="block text-xl">{tr(phase)}</strong>
+                <span className="text-sm text-blue-100">
+                  {can("bookings:handle")
+                    ? tr("Handover code and vehicle inspection")
+                    : tr("View vehicle inspection")}
+                </span>
+              </span>
+              <span className="rounded-xl bg-cyan-300 px-4 py-2 text-sm font-semibold text-primary">
+                {tr("Open")}
+              </span>
+            </a>
+          )}
           <StateTimeline booking={booking} />
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Manage this booking</CardTitle>
+              <CardTitle className="text-base">{tr("Manage this booking")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <BookingLifecycleActions booking={booking} />
               {note ? (
-                <p className="text-sm text-muted-foreground">{note}</p>
+                <p className="text-sm text-muted-foreground">{tr(note)}</p>
               ) : null}
             </CardContent>
           </Card>
@@ -157,9 +191,10 @@ export function AgencyBookingDetail({ bookingId }: { bookingId: string }) {
 
           {/* Above the inspection: the host asks for the code first, and
               without it nothing below can move the booking anyway. */}
-          <HandoverCodeEntry booking={booking} />
-
-          <InspectionPanel booking={booking} />
+          <div id="handover" className="min-w-0 scroll-mt-3 space-y-5">
+            <HandoverCodeEntry booking={booking} />
+            <InspectionPanel booking={booking} />
+          </div>
 
           <DepositStatusCard booking={booking} />
 
@@ -172,7 +207,11 @@ export function AgencyBookingDetail({ bookingId }: { bookingId: string }) {
           <PricingCard booking={booking} viewer="host" />
         </div>
 
-        <ChatPanel booking={booking} />
+        <ChatPanel
+          key={booking.id}
+          booking={booking}
+          readOnly={!can("messages:handle")}
+        />
       </div>
     </div>
   );
@@ -201,6 +240,7 @@ export function AgencyBookingDetail({ bookingId }: { bookingId: string }) {
  * than inventing a name or an id.
  */
 function RenterModerationSection({ booking }: { booking: BookingDetail }) {
+  const tr = useTranslate();
   const user = useAuthStore((s) => s.user);
   const isOwner = !!user && user.roles.includes("agency_owner");
   const isHost = isOwner || (!!user && user.roles.includes("agency_staff"));
@@ -213,26 +253,23 @@ function RenterModerationSection({ booking }: { booking: BookingDetail }) {
       userId={customer.id}
       userName={customer.name}
       canBlock={isOwner}
-      title={isOwner ? "Report or block this renter" : "Report this renter"}
+      title={isOwner ? tr("Report or block this renter") : tr("Report this renter")}
       description={
         <>
-          For behaviour our team should see — anything said in the chat
-          included.{" "}
+          {tr("For behaviour our team should see — anything said in the chat included.")}{" "}
           {isOwner ? (
             <>
-              Blocking stops new bookings between you and {customer.name},
-              quietly:{" "}
+              {tr("Blocking stops new bookings between you and")}{" "}{customer.name}{tr(", quietly:")}{" "}
             </>
           ) : (
             <>
-              Reporting reaches our team, who can act on the account; only the
-              agency owner can block a renter. Either way,{" "}
+              {tr("Reporting reaches our team, who can act on the account; only the agency owner can block a renter. Either way,")}{" "}
             </>
           )}
           <span className="font-medium text-foreground">
-            this booking is not affected
+            {tr("this booking is not affected")}
           </span>{" "}
-          and nothing is cancelled or refunded.
+          {tr("and nothing is cancelled or refunded.")}
         </>
       }
     />

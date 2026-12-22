@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import Link from "next/link";
 
 import {
@@ -45,6 +46,7 @@ const STATE_LABELS: {
 ];
 
 export default function AdminOverviewPage() {
+  const tr = useTranslate();
   const query = useAdminOverview();
 
   return (
@@ -52,11 +54,10 @@ export default function AdminOverviewPage() {
       <div>
         <div>
           <h1 className="font-display text-2xl text-foreground">
-            Platform overview
+            {tr("Platform overview")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            A live snapshot of agencies, orders, revenue and the review queues
-            across the whole platform.
+            {tr("A live snapshot of agencies, orders, revenue and the review queues across the whole platform.")}
           </p>
         </div>
 
@@ -65,7 +66,7 @@ export default function AdminOverviewPage() {
         ) : query.isError ? (
           <div className="mt-6">
             <ErrorState
-              title="Could not load the overview"
+              title={tr("Could not load the overview")}
               message={(query.error as Error).message}
               onRetry={() => query.refetch()}
             />
@@ -79,6 +80,7 @@ export default function AdminOverviewPage() {
 }
 
 function OverviewBody({ data }: { data: AdminOverview }) {
+  const tr = useTranslate();
   const { agencies, bookings, revenue, pending } = data;
 
   // A brand-new platform with nothing recorded yet: guide the admin instead of
@@ -95,14 +97,14 @@ function OverviewBody({ data }: { data: AdminOverview }) {
     return (
       <div className="mt-6">
         <EmptyState
-          title="Nothing to report yet"
-          description="Once agencies are onboarded and bookings start flowing, their metrics will appear here."
+          title={tr("Nothing to report yet")}
+          description={tr("Once agencies are onboarded and bookings start flowing, their metrics will appear here.")}
           action={
             <Link
               href="/admin/agency-applications"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
             >
-              Review agency applications
+              {tr("Review agency applications")}
               <ArrowRight className="h-4 w-4" />
             </Link>
           }
@@ -132,14 +134,14 @@ function OverviewBody({ data }: { data: AdminOverview }) {
         <Card className="border-warning/40 bg-warning-soft">
           <CardContent className="p-5">
             <h2 className="text-xs font-bold uppercase tracking-wide text-warning">
-              Waiting on you
+              {tr("Waiting on you")}
             </h2>
             <ul className="mt-3 space-y-2">
               {pending.applications > 0 ? (
                 <QueueRow
                   href="/admin/agency-applications"
                   icon={ClipboardCheck}
-                  label="Agency applications"
+                  label={tr("Agency applications")}
                   count={pending.applications}
                 />
               ) : null}
@@ -147,7 +149,7 @@ function OverviewBody({ data }: { data: AdminOverview }) {
                 <QueueRow
                   href="/admin/verification"
                   icon={UserCheck}
-                  label="Customer KYC"
+                  label={tr("Customer KYC")}
                   count={pending.verifications}
                 />
               ) : null}
@@ -155,7 +157,7 @@ function OverviewBody({ data }: { data: AdminOverview }) {
                 <QueueRow
                   href="/admin/payouts"
                   icon={Banknote}
-                  label="Payouts to send"
+                  label={tr("Payouts to send")}
                   count={pending.payouts}
                 />
               ) : null}
@@ -170,14 +172,14 @@ function OverviewBody({ data }: { data: AdminOverview }) {
         <MetricCard
           href="/admin/agencies"
           icon={Building2}
-          label="Agencies"
+          label={tr("Agencies")}
           value={agencies.total.toLocaleString()}
         >
           <div className="flex flex-wrap gap-1.5">
-            <Badge variant="success">{agencies.verified} verified</Badge>
-            <Badge variant="warning">{agencies.pending} pending</Badge>
+            <Badge variant="success">{agencies.verified}{" "}{tr("verified")}</Badge>
+            <Badge variant="warning">{agencies.pending}{" "}{tr("pending")}</Badge>
             {agencies.rejected > 0 ? (
-              <Badge variant="secondary">{agencies.rejected} rejected</Badge>
+              <Badge variant="secondary">{agencies.rejected}{" "}{tr("rejected")}</Badge>
             ) : null}
           </div>
         </MetricCard>
@@ -186,18 +188,18 @@ function OverviewBody({ data }: { data: AdminOverview }) {
         <MetricCard
           href="/admin/orders"
           icon={ClipboardList}
-          label="Orders today"
+          label={tr("Orders today")}
           value={bookings.today.toLocaleString()}
         >
           <p className="text-xs text-muted-foreground">
             <span className="font-medium text-foreground">
               {bookings.thisMonth.toLocaleString()}
             </span>{" "}
-            this month ·{" "}
+            {tr("this month ·")}{" "}
             <span className="font-medium text-foreground">
               {bookings.active.toLocaleString()}
             </span>{" "}
-            active
+            {tr("active")}
           </p>
         </MetricCard>
 
@@ -205,7 +207,7 @@ function OverviewBody({ data }: { data: AdminOverview }) {
         <MetricCard
           href="/admin/revenue"
           icon={Wallet}
-          label="Platform balance"
+          label={tr("Platform balance")}
           value={formatMoneyCents(
             revenue.platformBalanceCents,
             revenue.currency,
@@ -215,7 +217,7 @@ function OverviewBody({ data }: { data: AdminOverview }) {
             <span className="font-medium text-foreground">
               {formatMoneyCents(revenue.thisMonthCents, revenue.currency)}
             </span>{" "}
-            this month
+            {tr("this month")}
           </p>
         </MetricCard>
 
@@ -223,14 +225,14 @@ function OverviewBody({ data }: { data: AdminOverview }) {
         <MetricCard
           href="/admin/agency-applications"
           icon={ClipboardCheck}
-          label="Pending review"
+          label={tr("Pending review")}
           value={pendingTotal.toLocaleString()}
         >
           <p className="text-xs text-muted-foreground">
             <span className="font-medium text-foreground">
               {pending.applications.toLocaleString()}
             </span>{" "}
-            applications ·{" "}
+            {tr("applications ·")}{" "}
             <span className="font-medium text-foreground">
               {pending.verifications.toLocaleString()}
             </span>{" "}
@@ -245,13 +247,13 @@ function OverviewBody({ data }: { data: AdminOverview }) {
           <CardContent className="p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-sm font-semibold text-foreground">
-                Orders by state
+                {tr("Orders by state")}
               </h2>
               <Link
                 href="/admin/orders"
                 className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
               >
-                View all
+                {tr("View all")}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -272,13 +274,13 @@ function OverviewBody({ data }: { data: AdminOverview }) {
 
       {/* ── Quick links ──────────────────────────────────────────────── */}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <QuickLink href="/admin/agencies" icon={Building2} label="Agencies" />
-        <QuickLink href="/admin/orders" icon={ClipboardList} label="Orders" />
-        <QuickLink href="/admin/revenue" icon={Wallet} label="Revenue" />
+        <QuickLink href="/admin/agencies" icon={Building2} label={tr("Agencies")} />
+        <QuickLink href="/admin/orders" icon={ClipboardList} label={tr("Orders")} />
+        <QuickLink href="/admin/revenue" icon={Wallet} label={tr("Revenue")} />
         <QuickLink
           href="/admin/agency-applications"
           icon={ClipboardCheck}
-          label="Applications"
+          label={tr("Applications")}
         />
       </div>
     </div>
@@ -333,6 +335,7 @@ function QueueRow({
   label: string;
   count: number;
 }) {
+  const tr = useTranslate();
   return (
     <li>
       <Link
@@ -346,7 +349,7 @@ function QueueRow({
         {count > 0 ? (
           <Badge variant="warning">{count.toLocaleString()}</Badge>
         ) : (
-          <span className="text-xs text-muted-foreground">Clear</span>
+          <span className="text-xs text-muted-foreground">{tr("Clear")}</span>
         )}
       </Link>
     </li>

@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslate } from "@/shared/i18n/use-translate";
 import type { Pricing } from "@/shared/types/domain";
 import { formatMoneyCents, formatPct } from "@/shared/utils/money";
 
@@ -33,8 +36,9 @@ export function PriceBreakdown({
   viewer: PriceBreakdownViewer;
   deposit?: BreakdownDeposit;
 }) {
+  const tr = useTranslate();
   const money = (value: number) => formatMoneyCents(value, p.currency);
-  const days = `${p.days} day${p.days === 1 ? "" : "s"}`;
+  const days = tr(p.days === 1 ? "{0} day" : "{0} days", p.days);
   const renter = viewer === "renter";
 
   const deliveryCents = renter
@@ -61,7 +65,7 @@ export function PriceBreakdown({
    */
   if (rateCents === undefined || subtotalCents === undefined || deliveryCents === undefined ||
       (!renter && (p.commissionPct === undefined || p.commissionCents === undefined))) {
-    return <p role="alert">The price breakdown is unavailable. Please refresh.</p>;
+    return <p role="alert">{tr("The price breakdown is unavailable. Please refresh.")}</p>;
   }
   const rentalCents = subtotalCents - deliveryCents;
 
@@ -79,7 +83,7 @@ export function PriceBreakdown({
     <dl className="space-y-1 text-sm">
       <div className="flex justify-between gap-4">
         <dt>
-          {exactProduct ? `${money(rateCents)}/day × ${days}` : `Rental · ${days}`}
+          {exactProduct ? tr("{0}/day × {1}", money(rateCents), days) : tr("Rental · {0}", days)}
         </dt>
         <dd>{money(rentalCents)}</dd>
       </div>
@@ -88,24 +92,24 @@ export function PriceBreakdown({
           multiplies out to the amount. */}
       {exactProduct ? null : (
         <div className="flex justify-between gap-4 text-xs text-muted-foreground">
-          <dt>Daily rate</dt>
-          <dd>{money(rateCents)}/day</dd>
+          <dt>{tr("Daily rate")}</dt>
+          <dd>{tr("{0}/day", money(rateCents))}</dd>
         </div>
       )}
       {deliveryCents > 0 ? (
         <div className="flex justify-between gap-4">
-          <dt>Delivery</dt>
+          <dt>{tr("Delivery")}</dt>
           <dd>{money(deliveryCents)}</dd>
         </div>
       ) : null}
       {renter ? null : (
         <div className="flex justify-between gap-4 text-muted-foreground">
-          <dt>Platform service fee ({formatPct(p.commissionPct ?? 0)})</dt>
+          <dt>{tr("Platform service fee (")}{formatPct(p.commissionPct ?? 0)})</dt>
           <dd>{money(p.commissionCents ?? 0)}</dd>
         </div>
       )}
       <div className="flex justify-between gap-4">
-        <dt>Tax ({formatPct(p.taxRatePct)})</dt>
+        <dt>{tr("Tax (")}{formatPct(p.taxRatePct)})</dt>
         <dd>{money(p.taxCents)}</dd>
       </div>
       <div className="flex justify-between gap-4 border-t border-border pt-1 font-semibold">
@@ -114,7 +118,7 @@ export function PriceBreakdown({
       </div>
       {deposit ? (
         <div className="flex justify-between gap-4 border-t border-border pt-2 text-muted-foreground">
-          <dt>{depositLabel(deposit, renter)}</dt>
+          <dt>{depositLabel(deposit, renter, tr)}</dt>
           <dd>{deposit.required ? money(deposit.cents) : "—"}</dd>
         </div>
       ) : null}
@@ -127,9 +131,9 @@ export function PriceBreakdown({
  * total it is deliberately NOT part of. "No deposit" is a real answer here,
  * not a missing value — some hosts ask for none.
  */
-function depositLabel(deposit: BreakdownDeposit, renter: boolean): string {
+function depositLabel(deposit: BreakdownDeposit, renter: boolean, tr: ReturnType<typeof useTranslate>): string {
   if (!deposit.required) {
-    return renter ? "No deposit required" : "No security deposit on this booking";
+    return tr(renter ? "No deposit required" : "No security deposit on this booking");
   }
   const held = renter
     ? "held at check-in and returned, separate from the total"
@@ -137,5 +141,5 @@ function depositLabel(deposit: BreakdownDeposit, renter: boolean): string {
   const what = deposit.estimate
     ? "Estimated security deposit"
     : "Security deposit";
-  return `${what} (${held})`;
+  return `${tr(what)} (${tr(held)})`;
 }

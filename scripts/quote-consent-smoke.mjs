@@ -1,3 +1,4 @@
+import { translationHooks } from "./helpers/translation-fixture.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -45,6 +46,7 @@ function loader(mocks = {}, globals = {}, extra = {}) {
         ...globals,
         require: (id) => {
           if (Object.hasOwn(mocks, id)) return mocks[id];
+          if (id === "@/shared/i18n/use-translate") return translationHooks;
           if (id.startsWith("@/") || id.startsWith(".")) {
             const base = id.startsWith("@/")
               ? path.join(root, "src", id.slice(2))

@@ -21,6 +21,8 @@ import {
  */
 export const Api = axios.create({
   baseURL: API_URL,
+  // This client understands renter-only pricing without private host fields.
+  headers: { "X-Cibaura-Contract": "2" },
   withCredentials: true,
 });
 

@@ -1,10 +1,12 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useCountries } from "@/modules/catalog/hooks/catalog.hook";
 import { useState } from "react";
+import { create } from "zustand";
 import { useRouter } from "next/navigation";
 import { CalendarDays, Search } from "lucide-react";
-import { DestinationFields } from "./destination-fields";
+import { HomeDestination } from "./home-destination";
 import { filtersToSearchParams } from "@/modules/cars/helpers/cars.helper";
 import { CAR_CATEGORIES } from "@/shared/types/domain";
 import { businessTodayIso } from "@/shared/utils/dates";
@@ -13,23 +15,28 @@ import { DateRangePicker } from "@/shared/components/date-range-picker";
 import { Label } from "@/shared/components/ui/label";
 import { cn } from "@/lib/utils";
 
+// Keep only public search selections in memory during in-app navigation,
+// including a round trip through sign-in. A new browser tab starts fresh.
+const useHomeSearch = create(() => ({
+  country: "",
+  region: "",
+  city: "",
+  from: "",
+  to: "",
+  category: undefined as string | undefined,
+}));
+
 /**
  * Home search: destination country/city, optional dates and category facets.
  * Submitting navigates to /cars/[city]?from&to[&category] — the results
  * page derives its query key from those URL params.
  */
 export function HeroSearch() {
+  const tr = useTranslate();
   const router = useRouter();
   const [editing, setEditing] = useState<"from" | "to" | null>(null);
-  const [city, setCity] = useState("");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-  const [category, setCategory] = useState<string | undefined>(undefined);
-
+  const { country, region, city, from, to, category } = useHomeSearch();
   const [notice, setNotice] = useState("");
-
-  const [country, setCountry] = useState("");
-  const [region, setRegion] = useState("");
   const countriesQuery = useCountries();
   const countries = countriesQuery.data ?? [];
   const selectedCountry =
@@ -45,12 +52,12 @@ export function HeroSearch() {
   // whether dates were set, which made the primary action of the page read as
   // two different features.
   const actionLabel = !selectedCountry
-    ? "Choose a country"
+    ? tr("Choose a country")
     : !noDates && !hasDates
       ? !from
-        ? "Choose pickup date"
-        : "Choose return date"
-      : "Search cars";
+        ? tr("Choose pickup date")
+        : tr("Choose return date")
+      : tr("Search cars");
   function closeDates() {
     setEditing(null);
     document.getElementById(`hero-${editing}`)?.focus();
@@ -75,65 +82,43 @@ export function HeroSearch() {
   return (
     <form
       onSubmit={submit}
-      className="rounded-[var(--radius-lg)] border border-border bg-surface p-5 shadow-lg md:p-6"
+      className="rounded-[20px] bg-surface p-3.5 shadow-[0_10px_38px_#1427601c,0_2px_6px_#1427600a] md:p-4"
     >
-      {/* One row on desktop: country, region, city, dates, action. The dates
-          sit immediately after the city because that is the order a renter
-          thinks in — where, then when — and keeping the action INLINE stops
-          the form ending in a full-width bar, which read as a second section
-          rather than as the end of the search. Phones stack; `sm` pairs them. */}
-      <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto]">
-        <DestinationFields
+      <div className="grid grid-cols-1 items-center gap-2 md:grid-cols-[minmax(0,1.35fr)_minmax(0,2fr)_minmax(9rem,0.9fr)]">
+        <HomeDestination
           country={selectedCountry?.code ?? ""}
           region={region}
           city={city}
-          onCityChange={setCity}
-          onCountryChange={(code) => {
-            setCountry(code);
-            setRegion("");
-            setCity("");
-          }}
-          onRegionChange={(slug) => {
-            setRegion(slug);
-            setCity("");
+          onSelect={(place) => {
+            useHomeSearch.setState({
+              country: place.country,
+              region: place.region,
+              city: place.city,
+            });
           }}
         />
-        {/* `relative`: the calendar is anchored to THIS field instead of being
-            appended to the form. In the flow it pushed the action button and
-            the category chips down the page every time it opened — off-screen
-            on a phone. */}
-        <div className="relative min-w-0 space-y-1.5">
-          <Label id="hero-dates-label">
-            Dates{" "}
-            <span className="normal-case tracking-normal">(optional)</span>
+        <div className="relative min-w-0">
+          <Label id="hero-dates-label" className="sr-only">
+            {tr("Dates (optional)")}
           </Label>
-          {/* `relative z-50`: the two triggers have to sit ABOVE the click
-              catcher below, which is `fixed inset-0 z-40` and therefore covers
-              them while a calendar is open. Without this, going from Pickup to
-              Return took TWO clicks — the first one landed on the catcher and
-              only closed what was open, the second finally reached the button.
-              Verified with `document.elementFromPoint` over the Return button
-              on production: it returned the catcher div, not the button.
-              The buttons already toggle between endpoints on their own, so
-              once the click reaches them one is enough.
-              On `sm` and up the catcher is transparent, so nothing changes
-              visually; on a phone it is dimmed and these two buttons now stay
-              bright, which also shows which field is being edited. */}
           <div
             role="group"
             aria-labelledby="hero-dates-label"
-            className="relative z-50 flex h-10 rounded-[var(--radius-sm)] border border-border bg-surface"
+            className={cn(
+              "relative flex min-h-12 items-center bg-surface md:min-h-16 md:border-l md:border-border",
+              editing && "z-50",
+            )}
           >
             {(["from", "to"] as const).map((endpoint) => {
               const date = endpoint === "from" ? from : to;
-              const label = endpoint === "from" ? "Pickup" : "Return";
+              const label = endpoint === "from" ? tr("Pickup") : tr("Return");
               return (
                 <button
                   key={endpoint}
                   id={`hero-${endpoint}`}
                   type="button"
-                  className="flex min-w-0 flex-1 items-center justify-center gap-1 rounded-[var(--radius-sm)] px-2 text-xs tabular-nums hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 last:border-l last:border-border"
-                  aria-label={`${label}: ${date ? displayDate(date) : "Any date"}`}
+                  className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-lg px-1 text-left hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring last:border-l last:border-border last:pl-3 md:px-3 xl:gap-3 xl:px-6"
+                  aria-label={`${label}: ${date ? displayDate(date) : tr("Any date")}`}
                   aria-expanded={editing === endpoint}
                   aria-controls="hero-calendar"
                   onClick={() =>
@@ -143,11 +128,16 @@ export function HeroSearch() {
                   }
                 >
                   <CalendarDays
-                    aria-hidden="true"
-                    className="h-3.5 w-3.5 shrink-0"
+                    aria-hidden
+                    className="hidden size-5 shrink-0 text-primary min-[385px]:block md:hidden lg:block"
                   />
-                  <span className="truncate">
-                    {date ? displayDate(date) : label}
+                  <span className="min-w-0">
+                    <span className="block text-xs text-muted-foreground">
+                      {label}
+                    </span>
+                    <span className="block truncate text-sm font-semibold lg:text-base">
+                      {date ? displayDate(date) : tr("Any date")}
+                    </span>
                   </span>
                 </button>
               );
@@ -172,7 +162,7 @@ export function HeroSearch() {
                   "fixed inset-x-0 bottom-0 rounded-t-[var(--radius-lg)]",
                   // From `sm` up: anchored under the field, out of the flow, so
                   // nothing below it moves.
-                  "sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-full sm:mt-2 sm:w-[21rem] sm:rounded-[var(--radius)]",
+                  "sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[21rem] sm:rounded-[var(--radius)]",
                 )}
                 onKeyDown={(event) => {
                   if (event.key === "Escape") closeDates();
@@ -189,11 +179,10 @@ export function HeroSearch() {
                   onChange={(range) => {
                     setNotice(
                       to && !range.to
-                        ? "Pickup updated. Choose a new return date after pickup."
+                        ? tr("Pickup updated. Choose a new return date after pickup.")
                         : "",
                     );
-                    setFrom(range.from);
-                    setTo(range.to);
+                    useHomeSearch.setState({ from: range.from, to: range.to });
                     closeDates();
                   }}
                 />
@@ -204,12 +193,11 @@ export function HeroSearch() {
                     size="sm"
                     onClick={() => {
                       setNotice("");
-                      setFrom("");
-                      setTo("");
+                      useHomeSearch.setState({ from: "", to: "" });
                       closeDates();
                     }}
                   >
-                    Any dates
+                    {tr("Any dates")}
                   </Button>
                   <Button
                     type="button"
@@ -217,7 +205,7 @@ export function HeroSearch() {
                     size="sm"
                     onClick={closeDates}
                   >
-                    Close
+                    {tr("Close")}
                   </Button>
                 </div>
               </div>
@@ -228,14 +216,14 @@ export function HeroSearch() {
           type="submit"
           disabled={!canSearch}
           className={cn(
-            "h-10 w-full",
+            "min-h-12 w-full rounded-xl md:min-h-16",
             // The shared `disabled:opacity-50` fades the royal blue into a
             // washed lavender that reads as a broken brand colour rather than
             // as "not yet". A neutral grey says unavailable without dragging
             // the brand through it. Overridden here, not globally: other
             // disabled buttons in the app are not brand-coloured.
             "disabled:opacity-100 disabled:bg-muted disabled:text-muted-foreground disabled:border disabled:border-border",
-            "sm:col-span-2 lg:col-span-1 lg:px-3",
+            "px-3",
           )}
           aria-label={actionLabel}
         >
@@ -250,27 +238,28 @@ export function HeroSearch() {
         {notice}
       </p>
 
-      {/* Quick facets: preselect a category before searching. */}
-      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-4">
-        <span className="mr-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          Popular
-        </span>
-        {CAR_CATEGORIES.map((c) => (
-          <button
-            key={c}
-            type="button"
-            onClick={() => setCategory((prev) => (prev === c ? undefined : c))}
-            className={cn(
-              "rounded-full border px-3.5 py-1.5 text-xs font-medium capitalize transition-colors",
-              category === c
-                ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                : "border-border text-muted-foreground hover:border-border-strong hover:bg-muted hover:text-foreground",
-            )}
-          >
-            {c}
-          </button>
-        ))}
-      </div>
+      <details className="mt-1 border-t border-border/70 pt-2 text-sm text-muted-foreground">
+        <summary className="w-fit cursor-pointer px-1 text-xs font-medium md:px-4">
+          {category ? tr("Category · {0}", tr(category === "pickup" ? "Pickup truck" : category === "suv" ? "SUV" : category)) : tr("Filter by category")}
+        </summary>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {CAR_CATEGORIES.map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={category === c}
+              onClick={() =>
+                useHomeSearch.setState({
+                  category: category === c ? undefined : c,
+                })
+              }
+              className="rounded-full border border-border px-3 py-2 text-xs capitalize hover:bg-muted aria-pressed:bg-primary aria-pressed:text-white"
+            >
+              {tr(c === "pickup" ? "Pickup truck" : c === "suv" ? "SUV" : c)}
+            </button>
+          ))}
+        </div>
+      </details>
     </form>
   );
 }

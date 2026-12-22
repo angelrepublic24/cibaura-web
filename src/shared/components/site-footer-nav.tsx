@@ -1,65 +1,46 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import Link from "next/link";
-import { useAvailableCities } from "@/modules/agencies/hooks/agencies.hook";
 import { useAuthStore } from "@/shared/auth/store";
-import { AGENCY_SIGNUP_PATH, HOST_SIGNUP_PATH } from "@/shared/config/supply";
+import {
+  AGENCY_SIGNUP_PATH,
+  HOST_SIGNUP_LABEL,
+  HOST_SIGNUP_PATH,
+} from "@/shared/config/supply";
 
-/** How many per-city links the footer shows at most. */
-const MAX_CITY_LINKS = 4;
-
-/**
- * Footer "Explore" column — session-aware. "Become an agency" is hidden once
- * you already manage an agency (owner/staff), and "Log in" is hidden while
- * authenticated. The store is hydrated by <SiteHeader/>'s useMe().
- *
- * City links come from the SAME source the hero search uses — the cities that
- * actually have available cars (`/agencies/available-cities`) — never a
- * hardcoded slug. While loading (or on error) only the generic "Browse cars"
- * entry renders, which searches everywhere.
- */
+/** Keep the footer independent of inventory. City selection belongs in search. */
 export function SiteFooterNav() {
+  const tr = useTranslate();
   const status = useAuthStore((s) => s.status);
   const hasRole = useAuthStore((s) => s.hasRole);
   const isAgency = hasRole("agency_owner", "agency_staff");
   const isAuthenticated = status === "authenticated";
 
-  const citiesQuery = useAvailableCities(5 * 60_000);
-  const cities = (citiesQuery.data ?? []).slice(0, MAX_CITY_LINKS);
-
   return (
     <nav className="flex flex-col gap-2 text-sm text-cream/80">
       <span className="text-xs font-semibold uppercase tracking-wide text-cream/50">
-        Explore
+        {tr("Explore")}
       </span>
       <Link href="/cars/all" className="hover:text-cream">
-        Browse cars
+        {tr("Browse cars")}
       </Link>
-      {cities.map((city) => (
-        <Link
-          key={city.id}
-          href={`/cars/${city.slug}`}
-          className="hover:text-cream"
-        >
-          Cars in {city.name}
-        </Link>
-      ))}
       <Link href="/agencies" className="hover:text-cream">
-        Agencies
+        {tr("Agencies")}
       </Link>
       {!isAgency ? (
         <>
           <Link href={HOST_SIGNUP_PATH} className="hover:text-cream">
-            Rent out your car
+            {tr(HOST_SIGNUP_LABEL)}
           </Link>
           <Link href={AGENCY_SIGNUP_PATH} className="hover:text-cream">
-            Become an agency
+            {tr("Become an agency")}
           </Link>
         </>
       ) : null}
       {!isAuthenticated ? (
         <Link href="/auth/login" className="hover:text-cream">
-          Log in
+          {tr("Log in")}
         </Link>
       ) : null}
     </nav>

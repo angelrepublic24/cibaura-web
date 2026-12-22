@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import Link from "next/link";
 import Image from "next/image";
 import { isOptimizableImage } from "@/shared/config/media";
@@ -8,6 +9,7 @@ import type { Car } from "@/shared/types/domain";
 import { carPhoto } from "@/modules/cars/helpers/cars.helper";
 import { CarPhotoPlaceholder } from "@/modules/cars/components/car-photo-placeholder";
 import { PrivateHostBadge } from "@/modules/agencies/components/private-host-badge";
+import { useMenuPreferences } from "@/shared/hooks/menu-preferences";
 import { formatMoneyCents } from "@/shared/utils/money";
 import { Badge } from "@/shared/components/ui/badge";
 import { StarRating } from "@/shared/components/star-rating";
@@ -32,11 +34,13 @@ export function CarCard({
   href: string;
   agencyHref?: string;
 }) {
+  const tr = useTranslate();
+  const { code } = useMenuPreferences();
   const photo = carPhoto(car);
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-[var(--radius)] border border-border bg-surface shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+    <div className="group relative flex flex-col overflow-hidden rounded-[20px] border border-border bg-surface shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
       <Link href={href} className="block">
-        <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+        <div className="relative aspect-[1.7] overflow-hidden bg-muted">
           {photo ? (
             <Image
               src={photo}
@@ -54,7 +58,7 @@ export function CarCard({
               variant="secondary"
               className="bg-surface/90 capitalize shadow-sm backdrop-blur"
             >
-              {car.category}
+              {tr(car.category === "pickup" ? "Pickup truck" : car.category === "suv" ? "SUV" : car.category)}
             </Badge>
           </div>
         </div>
@@ -73,7 +77,7 @@ export function CarCard({
         {/* Agency line — links to the public agency profile when provided. */}
         <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
           <span>
-            by{" "}
+            {tr("by")}{" "}
             {agencyHref ? (
               <Link
                 href={agencyHref}
@@ -101,7 +105,7 @@ export function CarCard({
         />
 
         <p className="mt-2 text-sm text-muted-foreground">
-          {car.location?.city.name ?? "Location unavailable"}
+          {car.location?.city.name ?? tr("Location unavailable")}
           {car.location ? `, ${car.location.countryCode}` : ""}
         </p>
 
@@ -109,31 +113,33 @@ export function CarCard({
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5 capitalize">
             <Gauge className="h-3.5 w-3.5" />
-            {car.transmission}
+            {tr(car.transmission)}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <Users className="h-3.5 w-3.5" />
-            {car.seats} seats
+            {car.seats}{" "}{tr("seats")}
           </span>
           <span className="inline-flex items-center gap-1.5 capitalize">
             <Fuel className="h-3.5 w-3.5" />
-            {car.fuel}
+            {tr(car.fuel)}
           </span>
         </div>
 
         <div className="mt-4 flex items-end justify-between border-t border-border pt-3">
           <p className="text-lg font-bold text-foreground">
-            {formatMoneyCents(car.renterDailyRateCents)}
+            {formatMoneyCents(car.renterDailyRateCents).replace(/^\$/, () =>
+              code ? "USD " : "US$",
+            )}
             <span className="text-sm font-normal text-muted-foreground">
               {" "}
-              / day
+              / {tr("day")}
             </span>
           </p>
           <Link
             href={href}
             className="text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
-            View
+            {tr("View")}
           </Link>
         </div>
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import {
   useAgencyBranches,
@@ -38,6 +39,7 @@ type StaffFormProps =
  * NEVER sent on edit.
  */
 export function StaffForm(props: StaffFormProps) {
+  const tr = useTranslate();
   const editing = props.mode === "edit";
   const member = editing ? props.member : undefined;
 
@@ -113,7 +115,7 @@ export function StaffForm(props: StaffFormProps) {
     <Card>
       <CardHeader>
         <CardTitle className="font-display text-base">
-          {member ? `Edit ${member.name}` : "Add staff member"}
+          {member ? tr("Edit {0}", member.name) : tr("Add staff member")}
         </CardTitle>
         {member ? (
           <p className="text-sm text-muted-foreground">{member.email}</p>
@@ -124,7 +126,7 @@ export function StaffForm(props: StaffFormProps) {
         {editing ? null : (
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="staff-name">Name</Label>
+              <Label htmlFor="staff-name">{tr("Name")}</Label>
               <Input
                 id="staff-name"
                 placeholder="Jane Doe"
@@ -133,7 +135,7 @@ export function StaffForm(props: StaffFormProps) {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="staff-email">Email</Label>
+              <Label htmlFor="staff-email">{tr("Email")}</Label>
               <Input
                 id="staff-email"
                 type="email"
@@ -143,16 +145,16 @@ export function StaffForm(props: StaffFormProps) {
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="staff-password">Temporary password</Label>
+              <Label htmlFor="staff-password">{tr("Temporary password")}</Label>
               <Input
                 id="staff-password"
                 type="password"
-                placeholder="At least 8 characters"
+                placeholder={tr("At least 8 characters")}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
               <p className="text-xs text-muted-foreground">
-                They sign in with this and can change it later.
+                {tr("They sign in with this and can change it later.")}
               </p>
             </div>
           </div>
@@ -160,7 +162,7 @@ export function StaffForm(props: StaffFormProps) {
 
         {/* Role */}
         <div className="space-y-1.5">
-          <Label htmlFor="staff-role">Role</Label>
+          <Label htmlFor="staff-role">{tr("Role")}</Label>
           <Select
             id="staff-role"
             value={role}
@@ -168,30 +170,27 @@ export function StaffForm(props: StaffFormProps) {
           >
             {ASSIGNABLE_ROLES.map((r) => (
               <option key={r} value={r}>
-                {BUNDLE_LABELS[r]}
+                {tr(BUNDLE_LABELS[r])}
               </option>
             ))}
           </Select>
           <p className="text-sm text-muted-foreground">
-            {BUNDLE_DESCRIPTIONS[role]}
+            {tr(BUNDLE_DESCRIPTIONS[role])}
           </p>
           {/* Discoverabilidad (BUG-008): el preset Manager/Sales no incluye los
               permisos de dueño. El owner SÍ puede darlos, pero por persona vía
               Custom — esto se lo dice, en vez de que choque con un 403. */}
           {role !== "custom" ? (
             <p className="rounded-[var(--radius-sm)] border border-dashed border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-              Managing staff, withdrawing money and changing agency settings
-              are owner-level by default. To let this person do any of them,
-              choose{" "}
-              <span className="font-medium text-foreground">Custom</span> and
-              check the permission.
+              {tr("Managing staff, withdrawing money and changing agency settings are owner-level by default. To let this person do any of them, choose")}{" "}
+              <span className="font-medium text-foreground">{tr("Custom")}</span>{" "}{tr("and check the permission.")}
             </p>
           ) : null}
         </div>
 
         {/* Permissions — read-only preview for bundles, checkboxes for custom. */}
         <div className="space-y-2">
-          <Label>Permissions</Label>
+          <Label>{tr("Permissions")}</Label>
           {role === "custom" ? (
             <>
               <div className="grid gap-2 sm:grid-cols-2">
@@ -209,7 +208,7 @@ export function StaffForm(props: StaffFormProps) {
                         onChange={() => togglePermission(p)}
                       />
                       <span className="text-sm text-foreground">
-                        {PERMISSION_LABELS[p]}
+                        {tr(PERMISSION_LABELS[p])}
                       </span>
                     </label>
                   );
@@ -217,7 +216,7 @@ export function StaffForm(props: StaffFormProps) {
               </div>
               {!permsOk ? (
                 <p className="text-sm text-muted-foreground">
-                  Select at least one permission.
+                  {tr("Select at least one permission.")}
                 </p>
               ) : null}
             </>
@@ -225,7 +224,7 @@ export function StaffForm(props: StaffFormProps) {
             <div className="flex flex-wrap gap-1.5 rounded-[var(--radius-sm)] border border-dashed border-border bg-muted/40 p-3">
               {BUNDLE_PERMISSIONS[role].map((p) => (
                 <Badge key={p} variant="secondary">
-                  {PERMISSION_LABELS[p]}
+                  {tr(PERMISSION_LABELS[p])}
                 </Badge>
               ))}
             </div>
@@ -235,7 +234,7 @@ export function StaffForm(props: StaffFormProps) {
         {/* Branch scope */}
         <div className="space-y-2">
           <div className="space-y-1.5">
-            <Label htmlFor="staff-scope">Branch access</Label>
+            <Label htmlFor="staff-scope">{tr("Branch access")}</Label>
             <Select
               id="staff-scope"
               value={branchScopeMode}
@@ -243,22 +242,21 @@ export function StaffForm(props: StaffFormProps) {
                 setBranchScopeMode(e.target.value as BranchScopeMode)
               }
             >
-              <option value="all">All branches</option>
-              <option value="branches">Specific branches</option>
+              <option value="all">{tr("All branches")}</option>
+              <option value="branches">{tr("Specific branches")}</option>
             </Select>
           </div>
 
           {branchScopeMode === "branches" ? (
             branchesQuery.isLoading ? (
-              <p className="text-sm text-muted-foreground">Loading branches…</p>
+              <p className="text-sm text-muted-foreground">{tr("Loading branches…")}</p>
             ) : branchesQuery.isError ? (
               <p className="text-sm text-red-600">
                 {branchesQuery.error.message}
               </p>
             ) : (branchesQuery.data?.length ?? 0) === 0 ? (
               <p className="text-sm text-muted-foreground">
-                No branches yet — add one first, or grant access to all
-                branches.
+                {tr("No branches yet — add one first, or grant access to all branches.")}
               </p>
             ) : (
               <div className="grid gap-2 sm:grid-cols-2">
@@ -284,7 +282,7 @@ export function StaffForm(props: StaffFormProps) {
           ) : null}
           {!scopeOk ? (
             <p className="text-sm text-muted-foreground">
-              Select at least one branch.
+              {tr("Select at least one branch.")}
             </p>
           ) : null}
         </div>
@@ -292,14 +290,14 @@ export function StaffForm(props: StaffFormProps) {
         {/* Active state — edit only. */}
         {editing ? (
           <div className="space-y-1.5">
-            <Label htmlFor="staff-active">Status</Label>
+            <Label htmlFor="staff-active">{tr("Status")}</Label>
             <Select
               id="staff-active"
               value={isActive ? "active" : "inactive"}
               onChange={(e) => setIsActive(e.target.value === "active")}
             >
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
+              <option value="active">{tr("Active")}</option>
+              <option value="inactive">{tr("Inactive")}</option>
             </Select>
           </div>
         ) : null}
@@ -314,10 +312,10 @@ export function StaffForm(props: StaffFormProps) {
             onClick={() => mutation.mutate()}
           >
             {mutation.isPending
-              ? "Saving…"
+              ? tr("Saving…")
               : editing
-                ? "Save changes"
-                : "Add staff member"}
+                ? tr("Save changes")
+                : tr("Add staff member")}
           </Button>
           <Button
             type="button"
@@ -325,7 +323,7 @@ export function StaffForm(props: StaffFormProps) {
             disabled={mutation.isPending}
             onClick={() => props.onDone()}
           >
-            Cancel
+            {tr("Cancel")}
           </Button>
         </div>
       </CardContent>

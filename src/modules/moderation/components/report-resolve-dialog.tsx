@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useId } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -113,6 +114,7 @@ export function ReportResolveDialog({
   onClose: () => void;
   report: AdminReport;
 }) {
+  const tr = useTranslate();
   const options = allowedReportTransitions(report.status);
   // The default is the first thing this report can become: "I am looking at
   // this" while it is open, otherwise straight to a decision.
@@ -161,8 +163,8 @@ export function ReportResolveDialog({
       onClose={() => {
         if (!busy) onClose();
       }}
-      title="Move this report"
-      description={`${report.reporter.name} reported this ${report.targetTypeLabel}.`}
+      title={tr("Move this report")}
+      description={tr("{0} reported this {1}.", report.reporter.name, report.targetTypeLabel)}
     >
       <form
         noValidate
@@ -178,7 +180,7 @@ export function ReportResolveDialog({
       >
         <fieldset className="space-y-2">
           <legend className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Decision
+            {tr("Decision")}
           </legend>
           {options.map((option) => (
             <StatusOption
@@ -192,26 +194,25 @@ export function ReportResolveDialog({
 
         <div className="space-y-1.5">
           <Label htmlFor={noteId}>
-            {closing ? "Decision note" : "Note (optional)"}
+            {closing ? tr("Decision note") : tr("Note (optional)")}
           </Label>
           <Textarea
             id={noteId}
             maxLength={RESOLUTION_NOTE_MAX}
             placeholder={
               closing
-                ? "What you found and what was done about it."
-                : "Anything worth leaving for whoever picks this up next."
+                ? tr("What you found and what was done about it.")
+                : tr("Anything worth leaving for whoever picks this up next.")
             }
             disabled={busy}
             aria-invalid={!!errors.note}
             {...form.register("note")}
           />
           {errors.note ? (
-            <p className="text-sm text-destructive">{errors.note.message}</p>
+            <p className="text-sm text-destructive">{tr(errors.note.message)}</p>
           ) : (
             <p className="text-xs text-muted-foreground">
-              Internal only — the person who reported this never sees it and
-              is not notified.
+              {tr("Internal only — the person who reported this never sees it and is not notified.")}
             </p>
           )}
         </div>
@@ -221,14 +222,13 @@ export function ReportResolveDialog({
             className="rounded-[var(--radius-sm)] border border-warning/40 bg-warning-soft px-3 py-2 text-xs text-warning"
             role="status"
           >
-            This is final: a decided report cannot be reopened. If it happens
-            again, the reporter can file a new one.
+            {tr("This is final: a decided report cannot be reopened. If it happens again, the reporter can file a new one.")}
           </p>
         ) : null}
 
         {mutation.error ? (
           <p className="text-sm text-destructive" role="alert">
-            {describeModerationError(mutation.error)}
+            {tr(describeModerationError(mutation.error))}
           </p>
         ) : null}
 
@@ -239,14 +239,14 @@ export function ReportResolveDialog({
             disabled={busy}
             onClick={onClose}
           >
-            Not now
+            {tr("Not now")}
           </Button>
           <Button
             type="submit"
             variant={status === "actioned" ? "destructive" : "default"}
             disabled={busy}
           >
-            {busy ? "Saving…" : closing ? "Close report" : "Take it"}
+            {busy ? tr("Saving…") : closing ? tr("Close report") : tr("Take it")}
           </Button>
         </div>
       </form>
@@ -264,6 +264,7 @@ function StatusOption({
   disabled: boolean;
   register: ReturnType<typeof useForm<ResolveFormValues>>["register"];
 }) {
+  const tr = useTranslate();
   const id = useId();
   const hintId = useId();
   const copy = resolveStatusCopy(status);
@@ -279,10 +280,10 @@ function StatusOption({
           aria-describedby={hintId}
           {...register("status")}
         />
-        <span className="text-foreground">{copy.label}</span>
+        <span className="text-foreground">{tr(copy.label)}</span>
       </label>
       <p id={hintId} className="ml-6 text-xs text-muted-foreground">
-        {copy.hint}
+        {tr(copy.hint)}
       </p>
     </div>
   );

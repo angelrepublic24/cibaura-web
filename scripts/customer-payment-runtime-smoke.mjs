@@ -1,3 +1,4 @@
+import { translationHooks } from "./helpers/translation-fixture.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -49,7 +50,7 @@ function evaluate(file, dependencies, extra = "", sourceOverride) {
   const source = (sourceOverride ?? readFileSync(file, "utf8")) + extra;
   runInNewContext(ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
-  }).outputText, { exports, Error, Date, require: (id) => dependencies[id] ?? require(id) });
+  }).outputText, { exports, Error, Date, require: (id) => id === "@/shared/i18n/use-translate" ? translationHooks : dependencies[id] ?? require(id) });
   return exports;
 }
 function walk(tree, predicate) {
@@ -167,6 +168,7 @@ function paymentHarness({ sdk = async () => ({ handleNextAction: async () => ({}
   const exports = {};
   const source = readFileSync("src/modules/bookings/hooks/request-payment.hook.ts", "utf8");
   runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports, Date: mockDate, require: (id) => {
+    if (id === "@/shared/i18n/use-translate") return translationHooks;
     if (id === "react") return h.react;
     if (id.includes("bookings.hook")) return { useBookingVerificationPoll: () => poll };
     if (id.includes("payments.helper")) return { getStripe: sdk };

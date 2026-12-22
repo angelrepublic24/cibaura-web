@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ export function TermsCheckbox({
   label?: ReactNode;
   className?: string;
 }) {
+  const tr = useTranslate();
   return (
     <div className={cn("space-y-1.5", className)}>
       <label
@@ -51,23 +53,23 @@ export function TermsCheckbox({
         <span>
           {label ?? (
             <>
-              I agree to the{" "}
+              {tr("I agree to the")}{" "}
               <Link
                 href="/legal/terms"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-primary underline underline-offset-2"
               >
-                Terms of Service
+                {tr("Terms of Service")}
               </Link>{" "}
-              and{" "}
+              {tr("and")}{" "}
               <Link
                 href="/legal/privacy"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-primary underline underline-offset-2"
               >
-                Privacy Policy
+                {tr("Privacy Policy")}
               </Link>
               .
             </>
@@ -75,7 +77,7 @@ export function TermsCheckbox({
         </span>
       </label>
       {hint ? <p className="pl-6.5 text-xs text-muted-foreground">{hint}</p> : null}
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      {error ? <p className="text-sm text-red-600">{tr(error)}</p> : null}
     </div>
   );
 }

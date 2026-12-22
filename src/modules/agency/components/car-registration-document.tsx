@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { FileCheck } from "lucide-react";
 import {
   useCarDocuments,
@@ -44,12 +45,13 @@ export function CarDocumentStatusBadge({
 }: {
   document: CarDocumentDto | null;
 }) {
-  if (!document) return <Badge variant="secondary">Not uploaded</Badge>;
+  const tr = useTranslate();
+  if (!document) return <Badge variant="secondary">{tr("Not uploaded")}</Badge>;
   if (!isCarDocumentStatus(document.status)) {
     return <Badge variant="secondary">{document.status}</Badge>;
   }
   const meta = STATUS_META[document.status];
-  return <Badge variant={meta.variant}>{meta.label}</Badge>;
+  return <Badge variant={meta.variant}>{tr(meta.label)}</Badge>;
 }
 
 function fmtDate(iso: string): string {
@@ -81,6 +83,7 @@ export function CarRegistrationDocumentCard({
   onUploaded?: (document: CarDocumentDto) => void;
   className?: string;
 }) {
+  const tr = useTranslate();
   const query = useCarDocuments(carId);
 
   // The hook replaces the previous row of this type in the cache and
@@ -113,24 +116,22 @@ export function CarRegistrationDocumentCard({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <FileCheck className="h-4 w-4 text-primary" />
-            Registration document
+            {tr("Registration document")}
           </CardTitle>
           {query.isSuccess ? (
             <CarDocumentStatusBadge document={registration} />
           ) : null}
         </div>
         <CardDescription>
-          The vehicle registration card (matrícula) for this exact car — the
-          plate must match. An admin verifies it before the car can be
-          published.
+          {tr("The vehicle registration card (matrícula) for this exact car — the plate must match. An admin verifies it before the car can be published.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {query.isLoading ? (
-          <LoadingState label="Loading document…" className="py-4" />
+          <LoadingState label={tr("Loading document…")} className="py-4" />
         ) : query.isError ? (
           <ErrorState
-            title="Could not load the registration document"
+            title={tr("Could not load the registration document")}
             message={getErrorMessage(query.error, "Please try again.")}
             onRetry={() => query.refetch()}
             className="py-6"
@@ -150,21 +151,21 @@ export function CarRegistrationDocumentCard({
                   {registration.filename}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Uploaded {fmtDate(registration.uploadedAt)}
+                  {tr("Uploaded")}{" "}{fmtDate(registration.uploadedAt)}
                   {registration.reviewedAt
-                    ? ` · reviewed ${fmtDate(registration.reviewedAt)}`
-                    : " · awaiting review"}
+                    ? " " + tr("· reviewed {0}", fmtDate(registration.reviewedAt))
+                    : " " + tr("· awaiting review")}
                 </p>
                 {registration.status === "rejected" && registration.rejectionReason ? (
                   <p className="mt-2 text-sm text-red-700">
-                    <span className="font-medium">Reason: </span>
+                    <span className="font-medium">{tr("Reason:")}{" "}</span>
                     {registration.rejectionReason}
                   </p>
                 ) : null}
               </div>
             ) : (
               <p className="text-sm text-muted-foreground">
-                No registration document yet.
+                {tr("No registration document yet.")}
               </p>
             )}
 
@@ -173,9 +174,9 @@ export function CarRegistrationDocumentCard({
                 <Label htmlFor={`car-reg-${carId}`}>
                   {registration
                     ? registration.status === "rejected"
-                      ? "Upload a corrected file"
-                      : "Replace the file"
-                    : "Upload the registration card"}
+                      ? tr("Upload a corrected file")
+                      : tr("Replace the file")
+                    : tr("Upload the registration card")}
                 </Label>
                 <input
                   id={`car-reg-${carId}`}
@@ -187,8 +188,8 @@ export function CarRegistrationDocumentCard({
                 />
                 <p className="text-xs text-muted-foreground">
                   {upload.isPending
-                    ? "Uploading…"
-                    : "A clear photo or PDF. Replacing it sends the car back to review."}
+                    ? tr("Uploading…")
+                    : tr("A clear photo or PDF. Replacing it sends the car back to review.")}
                 </p>
                 {upload.error ? (
                   <p className="text-sm text-destructive" role="alert">

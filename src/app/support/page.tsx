@@ -1,3 +1,4 @@
+import { Localized } from "@/shared/i18n/localized";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CancellationPolicySummary } from "@/modules/legal/components/cancellation-policy";
@@ -63,157 +64,117 @@ export default function SupportPage() {
         ]}
       />
       <header className="space-y-2">
-        <h1 className="font-display text-3xl text-foreground">Support</h1>
+        <h1 className="font-display text-3xl text-foreground"><Localized text={"Support"} /></h1>
         <p className="text-sm text-muted-foreground">
-          How to reach us, and the fastest route for the things people
-          actually write to us about.
+          <Localized text={"How to reach us, and the fastest route for the things people actually write to us about."} />
         </p>
       </header>
 
       <ContentSection id="contact" title="1. How to reach us">
         <p>
-          Email{" "}
+          <Localized text={"Email"} />{" "}
           <a href={mailto} className={linkCls}>
             {SUPPORT_EMAIL}
           </a>
-          . Write from the email address on your account, and if your message
-          is about a rental, include the booking id — it is shown on the
-          booking page, and on the web the{" "}
-          <span className="font-medium text-foreground">Report a problem</span>{" "}
-          notice described below fills the whole email in for you.
+          <Localized text={". Write from the email address on your account, and if your message is about a rental, include the booking id — it is shown on the booking page, and on the web the"} />{" "}
+          <span className="font-medium text-foreground"><Localized text={"Report a problem"} /></span>{" "}
+          <Localized text={"notice described below fills the whole email in for you."} />
         </p>
         <p>
-          Email is the only channel that reaches the {LEGAL.companyName} team:
-          there is no support phone line. The chat inside a booking is a
-          different thing — it reaches{" "}
+          <Localized text={"Email is the only channel that reaches the"} />{" "}{LEGAL.companyName}{" "}<Localized text={"team: there is no support phone line. The chat inside a booking is a different thing — it reaches"} />{" "}
           <span className="font-medium text-foreground">
-            the agency that owns the car
+            <Localized text={"the agency that owns the car"} />
           </span>
-          , which is the right place for a question about the vehicle, the
-          pickup or the keys, and the wrong place for a refund we have to
-          issue.
+          <Localized text={", which is the right place for a question about the vehicle, the pickup or the keys, and the wrong place for a refund we have to issue."} />
         </p>
       </ContentSection>
 
       <ContentSection id="bookings" title="2. Help with a booking">
         <p>
-          Every booking has its own page, under{" "}
+          <Localized text={"Every booking has its own page, under"} />{" "}
           <Link href="/account" className={linkCls}>
-            Rentals
+            <Localized text={"Rentals"} />
           </Link>{" "}
-          on the web and in the{" "}
-          <span className="font-medium text-foreground">Bookings</span> tab of
-          the app. It carries the controls for the three things that go wrong
-          most often — and where one of them is on the web only, it says so.
+          <Localized text={"on the web and in the"} />{" "}
+          <span className="font-medium text-foreground"><Localized text={"Bookings"} /></span>{" "}<Localized text={"tab of the app. It carries the controls for the three things that go wrong most often — and where one of them is on the web only, it says so."} />
         </p>
         <p>
           <strong className="text-foreground">
-            Nobody was there to hand over the car.
+            <Localized text={"Nobody was there to hand over the car."} />
           </strong>{" "}
-          Open the booking on the web: from the pickup day onwards it shows a{" "}
-          <span className="font-medium text-foreground">Report a problem</span>{" "}
-          notice with a prefilled email. The app does not have that notice yet,
-          so from a phone, email us the booking id and what happened — it
-          reaches the same place. Either way, do not cancel first — a
-          cancellation after your free window retains part of what you paid
-          for the agency, so the person who was left waiting ends up paying
-          for it. When an agency fails to deliver the car as agreed, our team
-          cancels the booking for you with a full refund regardless of timing.
+          <Localized text={"Open the booking on the web: from the pickup day onwards it shows a"} />{" "}
+          <span className="font-medium text-foreground"><Localized text={"Report a problem"} /></span>{" "}
+          <Localized text={"notice with a prefilled email. The app does not have that notice yet, so from a phone, email us the booking id and what happened — it reaches the same place. Either way, do not cancel first — a cancellation after your free window retains part of what you paid for the agency, so the person who was left waiting ends up paying for it. When an agency fails to deliver the car as agreed, our team cancels the booking for you with a full refund regardless of timing."} />
         </p>
         <p>
           <strong className="text-foreground">
-            A charge you do not recognise.
+            <Localized text={"A charge you do not recognise."} />
           </strong>{" "}
-          Prices on {LEGAL.companyName} are always computed by the server and
-          itemised on the booking page — under{" "}
-          <span className="font-medium text-foreground">Price breakdown</span>{" "}
-          on the web, <span className="font-medium text-foreground">Price</span>{" "}
-          in the app: the rental days, delivery if you chose it, tax, the total,
-          and any security deposit as its own line.{" "}
+          <Localized text={"Prices on"} />{" "}{LEGAL.companyName}{" "}<Localized text={"are always computed by the server and itemised on the booking page — under"} />{" "}
+          <span className="font-medium text-foreground"><Localized text={"Price breakdown"} /></span>{" "}
+          <Localized text={"on the web,"} />{" "}<span className="font-medium text-foreground"><Localized text={"Price"} /></span>{" "}
+          <Localized text={"in the app: the rental days, delivery if you chose it, tax, the total, and any security deposit as its own line."} />{" "}
           <Link href="/legal/terms#bookings" className={linkCls}>
-            Section 4 of the Terms
+            <Localized text={"Section 4 of the Terms"} />
           </Link>{" "}
-          sets out when your card is held and when it is actually charged. If
-          the page and your bank statement still disagree, email us the
-          booking id and the amount you were charged.
+          <Localized text={"sets out when your card is held and when it is actually charged. If the page and your bank statement still disagree, email us the booking id and the amount you were charged."} />
         </p>
         <p>
-          <strong className="text-foreground">You want to cancel.</strong>{" "}
-          Open the booking and press{" "}
-          <span className="font-medium text-foreground">Cancel</span>: before
-          you confirm anything, the page shows the exact amount the server
-          will refund and the amount, if any, it will retain. That quote — not
-          this page — is the number that counts, because it is the one being
-          executed.
+          <strong className="text-foreground"><Localized text={"You want to cancel."} /></strong>{" "}
+          <Localized text={"Open the booking and press"} />{" "}
+          <span className="font-medium text-foreground"><Localized text={"Cancel"} /></span><Localized text={": before you confirm anything, the page shows the exact amount the server will refund and the amount, if any, it will retain. That quote — not this page — is the number that counts, because it is the one being executed."} />
         </p>
         <p>
-          The policy those amounts are calculated from, as it currently
-          stands:
+          <Localized text={"The policy those amounts are calculated from, as it currently stands:"} />
         </p>
         <CancellationPolicySummary variant="inline" />
       </ContentSection>
 
       <ContentSection id="delete-account" title="3. Deleting your account">
         <p>
-          You can start this yourself, without writing to us: in the app, go
-          to{" "}
+          <Localized text={"You can start this yourself, without writing to us: in the app, go to"} />{" "}
           <strong className="text-foreground">
-            Profile → Delete account
+            <Localized text={"Profile → Delete account"} />
           </strong>
-          , confirm with your password, and the deletion runs immediately.
+          <Localized text={", confirm with your password, and the deletion runs immediately."} />
         </p>
         <p>
           <Link href="/legal/delete-account" className={linkCls}>
-            Delete your account
+            <Localized text={"Delete your account"} />
           </Link>{" "}
-          sets out exactly what is erased, and what survives because it is
-          also the agency&rsquo;s record.
+          <Localized text={"sets out exactly what is erased, and what survives because it is also the agency’s record."} />
         </p>
         <p>
-          <strong className="text-foreground">If you own an agency</strong>,
-          the same control does it: deleting your account closes the agency in
-          the same step, so there is nothing to request and nobody to write to.
-          It is refused only while the business still owes somebody a car or
-          money — an unsettled booking, a damage claim still being decided, a
-          deposit still held on a renter&rsquo;s card, money in the agency
-          wallet or on its way to your bank, or an open card dispute. When that
-          happens the app and the dashboard name each one, with the numbers and
-          a link to the screen that clears it, and you can delete the account as
-          soon as the list is empty.
+          <strong className="text-foreground"><Localized text={"If you own an agency"} /></strong><Localized text={", the same control does it: deleting your account closes the agency in the same step, so there is nothing to request and nobody to write to. It is refused only while the business still owes somebody a car or money — an unsettled booking, a damage claim still being decided, a deposit still held on a renter’s card, money in the agency wallet or on its way to your bank, or an open card dispute. When that happens the app and the dashboard name each one, with the numbers and a link to the screen that clears it, and you can delete the account as soon as the list is empty."} />
         </p>
         <p>
           <strong className="text-foreground">
-            You still have a booking of your own in progress.
+            <Localized text={"You still have a booking of your own in progress."} />
           </strong>{" "}
-          Finish or cancel it from{" "}
+          <Localized text={"Finish or cancel it from"} />{" "}
           <Link href="/account" className={linkCls}>
-            Rentals
+            <Localized text={"Rentals"} />
           </Link>{" "}
-          first — the agency is holding a car for you — then delete the
-          account.
+          <Localized text={"first — the agency is holding a car for you — then delete the account."} />
         </p>
       </ContentSection>
 
       <ContentSection id="agencies" title="4. Agencies and hosts">
         <p>
-          If you rent out cars, most of it is yours to change directly —
-          fleet, branches, availability, zones, staff and payouts all live in
-          your agency dashboard. For anything you cannot do from there, email
-          us{" "}
+          <Localized text={"If you rent out cars, most of it is yours to change directly — fleet, branches, availability, zones, staff and payouts all live in your agency dashboard. For anything you cannot do from there, email us"} />{" "}
           <span className="font-medium text-foreground">
-            from the address on the agency account
+            <Localized text={"from the address on the agency account"} />
           </span>{" "}
-          and name the agency, because fleet, bookings and payouts all hang
-          off it.
+          <Localized text={"and name the agency, because fleet, bookings and payouts all hang off it."} />
         </p>
         <p>
-          Not signed up yet?{" "}
+          <Localized text={"Not signed up yet?"} />{" "}
           <Link href={AGENCY_SIGNUP_PATH} className={linkCls}>
-            Apply as a rent-a-car business
+            <Localized text={"Apply as a rent-a-car business"} />
           </Link>{" "}
-          or{" "}
+          <Localized text={"or"} />{" "}
           <Link href={HOST_SIGNUP_PATH} className={linkCls}>
-            list a car you own
+            <Localized text={"list a car you own"} />
           </Link>
           .
         </p>
@@ -221,20 +182,19 @@ export default function SupportPage() {
 
       <ContentSection id="legal" title="5. Terms and privacy">
         <p>
-          The{" "}
+          <Localized text={"The"} />{" "}
           <Link href="/legal/terms" className={linkCls}>
-            Terms of Service
+            <Localized text={"Terms of Service"} />
           </Link>{" "}
-          govern bookings, payments, cancellations and the rental agreements
-          themselves. The{" "}
+          <Localized text={"govern bookings, payments, cancellations and the rental agreements themselves. The"} />{" "}
           <Link href="/legal/privacy" className={linkCls}>
-            Privacy Policy
+            <Localized text={"Privacy Policy"} />
           </Link>{" "}
-          covers what we collect and how long we keep it;{" "}
+          <Localized text={"covers what we collect and how long we keep it;"} />{" "}
           <Link href="/legal/privacy#rights" className={linkCls}>
-            your rights
+            <Localized text={"your rights"} />
           </Link>{" "}
-          is the section to read before sending a data request.
+          <Localized text={"is the section to read before sending a data request."} />
         </p>
       </ContentSection>
     </ContentShell>

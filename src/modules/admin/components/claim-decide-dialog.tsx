@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useId } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -68,6 +69,7 @@ export function ClaimDecideDialog({
   onClose: () => void;
   claim: ClaimAdminDto;
 }) {
+  const tr = useTranslate();
   const deposit = claim.deposit;
   const currency = deposit?.currency ?? "USD";
   const depositHeld = deposit?.status === "held";
@@ -83,7 +85,7 @@ export function ClaimDecideDialog({
       ctx.addIssue({
         code: "custom",
         path: ["amount"],
-        message: "Enter an amount (up to 2 decimals)",
+        message: tr("Enter an amount (up to 2 decimals)"),
       });
       return;
     }
@@ -92,13 +94,13 @@ export function ClaimDecideDialog({
       ctx.addIssue({
         code: "custom",
         path: ["amount"],
-        message: "Approve at least 0.01, or reject the claim",
+        message: tr("Approve at least 0.01, or reject the claim"),
       });
     } else if (cents > capCents) {
       ctx.addIssue({
         code: "custom",
         path: ["amount"],
-        message: `At most ${formatMoneyCents(capCents, currency)}`,
+        message: tr("At most {0}", formatMoneyCents(capCents, currency)),
       });
     }
   });
@@ -150,8 +152,8 @@ export function ClaimDecideDialog({
       onClose={() => {
         if (!busy) onClose();
       }}
-      title="Decide this claim"
-      description={`${claim.agencyName} requested ${formatMoneyCents(claim.requestedCents, currency)} from ${claim.customerName}.`}
+      title={tr("Decide this claim")}
+      description={tr("{0} requested {1} from {2}.", claim.agencyName, formatMoneyCents(claim.requestedCents, currency), claim.customerName)}
     >
       <form
         noValidate
@@ -168,7 +170,7 @@ export function ClaimDecideDialog({
       >
         <fieldset className="space-y-2">
           <legend className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Decision
+            {tr("Decision")}
           </legend>
           <label htmlFor={approveId} className="flex items-center gap-2 text-sm">
             <input
@@ -178,7 +180,7 @@ export function ClaimDecideDialog({
               disabled={busy}
               {...form.register("decision")}
             />
-            Approve an amount
+            {tr("Approve an amount")}
           </label>
           <label htmlFor={rejectId} className="flex items-center gap-2 text-sm">
             <input
@@ -188,13 +190,13 @@ export function ClaimDecideDialog({
               disabled={busy}
               {...form.register("decision")}
             />
-            Reject the claim
+            {tr("Reject the claim")}
           </label>
         </fieldset>
 
         {decision === "approve" ? (
           <div className="space-y-1.5">
-            <Label htmlFor={amountId}>Approved amount ({currency})</Label>
+            <Label htmlFor={amountId}>{tr("Approved amount (")}{currency})</Label>
             <Input
               id={amountId}
               inputMode="decimal"
@@ -204,12 +206,12 @@ export function ClaimDecideDialog({
               {...form.register("amount")}
             />
             {errors.amount ? (
-              <p className="text-sm text-destructive">{errors.amount.message}</p>
+              <p className="text-sm text-destructive">{tr(errors.amount.message)}</p>
             ) : (
               <p className="text-xs text-muted-foreground">
-                Up to {formatMoneyCents(capCents, currency)}
+                {tr("Up to")}{" "}{formatMoneyCents(capCents, currency)}
                 {deposit
-                  ? ` — the deposit is ${formatMoneyCents(deposit.amountCents, currency)}.`
+                  ? " " + tr("— the deposit is {0}.", formatMoneyCents(deposit.amountCents, currency))
                   : "."}
               </p>
             )}
@@ -218,46 +220,44 @@ export function ClaimDecideDialog({
                 className="rounded-[var(--radius-sm)] border border-warning/40 bg-warning-soft px-3 py-2 text-xs text-warning"
                 role="status"
               >
-                The deposit is not held right now, so nothing will be captured:
-                the claim closes as approved but uncollectible and collection
-                happens off-platform.
+                {tr("The deposit is not held right now, so nothing will be captured: the claim closes as approved but uncollectible and collection happens off-platform.")}
               </p>
             ) : null}
           </div>
         ) : null}
 
         <div className="space-y-1.5">
-          <Label htmlFor={noteId}>Decision note</Label>
+          <Label htmlFor={noteId}>{tr("Decision note")}</Label>
           <Textarea
             id={noteId}
             maxLength={NOTE_MAX}
             placeholder={
               decision === "approve"
-                ? "What the evidence showed and how the amount was set."
-                : "Why the claim is rejected."
+                ? tr("What the evidence showed and how the amount was set.")
+                : tr("Why the claim is rejected.")
             }
             disabled={busy}
             aria-invalid={!!errors.note}
             {...form.register("note")}
           />
           {errors.note ? (
-            <p className="text-sm text-destructive">{errors.note.message}</p>
+            <p className="text-sm text-destructive">{tr(errors.note.message)}</p>
           ) : (
             <p className="text-xs text-muted-foreground">
-              Shown to both the host and the customer.
+              {tr("Shown to both the host and the customer.")}
             </p>
           )}
         </div>
 
         {mutation.error ? (
           <p className="text-sm text-destructive" role="alert">
-            {describeDecideError(mutation.error)}
+            {tr(describeDecideError(mutation.error))}
           </p>
         ) : null}
 
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            Not now
+            {tr("Not now")}
           </Button>
           <Button
             type="submit"
@@ -265,10 +265,10 @@ export function ClaimDecideDialog({
             disabled={busy}
           >
             {busy
-              ? "Recording…"
+              ? tr("Recording…")
               : decision === "reject"
-                ? "Reject claim"
-                : "Approve claim"}
+                ? tr("Reject claim")
+                : tr("Approve claim")}
           </Button>
         </div>
       </form>

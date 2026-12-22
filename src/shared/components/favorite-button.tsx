@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { Heart } from "lucide-react";
 import {
   useFavoriteIds,
@@ -23,6 +24,7 @@ export function FavoriteButton({
   className?: string;
   size?: number;
 }) {
+  const tr = useTranslate();
   const status = useAuthStore((s) => s.status);
   const authed = status === "authenticated";
 
@@ -36,8 +38,8 @@ export function FavoriteButton({
     <button
       type="button"
       aria-pressed={favorited}
-      aria-label={favorited ? "Remove from favorites" : "Add to favorites"}
-      title={favorited ? "Remove from favorites" : "Add to favorites"}
+      aria-label={favorited ? tr("Remove from favorites") : tr("Add to favorites")}
+      title={favorited ? tr("Remove from favorites") : tr("Add to favorites")}
       disabled={mutation.isPending}
       onClick={(e) => {
         e.preventDefault();

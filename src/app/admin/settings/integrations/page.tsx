@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import { CheckCircle2, KeyRound, ShieldAlert } from "lucide-react";
 import {
@@ -51,34 +52,33 @@ function fmtDateTime(iso: string): string {
 }
 
 function SourceChip({ source }: { source: SettingView["source"] }) {
-  if (source === "db") return <Badge variant="success">Configured</Badge>;
-  if (source === "env") return <Badge variant="secondary">Env default</Badge>;
-  return <Badge variant="outline">Not set</Badge>;
+  const tr = useTranslate();
+  if (source === "db") return <Badge variant="success">{tr("Configured")}</Badge>;
+  if (source === "env") return <Badge variant="secondary">{tr("Env default")}</Badge>;
+  return <Badge variant="outline">{tr("Not set")}</Badge>;
 }
 
 export default function AdminIntegrationsPage() {
+  const tr = useTranslate();
   const query = useIntegrations();
 
   return (
     <RoleGuard allow={["platform_admin"]}>
       <div>
         <div>
-          <h1 className="font-display text-2xl text-foreground">Integrations</h1>
+          <h1 className="font-display text-2xl text-foreground">{tr("Integrations")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Configure third-party API keys without editing the server&apos;s{" "}
-            <code className="rounded bg-muted px-1 py-0.5 text-xs">.env</code>.
-            Secrets are encrypted at rest — once saved, only the last few
-            characters are ever shown. A stored value overrides the environment
-            default; clear it to fall back to the environment.
+            {tr("Configure third-party API keys without editing the server's")}{" "}
+            <code className="rounded bg-muted px-1 py-0.5 text-xs">.env</code>{tr(". Secrets are encrypted at rest — once saved, only the last few characters are ever shown. A stored value overrides the environment default; clear it to fall back to the environment.")}
           </p>
         </div>
 
         <div className="mt-6">
           {query.isPending ? (
-            <LoadingState label="Loading integrations…" />
+            <LoadingState label={tr("Loading integrations…")} />
           ) : query.isError ? (
             <ErrorState
-              title="Could not load integrations"
+              title={tr("Could not load integrations")}
               message={(query.error as Error).message}
               onRetry={() => query.refetch()}
             />
@@ -92,6 +92,7 @@ export default function AdminIntegrationsPage() {
 }
 
 function IntegrationsContent({ data }: { data: IntegrationsView }) {
+  const tr = useTranslate();
   return (
     <div className="space-y-6">
       {!data.masterKeyConfigured ? (
@@ -102,16 +103,14 @@ function IntegrationsContent({ data }: { data: IntegrationsView }) {
           <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
           <div className="text-sm">
             <p className="font-medium text-foreground">
-              Encryption key not configured
+              {tr("Encryption key not configured")}
             </p>
             <p className="mt-0.5 text-muted-foreground">
-              Set{" "}
+              {tr("Set")}{" "}
               <code className="rounded bg-muted px-1 py-0.5 text-xs">
                 CONFIG_ENCRYPTION_KEY
               </code>{" "}
-              on the server before saving any secret. Until then, secret fields
-              below are read-only (they still resolve from the environment).
-              Non-secret fields can still be edited.
+              {tr("on the server before saving any secret. Until then, secret fields below are read-only (they still resolve from the environment). Non-secret fields can still be edited.")}
             </p>
           </div>
         </div>
@@ -120,14 +119,14 @@ function IntegrationsContent({ data }: { data: IntegrationsView }) {
       {data.groups.length === 0 ? (
         <Card>
           <CardContent className="p-6 text-sm text-muted-foreground">
-            No integrations are available.
+            {tr("No integrations are available.")}
           </CardContent>
         </Card>
       ) : (
         data.groups.map((group) => (
           <Card key={group.group}>
             <CardHeader>
-              <CardTitle>{group.label}</CardTitle>
+              <CardTitle>{tr(group.label)}</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <ul className="divide-y divide-border">
@@ -154,6 +153,7 @@ function SettingRow({
   item: SettingView;
   masterKeyConfigured: boolean;
 }) {
+  const tr = useTranslate();
   const [value, setValue] = useState("");
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -200,12 +200,12 @@ function SettingRow({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-medium text-foreground">{item.label}</span>
+            <span className="font-medium text-foreground">{tr(item.label)}</span>
             <SourceChip source={item.source} />
             {item.secret ? (
               <Badge variant="accent">
                 <KeyRound className="h-3 w-3" />
-                Secret
+                {tr("Secret")}
               </Badge>
             ) : null}
           </div>
@@ -216,18 +216,18 @@ function SettingRow({
                 {item.preview ?? "—"}
               </span>
             ) : (
-              <span>Not configured.</span>
+              <span>{tr("Not configured.")}</span>
             )}
             {item.source === "db" && item.updatedAt ? (
               <span className="ml-2">
-                Updated {fmtDateTime(item.updatedAt)}
+                {tr("Updated")}{" "}{fmtDateTime(item.updatedAt)}
               </span>
             ) : null}
             {item.source === "env" ? (
-              <span className="ml-2">Resolved from environment default.</span>
+              <span className="ml-2">{tr("Resolved from environment default.")}</span>
             ) : null}
             {item.source === "unset" && !item.envAvailable ? (
-              <span className="ml-2">No environment fallback available.</span>
+              <span className="ml-2">{tr("No environment fallback available.")}</span>
             ) : null}
           </div>
         </div>
@@ -244,7 +244,7 @@ function SettingRow({
                 setEditing(true);
               }}
             >
-              {item.source === "db" ? "Replace" : "Set value"}
+              {item.source === "db" ? tr("Replace") : tr("Set value")}
             </Button>
             {item.source === "db" ? (
               <Button
@@ -256,7 +256,7 @@ function SettingRow({
                   clear.mutate();
                 }}
               >
-                {clear.isPending ? "Clearing…" : "Use environment default"}
+                {clear.isPending ? tr("Clearing…") : tr("Use environment default")}
               </Button>
             ) : null}
           </div>
@@ -272,7 +272,7 @@ function SettingRow({
           }}
         >
           <Label htmlFor={`set-${item.key}`} className="text-xs">
-            New value
+            {tr("New value")}
           </Label>
           <div className="flex flex-wrap items-center gap-2">
             <Input
@@ -282,14 +282,14 @@ function SettingRow({
               spellCheck={false}
               className="max-w-md flex-1"
               placeholder={
-                item.secret ? "Paste the new secret" : "Enter a value"
+                item.secret ? tr("Paste the new secret") : tr("Enter a value")
               }
               value={value}
               onChange={(e) => setValue(e.target.value)}
               disabled={writeBlocked || save.isPending}
             />
             <Button type="submit" size="sm" disabled={!canSave}>
-              {save.isPending ? "Saving…" : "Save"}
+              {save.isPending ? tr("Saving…") : tr("Save")}
             </Button>
             <Button
               type="button"
@@ -302,17 +302,16 @@ function SettingRow({
                 setEditing(false);
               }}
             >
-              Cancel
+              {tr("Cancel")}
             </Button>
           </div>
           {writeBlocked ? (
             <p className="text-xs text-warning">
-              Set CONFIG_ENCRYPTION_KEY on the server to save this secret.
+              {tr("Set CONFIG_ENCRYPTION_KEY on the server to save this secret.")}
             </p>
           ) : item.secret ? (
             <p className="text-xs text-muted-foreground">
-              The value is sent once and stored encrypted; it can never be read
-              back — only replaced.
+              {tr("The value is sent once and stored encrypted; it can never be read back — only replaced.")}
             </p>
           ) : null}
         </form>
@@ -331,7 +330,7 @@ function SettingRow({
       {saved ? (
         <p className="mt-2 flex items-center gap-1.5 text-sm text-success">
           <CheckCircle2 className="h-4 w-4" />
-          Saved.
+          {tr("Saved.")}
         </p>
       ) : null}
     </li>

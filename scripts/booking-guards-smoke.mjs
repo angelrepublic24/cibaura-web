@@ -1,3 +1,4 @@
+import { translationHooks } from "./helpers/translation-fixture.mjs";
 /** Component regression checks with omitted lifecycle fields, no API calls.
  * Transpile the real components; isolate their UI, form and network dependencies.
  * Run: node scripts/booking-guards-smoke.mjs
@@ -46,6 +47,7 @@ function load(file, extraExport = "") {
   runInNewContext(outputText, {
     exports,
     require: (name) => {
+      if (name === "@/shared/i18n/use-translate") return translationHooks;
       if (name === "react" || name === "react/jsx-runtime")
         return require(name);
       return new Proxy({}, { get: (_target, key) => mocks[key] ?? stub });

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import { Flag } from "lucide-react";
 
@@ -32,9 +33,10 @@ export function ReportAgencyButton({
   agencyName: string;
   className?: string;
 }) {
+  const tr = useTranslate();
   const { canModerate, gate } = useModerationGate();
   const [open, setOpen] = useState(false);
-  const label = `Report ${agencyName}`;
+  const label = tr("Report {0}", agencyName);
 
   if (!canModerate) return null;
 

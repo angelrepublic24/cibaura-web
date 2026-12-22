@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { AlertTriangle, Inbox, Loader2 } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -72,6 +73,7 @@ export function ErrorState({
   onRetry?: () => void;
   className?: string;
 }) {
+  const tr = useTranslate();
   return (
     <div
       className={cn(
@@ -87,7 +89,7 @@ export function ErrorState({
       ) : null}
       {onRetry ? (
         <Button variant="outline" size="sm" className="mt-2" onClick={onRetry}>
-          Try again
+          {tr("Try again")}
         </Button>
       ) : null}
     </div>

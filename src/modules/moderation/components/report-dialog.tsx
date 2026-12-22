@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useId } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -85,6 +86,7 @@ export function ReportDialog({
   /** What is being reported, for the dialog subtitle. */
   targetName?: string;
 }) {
+  const tr = useTranslate();
   const form = useForm<ReportFormValues>({
     resolver: zodResolver(reportSchema),
     defaultValues: { reason: "", detail: "" },
@@ -119,13 +121,13 @@ export function ReportDialog({
       onClose={() => {
         if (!busy) onClose();
       }}
-      title={sent ? "Report sent" : `Report this ${noun}`}
+      title={sent ? tr("Report sent") : tr("Report this {0}", noun)}
       description={
         sent
           ? undefined
           : targetName
-            ? `Our team reviews reports about ${targetName}. Tell us what is wrong.`
-            : "Our team reviews every report. Tell us what is wrong."
+            ? tr("Our team reviews reports about {0}. Tell us what is wrong.", targetName)
+            : tr("Our team reviews every report. Tell us what is wrong.")
       }
     >
       {sent ? (
@@ -135,13 +137,11 @@ export function ReportDialog({
          */
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Thanks — this is with our moderation team now. We review reports
-            privately and do not reply individually, so you will not get a
-            message back about this one.
+            {tr("Thanks — this is with our moderation team now. We review reports privately and do not reply individually, so you will not get a message back about this one.")}
           </p>
           <div className="flex justify-end">
             <Button type="button" onClick={onClose}>
-              Done
+              {tr("Done")}
             </Button>
           </div>
         </div>
@@ -180,7 +180,7 @@ export function ReportDialog({
                 variant="outline"
                 onClick={() => void reasonsQuery.refetch()}
               >
-                Try again
+                {tr("Try again")}
               </Button>
             </div>
           ) : (
@@ -189,7 +189,7 @@ export function ReportDialog({
                 id={reasonLegendId}
                 className="text-xs font-medium uppercase tracking-wide text-muted-foreground"
               >
-                What is wrong?
+                {tr("What is wrong?")}
               </legend>
               {reasons.map((reason) => (
                 <ReasonOption
@@ -201,31 +201,31 @@ export function ReportDialog({
               ))}
               {errors.reason ? (
                 <p className="text-sm text-destructive" role="alert">
-                  {errors.reason.message}
+                  {tr(errors.reason.message)}
                 </p>
               ) : null}
             </fieldset>
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor={detailId}>Anything to add? (optional)</Label>
+            <Label htmlFor={detailId}>{tr("Anything to add? (optional)")}</Label>
             <Textarea
               id={detailId}
               maxLength={REPORT_DETAIL_MAX}
-              placeholder="What happened, and where we should look."
+              placeholder={tr("What happened, and where we should look.")}
               disabled={busy}
               aria-invalid={!!errors.detail}
               {...form.register("detail")}
             />
             {errors.detail ? (
               <p className="text-sm text-destructive" role="alert">
-                {errors.detail.message}
+                {tr(errors.detail.message)}
               </p>
             ) : (
               <p className="text-xs text-muted-foreground">
-                Only our moderation team reads this.
+                {tr("Only our moderation team reads this.")}
                 {targetType === "message" || targetType === "user"
-                  ? " The other person is not told you reported them."
+                  ? " " + tr("The other person is not told you reported them.")
                   : ""}
               </p>
             )}
@@ -233,7 +233,7 @@ export function ReportDialog({
 
           {mutation.error ? (
             <p className="text-sm text-destructive" role="alert">
-              {describeModerationError(mutation.error)}
+              {tr(describeModerationError(mutation.error))}
             </p>
           ) : null}
 
@@ -244,10 +244,10 @@ export function ReportDialog({
               disabled={busy}
               onClick={onClose}
             >
-              Not now
+              {tr("Not now")}
             </Button>
             <Button type="submit" disabled={busy || reasonsQuery.isError}>
-              {busy ? "Sending…" : "Send report"}
+              {busy ? tr("Sending…") : tr("Send report")}
             </Button>
           </div>
         </form>

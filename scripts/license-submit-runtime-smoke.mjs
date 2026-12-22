@@ -1,3 +1,4 @@
+import { translationHooks } from "./helpers/translation-fixture.mjs";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -22,6 +23,7 @@ function loadWith(mocks) {
     }).outputText;
     runInNewContext(output, { exports, Date, Error, console, require(id) {
       if (Object.hasOwn(mocks, id)) return mocks[id];
+      if (id === "@/shared/i18n/use-translate") return translationHooks;
       if (id.startsWith("@/") || id.startsWith(".")) {
         const base = id.startsWith("@/")
           ? path.join(root, "src", id.slice(2))

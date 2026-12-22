@@ -7,6 +7,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { agencyService } from "@/modules/agency/services/agency.service";
+import { inWorkspace } from "@/modules/agency/helpers/workspace";
 import { fleetForScope } from "@/modules/agency/helpers/agency.helper";
 import type {
   AgencyPermission,
@@ -479,11 +480,31 @@ export function useDeleteManualBlock(
 
 // ── Requests (the inbox) ────────────────────────────────────────────────────
 
-export function useAgencyRequests(filters: RequestFilters = {}, enabled = true) {
+export function useAgencyRequests(
+  filters: RequestFilters = {},
+  enabled = true,
+) {
+  const session = useAgencySession();
+  const context = session.isError ? undefined : session.data;
   return useQuery({
-    queryKey: agencyKeys.requests(filters),
+    queryKey: [
+      ...agencyKeys.requests(filters),
+      context?.agency.id,
+      context?.membership.branchScope,
+    ],
     queryFn: () => agencyService.requests(filters),
-    enabled,
+    select: (data) => ({
+      ...data,
+      items: context
+        ? inWorkspace(
+            data.items,
+            context.agency.id,
+            context.membership.branchScope,
+          )
+        : [],
+    }),
+    enabled:
+      enabled && !!context?.membership.permissions.includes("bookings:read"),
   });
 }
 

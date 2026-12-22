@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useRef, useState } from "react";
 import {
   Camera,
@@ -12,8 +13,16 @@ import {
   X,
 } from "lucide-react";
 import { MediaViewerDialog } from "@/modules/bookings/components/inspection-media-viewer";
-import { ALLOWED_INSPECTION_PHOTO_TYPES, ALLOWED_INSPECTION_VIDEO_TYPES, MAX_INSPECTION_VIDEO_SECONDS, REQUIRED_INSPECTION_LABELS } from "@/modules/agency/helpers/agency.helper";
-import type { InspectionUploads, UploadRow } from "@/modules/agency/hooks/inspection-uploads.hook";
+import {
+  ALLOWED_INSPECTION_PHOTO_TYPES,
+  ALLOWED_INSPECTION_VIDEO_TYPES,
+  MAX_INSPECTION_VIDEO_SECONDS,
+  REQUIRED_INSPECTION_LABELS,
+} from "@/modules/agency/helpers/agency.helper";
+import type {
+  InspectionUploads,
+  UploadRow,
+} from "@/modules/agency/hooks/inspection-uploads.hook";
 import type {
   InspectionDto,
   InspectionMediaDto,
@@ -35,7 +44,9 @@ function byPosition(a: InspectionMediaDto, b: InspectionMediaDto): number {
 /** Count of the seven guided shots the server already holds. */
 export function requiredShotsUploaded(media: InspectionMediaDto[]): number {
   return REQUIRED_INSPECTION_LABELS.filter((label) =>
-    media.some((m) => m.kind === "photo" && m.label === label && m.status === "uploaded"),
+    media.some(
+      (m) => m.kind === "photo" && m.label === label && m.status === "uploaded",
+    ),
   ).length;
 }
 
@@ -57,6 +68,7 @@ export function InspectionMediaUploader({
   /** Freeze every control (e.g. while submitting). */
   disabled?: boolean;
 }) {
+  const tr = useTranslate();
   const media = [...inspection.media].sort(byPosition);
   const uploaded = media.filter((m) => m.status === "uploaded");
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
@@ -64,7 +76,9 @@ export function InspectionMediaUploader({
   const photosFor = (label: MediaLabel) =>
     uploaded.filter((m) => m.kind === "photo" && m.label === label);
   const rowsFor = (kind: MediaKind, label?: MediaLabel) =>
-    uploads.rows.filter((r) => r.kind === kind && (label === undefined || r.label === label));
+    uploads.rows.filter(
+      (r) => r.kind === kind && (label === undefined || r.label === label),
+    );
   const videos = uploaded.filter((m) => m.kind === "video");
   const required = requiredShotsUploaded(uploaded);
 
@@ -98,13 +112,19 @@ export function InspectionMediaUploader({
       <section className="space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h4 className="text-sm font-semibold text-foreground">
-            Required shots · {required}/{REQUIRED_INSPECTION_LABELS.length}
+            {tr("Required shots ·")}{" "}{required}/{tr(REQUIRED_INSPECTION_LABELS.length)}
           </h4>
           <p className="text-xs text-muted-foreground">
-            JPEG, PNG or WEBP up to 10 MB. Whole panel in frame, in daylight.
+            {tr("JPEG, PNG or WEBP up to 10 MB. Whole panel in frame, in daylight.")}
           </p>
         </div>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <progress
+          aria-label={tr("Required photos uploaded")}
+          max={REQUIRED_INSPECTION_LABELS.length}
+          value={required}
+          className="block h-1.5 w-full overflow-hidden rounded-full accent-primary"
+        />
+        <ul className="grid grid-cols-2 gap-2 sm:gap-3">
           {REQUIRED_INSPECTION_LABELS.map((label) => {
             const items = photosFor(label);
             const rows = rowsFor("photo", label);
@@ -112,22 +132,28 @@ export function InspectionMediaUploader({
               <li
                 key={label}
                 className={cn(
-                  "space-y-2 rounded-[var(--radius-sm)] border p-2",
-                  items.length > 0 ? "border-success/40 bg-success-soft/40" : "border-border",
+                  "min-w-0 space-y-2 rounded-2xl border p-2 sm:p-3",
+                  items.length > 0
+                    ? "border-success/40 bg-success-soft/40"
+                    : "border-border bg-muted/60",
                 )}
               >
-                <p className="text-xs font-medium text-foreground">
-                  {mediaLabelText(label)}
+                <p className="text-xs font-semibold text-foreground">
+                  {tr(mediaLabelText(label))}
                 </p>
                 {items.map(tile)}
                 {rows.map(queueTile)}
                 {items.length === 0 && rows.length === 0 ? (
                   <FilePickButton
                     accept={PHOTO_ACCEPT}
-                    label="Add photo"
+                    label={
+                      "Add " + mediaLabelText(label).toLowerCase() + " photo"
+                    }
                     icon="photo"
                     disabled={disabled}
-                    onFiles={(files) => uploads.add("photo", label, files.slice(0, 1))}
+                    onFiles={(files) =>
+                      uploads.add("photo", label, files.slice(0, 1))
+                    }
                   />
                 ) : null}
               </li>
@@ -137,8 +163,8 @@ export function InspectionMediaUploader({
       </section>
 
       <MediaSection
-        title="Damage photos (optional)"
-        hint="Close-ups of every scratch, dent or missing item you found. These are what a claim is built on."
+        title={tr("Damage photos (optional)")}
+        hint={tr("Close-ups of every scratch, dent or missing item you found. These are what a claim is built on.")}
         items={photosFor("damage")}
         rows={rowsFor("photo", "damage")}
         renderItem={tile}
@@ -146,7 +172,7 @@ export function InspectionMediaUploader({
         action={
           <FilePickButton
             accept={PHOTO_ACCEPT}
-            label="Add damage photos"
+            label={tr("Add damage photos")}
             icon="photo"
             multiple
             disabled={disabled}
@@ -156,8 +182,8 @@ export function InspectionMediaUploader({
       />
 
       <MediaSection
-        title="Additional photos (optional)"
-        hint="Anything else worth keeping on record — documents, accessories, the key set."
+        title={tr("Additional photos (optional)")}
+        hint={tr("Anything else worth keeping on record — documents, accessories, the key set.")}
         items={photosFor("other")}
         rows={rowsFor("photo", "other")}
         renderItem={tile}
@@ -165,7 +191,7 @@ export function InspectionMediaUploader({
         action={
           <FilePickButton
             accept={PHOTO_ACCEPT}
-            label="Add photos"
+            label={tr("Add photos")}
             icon="photo"
             multiple
             disabled={disabled}
@@ -175,8 +201,8 @@ export function InspectionMediaUploader({
       />
 
       <MediaSection
-        title={`Walk-around video (optional, up to ${MAX_INSPECTION_VIDEO_SECONDS} s)`}
-        hint="MP4 or MOV up to 100 MB. One slow lap around the car."
+        title={tr("Walk-around video (optional, up to {0} s)", MAX_INSPECTION_VIDEO_SECONDS)}
+        hint={tr("MP4 or MOV up to 100 MB. One slow lap around the car.")}
         items={videos}
         rows={rowsFor("video")}
         renderItem={tile}
@@ -185,10 +211,12 @@ export function InspectionMediaUploader({
           videos.length === 0 && rowsFor("video").length === 0 ? (
             <FilePickButton
               accept={VIDEO_ACCEPT}
-              label="Add video"
+              label={tr("Add video")}
               icon="video"
               disabled={disabled}
-              onFiles={(files) => uploads.add("video", "other", files.slice(0, 1))}
+              onFiles={(files) =>
+                uploads.add("video", "other", files.slice(0, 1))
+              }
             />
           ) : null
         }
@@ -266,6 +294,7 @@ function FilePickButton({
   disabled?: boolean;
   onFiles: (files: File[]) => void;
 }) {
+  const tr = useTranslate();
   const inputRef = useRef<HTMLInputElement>(null);
   const Icon = icon === "video" ? Video : Camera;
   return (
@@ -287,10 +316,16 @@ function FilePickButton({
         size="sm"
         variant="outline"
         disabled={disabled}
+        aria-label={label}
+        className={
+          icon === "photo" && !multiple
+            ? "h-auto min-h-20 w-full flex-col whitespace-normal bg-surface px-1 text-xs text-primary"
+            : "h-auto min-h-11 whitespace-normal max-sm:w-full"
+        }
         onClick={() => inputRef.current?.click()}
       >
-        <Icon className="h-4 w-4" />
-        {label}
+        <Icon className="size-5 shrink-0" />
+        {icon === "photo" && !multiple ? tr("Add photo") : label}
       </Button>
     </>
   );
@@ -310,6 +345,7 @@ function UploadedTile({
   deleting: boolean;
   disabled: boolean;
 }) {
+  const tr = useTranslate();
   const [broken, setBroken] = useState(false);
   const isVideo = media.kind === "video";
   return (
@@ -318,13 +354,13 @@ function UploadedTile({
         type="button"
         onClick={onOpen}
         className="relative block aspect-[4/3] w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-        aria-label={`Open ${media.kind} — ${mediaLabelText(media.label)}`}
+        aria-label={tr("Open {0} — {1}", media.kind, tr(mediaLabelText(media.label)))}
       >
         {!media.url || broken ? (
           <span className="flex h-full w-full flex-col items-center justify-center gap-1 text-muted-foreground">
             <ImageOff className="h-5 w-5" />
             <span className="text-[10px]">
-              {media.url ? "Link expired" : "Not available"}
+              {media.url ? tr("Link expired") : tr("Not available")}
             </span>
           </span>
         ) : isVideo ? (
@@ -345,25 +381,29 @@ function UploadedTile({
           // eslint-disable-next-line @next/next/no-img-element -- signed, short-lived storage URL
           <img
             src={media.url}
-            alt={mediaLabelText(media.label)}
+            alt={tr(mediaLabelText(media.label))}
             loading="lazy"
             className="absolute inset-0 h-full w-full object-cover"
             onError={() => setBroken(true)}
           />
         )}
       </button>
-      <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded bg-navy/70 px-1.5 py-0.5 text-[11px] text-cream">
-        {isVideo ? <Video className="h-3 w-3" /> : <Camera className="h-3 w-3" />}
+      <span className="pointer-events-none absolute left-1.5 top-1.5 inline-flex max-sm:hidden items-center gap-1 rounded bg-navy/70 px-1.5 py-0.5 text-[11px] text-cream">
+        {isVideo ? (
+          <Video className="h-3 w-3" />
+        ) : (
+          <Camera className="h-3 w-3" />
+        )}
         {isVideo && media.durationSeconds !== null
-          ? `${media.durationSeconds}s`
-          : mediaLabelText(media.label)}
+          ? tr("{0}s", media.durationSeconds)
+          : tr(mediaLabelText(media.label))}
       </span>
       <button
         type="button"
         onClick={onDelete}
         disabled={disabled || deleting}
-        aria-label="Remove file"
-        className="absolute right-1.5 top-1.5 rounded-full bg-navy/70 p-1 text-cream hover:bg-destructive disabled:opacity-50"
+        aria-label={tr("Remove file")}
+        className="absolute right-1 top-1 grid size-10 place-items-center rounded-full bg-navy/70 p-1 text-cream hover:bg-destructive disabled:opacity-50"
       >
         {deleting ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -395,6 +435,7 @@ function QueueTile({
   onRemove: () => void;
   disabled: boolean;
 }) {
+  const tr = useTranslate();
   const failed = row.status === "error";
   return (
     <div
@@ -411,15 +452,15 @@ function QueueTile({
           type="button"
           onClick={onRemove}
           disabled={disabled}
-          aria-label={failed ? "Discard file" : "Cancel upload"}
-          className="shrink-0 rounded p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-50"
+          aria-label={failed ? tr("Discard file") : tr("Cancel upload")}
+          className="grid size-10 shrink-0 place-items-center rounded text-muted-foreground hover:text-foreground disabled:opacity-50"
         >
           <X className="h-3.5 w-3.5" />
         </button>
       </div>
       {failed ? (
         <>
-          <p className="text-red-700">{row.error}</p>
+          <p className="break-words text-red-700">{row.error}</p>
           {row.retryable ? (
             <Button
               type="button"
@@ -429,7 +470,7 @@ function QueueTile({
               onClick={onRetry}
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Retry
+              {tr("Retry")}
             </Button>
           ) : null}
         </>
@@ -437,7 +478,7 @@ function QueueTile({
         <>
           <p className="flex items-center gap-1.5 text-muted-foreground">
             <Loader2 className="h-3 w-3 animate-spin" />
-            {STAGE_COPY[row.status]}
+            {tr(STAGE_COPY[row.status])}
             {row.status === "uploading" ? ` ${row.percent}%` : ""}
           </p>
           <div className="h-1.5 overflow-hidden rounded-full bg-muted">

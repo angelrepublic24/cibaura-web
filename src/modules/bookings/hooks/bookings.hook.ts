@@ -141,6 +141,9 @@ export function useAgreementPreview(input: AgreementPreviewInput, userId: string
 export function useCancellationQuote(bookingId: string, enabled = true) {
   return useQuery({
     queryKey: bookingKeys.cancellationQuote(bookingId),
+    // A confirmation must fail visibly when offline, never resume later on reconnect.
+    networkMode: "always",
+    retry: false,
     queryFn: () => bookingsService.cancellationQuote(bookingId),
     enabled,
     staleTime: 0,

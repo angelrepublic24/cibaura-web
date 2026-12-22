@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -67,6 +68,7 @@ function fmtDateTime(iso: string | null): string {
 }
 
 export default function AdminPayoutsPage() {
+  const tr = useTranslate();
   const [status, setStatus] = useState<PayoutStatus>("requested");
   const [page, setPage] = useState(1);
 
@@ -81,18 +83,16 @@ export default function AdminPayoutsPage() {
     <RoleGuard allow={["platform_admin"]}>
       <div>
         <div>
-          <h1 className="font-display text-2xl text-foreground">Payouts</h1>
+          <h1 className="font-display text-2xl text-foreground">{tr("Payouts")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Wire each requested bank transfer, then record the reference here
-            (rejecting releases the amount back to the agency). Stripe payouts
-            run automatically — watch their rail status and retry failures.
+            {tr("Wire each requested bank transfer, then record the reference here (rejecting releases the amount back to the agency). Stripe payouts run automatically — watch their rail status and retry failures.")}
           </p>
         </div>
 
         {/* Status tabs */}
         <div
           role="tablist"
-          aria-label="Payout status"
+          aria-label={tr("Payout status")}
           className="mt-6 inline-flex overflow-hidden rounded-md border border-border"
         >
           {PAYOUT_STATUSES.map((s) => (
@@ -113,7 +113,7 @@ export default function AdminPayoutsPage() {
                   : "text-muted-foreground hover:bg-muted",
               )}
             >
-              {TAB_LABELS[s]}
+              {tr(TAB_LABELS[s])}
             </button>
           ))}
         </div>
@@ -127,24 +127,24 @@ export default function AdminPayoutsPage() {
             </div>
           ) : listQuery.isError ? (
             <ErrorState
-              title="Could not load payouts"
+              title={tr("Could not load payouts")}
               message={listQuery.error.message}
               onRetry={() => listQuery.refetch()}
             />
           ) : rows.length === 0 ? (
             <EmptyState
-              title={`No ${TAB_LABELS[status].toLowerCase()} payouts`}
+              title={tr("No {0} payouts", tr(TAB_LABELS[status].toLowerCase()))}
               description={
                 status === "requested"
-                  ? "Nothing to wire right now."
-                  : "Nothing to show for this status."
+                  ? tr("Nothing to wire right now.")
+                  : tr("Nothing to show for this status.")
               }
               className="py-12"
             />
           ) : (
             <>
               <p className="mb-3 text-sm text-muted-foreground">
-                {total} payout{total === 1 ? "" : "s"}
+                {total}{" "}{tr("payout")}{total === 1 ? "" : "s"}
               </p>
               <Card className="overflow-hidden">
                 <div className="overflow-x-auto">
@@ -156,15 +156,15 @@ export default function AdminPayoutsPage() {
                   >
                     <thead>
                       <tr className="border-b border-border text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                        <th className="px-4 py-3 font-medium">Agency</th>
-                        <th className="px-4 py-3 text-right font-medium">Amount</th>
-                        <th className="px-4 py-3 font-medium">Method</th>
-                        <th className="px-4 py-3 font-medium">Destination</th>
-                        <th className="px-4 py-3 font-medium">Requested</th>
-                        <th className="px-4 py-3 font-medium">Status</th>
-                        <th className="px-4 py-3 text-right font-medium">Received</th>
+                        <th className="px-4 py-3 font-medium">{tr("Agency")}</th>
+                        <th className="px-4 py-3 text-right font-medium">{tr("Amount")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Method")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Destination")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Requested")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Status")}</th>
+                        <th className="px-4 py-3 text-right font-medium">{tr("Received")}</th>
                         <th className="px-4 py-3 font-medium">
-                          <span className="sr-only">Actions</span>
+                          <span className="sr-only">{tr("Actions")}</span>
                         </th>
                       </tr>
                     </thead>
@@ -180,7 +180,7 @@ export default function AdminPayoutsPage() {
               {pageCount > 1 ? (
                 <div className="mt-6 flex items-center justify-between">
                   <p className="text-sm text-muted-foreground">
-                    Page {page} of {pageCount}
+                    {tr("Page")}{" "}{page}{" "}{tr("of")}{" "}{pageCount}
                   </p>
                   <div className="flex gap-2">
                     <Button
@@ -189,7 +189,7 @@ export default function AdminPayoutsPage() {
                       disabled={page <= 1 || listQuery.isFetching}
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                     >
-                      Previous
+                      {tr("Previous")}
                     </Button>
                     <Button
                       variant="outline"
@@ -197,7 +197,7 @@ export default function AdminPayoutsPage() {
                       disabled={page >= pageCount || listQuery.isFetching}
                       onClick={() => setPage((p) => p + 1)}
                     >
-                      Next
+                      {tr("Next")}
                     </Button>
                   </div>
                 </div>
@@ -227,6 +227,7 @@ function mapPayoutError(error: unknown): string | undefined {
 }
 
 function PayoutRow({ payout: p }: { payout: AdminPayout }) {
+  const tr = useTranslate();
   const [action, setAction] = useState<null | "pay" | "reject" | "retry">(null);
   const stripe = p.method === "stripe_connect";
   const pending = p.status === "requested" && !stripe;
@@ -256,7 +257,7 @@ function PayoutRow({ payout: p }: { payout: AdminPayout }) {
             </Link>
             {p.requestedByName ? (
               <p className="text-xs text-muted-foreground">
-                by {p.requestedByName}
+                {tr("by")}{" "}{p.requestedByName}
               </p>
             ) : null}
           </div>
@@ -273,13 +274,13 @@ function PayoutRow({ payout: p }: { payout: AdminPayout }) {
             href={`/admin/orders/${p.bookingId}`}
             className="text-primary hover:underline"
           >
-            View order
+            {tr("View order")}
           </Link>
         ) : null}
       </td>
       <td className="px-4 py-3 text-xs text-muted-foreground">
         {stripe ? (
-          <span>Stripe payout account</span>
+          <span>{tr("Stripe payout account")}</span>
         ) : p.bankDetails ? (
           <div className="space-y-0.5">
             <p className="text-foreground">{p.bankDetails.bankName}</p>
@@ -290,7 +291,7 @@ function PayoutRow({ payout: p }: { payout: AdminPayout }) {
             </p>
           </div>
         ) : (
-          <span className="text-destructive">No bank account on file</span>
+          <span className="text-destructive">{tr("No bank account on file")}</span>
         )}
       </td>
       <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
@@ -299,8 +300,8 @@ function PayoutRow({ payout: p }: { payout: AdminPayout }) {
       <td className="px-4 py-3">
         <div className="space-y-1">
           <PayoutStatusBadge status={p.status} />
-          {p.agencyHasOpenDispute ? <p role="alert" className="text-xs text-destructive">Agency has an open payment dispute</p> : null}
-          {p.railRef ? <p className="font-mono text-xs">Stripe reference: {p.railRef}</p> : null}
+          {p.agencyHasOpenDispute ? <p role="alert" className="text-xs text-destructive">{tr("Agency has an open payment dispute")}</p> : null}
+          {p.railRef ? <p className="font-mono text-xs">{tr("Stripe reference:")}{" "}{p.railRef}</p> : null}
           {p.railStatus ? <PayoutRailStatusBadge status={p.railStatus} /> : null}
           {p.status === "paid" && p.reference ? (
             <p className="font-mono text-xs text-foreground">{p.reference}</p>
@@ -310,7 +311,7 @@ function PayoutRow({ payout: p }: { payout: AdminPayout }) {
           ) : null}
           {p.status === "failed" ? (
             <p className="max-w-56 text-xs text-destructive">
-              {p.failureReason ?? "Failed — the amount was returned to the wallet."}
+              {p.failureReason ?? tr("Failed — the amount was returned to the wallet.")}
             </p>
           ) : null}
           {p.decidedAt ? (
@@ -330,20 +331,20 @@ function PayoutRow({ payout: p }: { payout: AdminPayout }) {
         {pending ? (
           <div className="flex justify-end gap-2">
             <Button size="sm" onClick={() => setAction("pay")}>
-              Pay
+              {tr("Pay")}
             </Button>
             <Button
               size="sm"
               variant="outline"
               onClick={() => setAction("reject")}
             >
-              Reject
+              {tr("Reject")}
             </Button>
           </div>
         ) : retryable ? (
           <Button size="sm" variant="outline" onClick={() => setAction("retry")}>
             <RefreshCw className="h-3.5 w-3.5" />
-            Retry
+            {tr("Retry")}
           </Button>
         ) : null}
 
@@ -356,40 +357,40 @@ function PayoutRow({ payout: p }: { payout: AdminPayout }) {
         <ReasonDialog
           open={action === "pay"}
           onClose={() => setAction(null)}
-          title={`Mark ${formatMoneyCents(p.amountCents, p.currency)} as paid?`}
-          description={`Confirms you wired the money to ${p.agencyName}. The amount leaves their wallet now.`}
+          title={tr("Mark {0} as paid?", formatMoneyCents(p.amountCents, p.currency))}
+          description={tr("Confirms you wired the money to {0}. The amount leaves their wallet now.", p.agencyName)}
           field={{
-            label: "Bank transfer reference",
-            placeholder: "e.g. TRX-2026-000123",
-            hint: "Shown to the agency on their payout history.",
+            label: tr("Bank transfer reference"),
+            placeholder: tr("e.g. TRX-2026-000123"),
+            hint: tr("Shown to the agency on their payout history."),
             minLength: 2,
             maxLength: 120,
             singleLine: true,
           }}
-          confirmLabel="Mark as paid"
+          confirmLabel={tr("Mark as paid")}
           onConfirm={async (value) => {
             await pay.mutateAsync({ id: p.id, reference: value ?? "" });
           }}
-          mapError={mapPayoutError}
+          mapError={(error) => tr(mapPayoutError(error))}
         />
         <ReasonDialog
           open={action === "reject"}
           onClose={() => setAction(null)}
-          title="Reject this payout?"
-          description={`${formatMoneyCents(p.amountCents, p.currency)} goes back to ${p.agencyName}'s available balance.`}
+          title={tr("Reject this payout?")}
+          description={tr("{0} goes back to {1}'s available balance.", formatMoneyCents(p.amountCents, p.currency), p.agencyName)}
           field={{
-            label: "Reason",
-            placeholder: "e.g. Bank account details do not match the agency's legal name",
-            hint: "Shown to the agency.",
+            label: tr("Reason"),
+            placeholder: tr("e.g. Bank account details do not match the agency's legal name"),
+            hint: tr("Shown to the agency."),
             minLength: 2,
             maxLength: 300,
           }}
-          confirmLabel="Reject payout"
+          confirmLabel={tr("Reject payout")}
           destructive
           onConfirm={async (value) => {
             await reject.mutateAsync({ id: p.id, reason: value ?? "" });
           }}
-          mapError={mapPayoutError}
+          mapError={(error) => tr(mapPayoutError(error))}
         />
       </td>
     </tr>
@@ -406,6 +407,7 @@ function RetryDialog({
   onClose: () => void;
   payout: AdminPayout;
 }) {
+  const tr = useTranslate();
   const retry = useRetryPayout();
   const mutation = {
     isPending: retry.isPending,
@@ -427,8 +429,8 @@ function RetryDialog({
       onClose={() => {
         if (!busy) onClose();
       }}
-      title={`Retry ${formatMoneyCents(p.amountCents, p.currency)} to ${p.agencyName}?`}
-      description="A new Stripe payout is created and the amount leaves the agency's wallet again. This failed payout stays in the history."
+      title={tr("Retry {0} to {1}?", formatMoneyCents(p.amountCents, p.currency), p.agencyName)}
+      description={tr("A new Stripe payout is created and the amount leaves the agency's wallet again. This failed payout stays in the history.")}
     >
       {mutation.error ? (
         <p className="mb-4 text-sm text-destructive" role="alert">
@@ -438,10 +440,10 @@ function RetryDialog({
       ) : null}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-          Keep as is
+          {tr("Keep as is")}
         </Button>
         <Button type="button" disabled={busy} onClick={() => mutation.mutate()}>
-          {busy ? "Submitting…" : "Retry payout"}
+          {busy ? tr("Submitting…") : tr("Retry payout")}
         </Button>
       </div>
     </Dialog>

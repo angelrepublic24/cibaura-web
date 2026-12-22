@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
@@ -20,6 +21,7 @@ import { cn } from "@/lib/utils";
  * follows its link; "Mark all read" clears the badge. Renders nothing for guests.
  */
 export function NotificationBell() {
+  const tr = useTranslate();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const status = useAuthStore((s) => s.status);
@@ -33,7 +35,8 @@ export function NotificationBell() {
   useEffect(() => {
     if (!open) return;
     function onDown(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      if (ref.current && !ref.current.contains(e.target as Node))
+        setOpen(false);
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") setOpen(false);
@@ -54,7 +57,8 @@ export function NotificationBell() {
     <div className="relative" ref={ref}>
       <button
         type="button"
-        aria-label="Notifications"
+        id="header-notifications"
+        aria-label={tr("Notifications")}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className="relative flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:bg-muted"
@@ -68,10 +72,10 @@ export function NotificationBell() {
       </button>
 
       {open ? (
-        <div className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-[var(--radius)] border border-border bg-surface shadow-lg">
+        <div className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-[var(--radius)] border border-border bg-surface shadow-lg">
           <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
             <p className="text-sm font-semibold text-foreground">
-              Notifications
+              {tr("Notifications")}
             </p>
             {unread > 0 ? (
               <button
@@ -80,7 +84,7 @@ export function NotificationBell() {
                 disabled={markAll.isPending}
                 className="text-xs font-medium text-primary hover:underline disabled:opacity-50"
               >
-                Mark all read
+                {tr("Mark all read")}
               </button>
             ) : null}
           </div>
@@ -88,11 +92,11 @@ export function NotificationBell() {
           <div className="max-h-96 overflow-y-auto">
             {listQuery.isLoading ? (
               <p className="px-4 py-8 text-center text-sm text-muted-foreground">
-                Loading…
+                {tr("Loading…")}
               </p>
             ) : (listQuery.data?.length ?? 0) === 0 ? (
               <p className="px-4 py-8 text-center text-sm text-muted-foreground">
-                No notifications yet.
+                {tr("No notifications yet.")}
               </p>
             ) : (
               <ul className="divide-y divide-border">
@@ -149,7 +153,11 @@ function NotificationRow({
           {inner}
         </Link>
       ) : (
-        <button type="button" onClick={onOpen} className="block w-full text-left">
+        <button
+          type="button"
+          onClick={onOpen}
+          className="block w-full text-left"
+        >
           {inner}
         </button>
       )}

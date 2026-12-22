@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useMe } from "@/modules/auth/hooks/auth.hook";
@@ -26,6 +27,7 @@ export function RedirectIfAuthenticated({
   children: React.ReactNode;
   next?: string;
 }) {
+  const tr = useTranslate();
   const me = useMe(); // hydrate the session store from the cookie, if any
   const router = useRouter();
   const status = useAuthStore((s) => s.status);
@@ -38,19 +40,19 @@ export function RedirectIfAuthenticated({
   }, [status, user, router, next]);
 
   if (status === "authenticated") {
-    return <LoadingState label="Redirecting…" />;
+    return <LoadingState label={tr("Redirecting…")} />;
   }
   if (status === "unknown") {
     if (me.isError) {
       return (
         <ErrorState
-          title="Could not check your session"
+          title={tr("Could not check your session")}
           message={getErrorMessage(me.error, "Please try again.")}
           onRetry={() => me.refetch()}
         />
       );
     }
-    return <LoadingState label="Checking session…" />;
+    return <LoadingState label={tr("Checking session…")} />;
   }
 
   return <>{children}</>;

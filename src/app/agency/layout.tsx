@@ -1,19 +1,25 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import Link from "next/link";
 import {
   Building2,
   CalendarDays,
+  KeyRound,
   CarFront,
   FilePenLine,
   Inbox,
   LayoutDashboard,
+  MessagesSquare,
+  CircleUserRound,
   Store,
   MapPin,
   Settings,
   Users,
   Wallet,
 } from "lucide-react";
+import { AgencyIdentity } from "@/modules/agency/components/workspace";
+import "./workspace.css";
 import { RoleGuard } from "@/shared/auth/guard";
 import { ConsoleShell } from "@/shared/components/console-shell";
 import { LoadingState } from "@/shared/components/states";
@@ -31,22 +37,89 @@ import type { AgencyPermission } from "@/modules/agency/types/agency.types";
 type NavItem = {
   href: string;
   label: string;
+  mobileLabel?: string;
   icon: typeof LayoutDashboard;
   /** Permission required to see this item; undefined = always visible. */
   permission?: AgencyPermission;
 };
 
+const managementRoutes = new Set([
+  "/agency/branches",
+  "/agency/zones",
+  "/agency/settings",
+  "/agency/staff",
+  "/agency/account",
+]);
+
 const NAV: NavItem[] = [
-  { href: "/agency", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/agency/fleet", label: "Fleet", icon: CarFront, permission: "fleet:read" },
-  { href: "/agency/calendar", label: "Calendar", icon: CalendarDays, permission: "calendar:manage" },
-  { href: "/agency/requests", label: "Requests", icon: Inbox, permission: "bookings:read" },
-  { href: "/agency/walk-in", label: "Walk-in sale", icon: Store, permission: "bookings:handle" },
-  { href: "/agency/branches", label: "Branches", icon: Building2, permission: "branches:manage" },
-  { href: "/agency/zones", label: "Delivery zones", icon: MapPin, permission: "zones:manage" },
-  { href: "/agency/wallet", label: "Wallet", icon: Wallet, permission: "wallet:view" },
-  { href: "/agency/staff", label: "Staff", icon: Users, permission: "staff:manage" },
-  { href: "/agency/settings", label: "Settings", icon: Settings, permission: "agency:settings" },
+  { href: "/agency", label: "Overview", icon: LayoutDashboard },
+  {
+    href: "/agency/requests",
+    label: "Requests",
+    icon: Inbox,
+    permission: "bookings:read",
+  },
+  {
+    href: "/agency/handovers",
+    label: "Pickups & returns",
+    icon: KeyRound,
+    permission: "bookings:handle",
+  },
+  {
+    href: "/agency/calendar",
+    label: "Calendar",
+    icon: CalendarDays,
+    permission: "calendar:manage",
+  },
+  {
+    href: "/agency/fleet",
+    label: "Fleet",
+    icon: CarFront,
+    permission: "fleet:read",
+  },
+  {
+    href: "/agency/wallet",
+    label: "Earnings",
+    icon: Wallet,
+    permission: "wallet:view",
+  },
+  {
+    href: "/agency/messages",
+    label: "Messages",
+    icon: MessagesSquare,
+    permission: "bookings:read",
+  },
+  {
+    href: "/agency/walk-in",
+    label: "Walk-in sale",
+    icon: Store,
+    permission: "bookings:handle",
+  },
+  {
+    href: "/agency/branches",
+    label: "Branches",
+    icon: Building2,
+    permission: "branches:manage",
+  },
+  {
+    href: "/agency/zones",
+    label: "Delivery zones",
+    icon: MapPin,
+    permission: "zones:manage",
+  },
+  { href: "/agency/account", label: "Account", icon: CircleUserRound },
+  {
+    href: "/agency/staff",
+    label: "Team",
+    icon: Users,
+    permission: "staff:manage",
+  },
+  {
+    href: "/agency/settings",
+    label: "Settings",
+    icon: Settings,
+    permission: "agency:settings",
+  },
 ];
 
 /**
@@ -56,6 +129,7 @@ const NAV: NavItem[] = [
  * defensively: a session that predates the flags shows nothing.
  */
 function HostAgreementBanner() {
+  const tr = useTranslate();
   const { data } = useAgencySession();
   const { can } = usePermission();
   const agency = data?.agency;
@@ -74,22 +148,22 @@ function HostAgreementBanner() {
       <div className="space-y-1 text-sm">
         <p className="font-medium text-warning">
           {unsigned
-            ? "The host agreement has not been signed"
-            : "A new version of the host agreement needs your signature"}
+            ? tr("The host agreement has not been signed")
+            : tr("A new version of the host agreement needs your signature")}
         </p>
         <p className="text-muted-foreground">
           {unsigned
-            ? "Cars cannot be published and requests cannot be accepted until the owner signs it"
-            : "Your listings stay live meanwhile — the owner can sign the new version"}
+            ? tr("Cars cannot be published and requests cannot be accepted until the owner signs it")
+            : tr("Your listings stay live meanwhile — the owner can sign the new version")}
           {can("agency:settings") ? (
             <>
               {" "}
-              in{" "}
+              {tr("in")}{" "}
               <Link
                 href="/agency/settings"
                 className="font-medium text-warning underline underline-offset-2 hover:no-underline"
               >
-                Settings
+                {tr("Settings")}
               </Link>
               .
             </>
@@ -126,6 +200,7 @@ export default function AgencyLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const tr = useTranslate();
   const { can } = usePermission();
   useAgencyAccessRevokedWatcher();
 
@@ -145,8 +220,31 @@ export default function AgencyLayout({
   const items = NAV.filter(
     (item) =>
       (!item.permission || can(item.permission)) &&
+      (item.href !== "/agency/handovers" || can("bookings:read")) &&
       !(individual && item.href === "/agency/staff"),
-  );
+  ).map((item) => {
+    if (item.href === "/agency/account") {
+      const staff =
+        sessionQuery.data?.membership &&
+        sessionQuery.data.membership.role !== "owner";
+      return {
+        ...item,
+        mobileLabel: individual
+          ? tr("Host account")
+          : staff && !can("staff:manage")
+            ? tr("My permissions")
+            : tr("Agency account"),
+      };
+    }
+    if (item.href === "/agency/settings")
+      return {
+        ...item,
+        mobileLabel: individual ? tr("Settings") : tr("Agency settings"),
+      };
+    if (item.href === "/agency/staff")
+      return { ...item, mobileLabel: tr("Team & permissions") };
+    return item;
+  });
 
   // The status decides WHICH surface this route group IS, so none of them can
   // be drawn before it is known. Falling through to the dashboard meanwhile
@@ -160,7 +258,7 @@ export default function AgencyLayout({
   if (sessionQuery.isLoading) {
     return (
       <RoleGuard allow={["agency_owner", "agency_staff"]}>
-        <LoadingState label="Loading your agency…" />
+        <LoadingState label={tr("Loading your agency…")} />
       </RoleGuard>
     );
   }
@@ -186,17 +284,28 @@ export default function AgencyLayout({
 
   return (
     <RoleGuard allow={["agency_owner", "agency_staff"]}>
-      <ConsoleShell
-        groups={[{ items }]}
-        header={
-          <p className="font-display text-base leading-none text-foreground">
-            {agency?.name ?? "Agency"}
-          </p>
-        }
-        banner={<HostAgreementBanner />}
-      >
-        {children}
-      </ConsoleShell>
+      <div className="agency-workspace">
+        <ConsoleShell
+          groups={[
+            { items: items.filter((item) => !managementRoutes.has(item.href)) },
+            {
+              label: tr("Manage"),
+              items: items.filter((item) => managementRoutes.has(item.href)),
+            },
+          ]}
+          header={<AgencyIdentity />}
+          banner={
+            <>
+              <div className="mb-5 md:hidden">
+                <AgencyIdentity />
+              </div>
+              <HostAgreementBanner />
+            </>
+          }
+        >
+          {children}
+        </ConsoleShell>
+      </div>
     </RoleGuard>
   );
 }

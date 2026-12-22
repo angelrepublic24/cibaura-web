@@ -74,6 +74,7 @@ export type AgencyDirectorySort = "top_rated" | "most_reviews" | "name";
 
 /** Agency directory search filters — URL-driven, like the car search. */
 export interface AgencyDirectoryFilters {
+  q?: string;
   city?: string;
   sort?: AgencyDirectorySort;
   page?: number;

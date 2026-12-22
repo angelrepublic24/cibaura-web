@@ -1,3 +1,4 @@
+import { translationHooks } from "./helpers/translation-fixture.mjs";
 /**
  * Real components with serializer-shaped fixtures, no network.
  *
@@ -66,6 +67,7 @@ function load(file) {
   runInNewContext(outputText, {
     exports,
     require: (name) =>
+      name === "@/shared/i18n/use-translate" ? translationHooks :
       name === "react" || name === "react/jsx-runtime"
         ? require(name)
         : new Proxy({}, { get: (_target, key) => mocks[key] ?? stub }),

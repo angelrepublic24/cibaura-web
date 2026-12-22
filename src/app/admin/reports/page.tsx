@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -45,6 +46,7 @@ function filterLabel(status: StatusFilter): string {
 }
 
 export default function AdminReportsPage() {
+  const tr = useTranslate();
   const [status, setStatus] = useState<StatusFilter>("open");
   const [page, setPage] = useState(1);
 
@@ -58,18 +60,15 @@ export default function AdminReportsPage() {
     <RoleGuard allow={["platform_admin"]}>
       <div>
         <div>
-          <h1 className="font-display text-2xl text-foreground">Reports</h1>
+          <h1 className="font-display text-2xl text-foreground">{tr("Reports")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Users report listings, agencies, people and chat messages from
-            across the app. Take a report to show you are on it, then action
-            or dismiss it with a note. The person who reported it is never
-            notified and cannot see this queue.
+            {tr("Users report listings, agencies, people and chat messages from across the app. Take a report to show you are on it, then action or dismiss it with a note. The person who reported it is never notified and cannot see this queue.")}
           </p>
         </div>
 
         <div
           role="tablist"
-          aria-label="Report status"
+          aria-label={tr("Report status")}
           className="mt-6 inline-flex flex-wrap overflow-hidden rounded-md border border-border"
         >
           {FILTERS.map((s, i) => (
@@ -104,7 +103,7 @@ export default function AdminReportsPage() {
             </div>
           ) : list.isError ? (
             <ErrorState
-              title="Could not load reports"
+              title={tr("Could not load reports")}
               message={getErrorMessage(list.error, "Please try again.")}
               onRetry={() => list.refetch()}
             />
@@ -112,20 +111,20 @@ export default function AdminReportsPage() {
             <EmptyState
               title={
                 status
-                  ? `No ${filterLabel(status).toLowerCase()} reports`
-                  : "No reports"
+                  ? tr("No {0} reports", filterLabel(status).toLowerCase())
+                  : tr("No reports")
               }
               description={
                 status === "open"
-                  ? "Nothing is waiting for a decision right now."
-                  : "Nothing to show for this status."
+                  ? tr("Nothing is waiting for a decision right now.")
+                  : tr("Nothing to show for this status.")
               }
               className="py-12"
             />
           ) : (
             <>
               <p className="mb-3 text-sm text-muted-foreground">
-                {total} report{total === 1 ? "" : "s"}
+                {total}{" "}{tr("report")}{total === 1 ? "" : "s"}
               </p>
               <Card className="overflow-hidden">
                 <div className="overflow-x-auto">
@@ -137,14 +136,14 @@ export default function AdminReportsPage() {
                   >
                     <thead>
                       <tr className="border-b border-border text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                        <th className="px-4 py-3 font-medium">What</th>
-                        <th className="px-4 py-3 font-medium">Reason</th>
-                        <th className="px-4 py-3 font-medium">Detail</th>
-                        <th className="px-4 py-3 font-medium">Reported by</th>
-                        <th className="px-4 py-3 font-medium">Status</th>
-                        <th className="px-4 py-3 font-medium">Filed</th>
+                        <th className="px-4 py-3 font-medium">{tr("What")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Reason")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Detail")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Reported by")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Status")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Filed")}</th>
                         <th className="px-4 py-3 font-medium">
-                          <span className="sr-only">Open</span>
+                          <span className="sr-only">{tr("Open")}</span>
                         </th>
                       </tr>
                     </thead>
@@ -160,7 +159,7 @@ export default function AdminReportsPage() {
               {pageCount > 1 ? (
                 <div className="mt-6 flex items-center justify-between">
                   <p className="text-sm text-muted-foreground">
-                    Page {page} of {pageCount}
+                    {tr("Page")}{" "}{page}{" "}{tr("of")}{" "}{pageCount}
                   </p>
                   <div className="flex gap-2">
                     <Button
@@ -169,7 +168,7 @@ export default function AdminReportsPage() {
                       disabled={page <= 1 || list.isFetching}
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                     >
-                      Previous
+                      {tr("Previous")}
                     </Button>
                     <Button
                       variant="outline"
@@ -177,7 +176,7 @@ export default function AdminReportsPage() {
                       disabled={page >= pageCount || list.isFetching}
                       onClick={() => setPage((p) => p + 1)}
                     >
-                      Next
+                      {tr("Next")}
                     </Button>
                   </div>
                 </div>
@@ -191,6 +190,7 @@ export default function AdminReportsPage() {
 }
 
 function ReportRow({ report: r }: { report: AdminReport }) {
+  const tr = useTranslate();
   return (
     <tr className="align-top transition-colors hover:bg-muted/40">
       {/* `targetTypeLabel` arrives ready to paint ("car listing", "chat
@@ -221,14 +221,14 @@ function ReportRow({ report: r }: { report: AdminReport }) {
         <ReportStatusBadge status={r.status} />
       </td>
       <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
-        {formatDateTime(r.createdAt)}
+        {formatDateTime(r.createdAt, tr.language)}
       </td>
       <td className="whitespace-nowrap px-4 py-3 text-right">
         <Link
           href={`/admin/reports/${r.id}`}
           className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
         >
-          Review
+          {tr("Review")}
           <ChevronRight className="h-4 w-4" />
         </Link>
       </td>

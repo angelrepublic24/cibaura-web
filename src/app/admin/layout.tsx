@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -168,6 +169,7 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const tr = useTranslate();
   const pathname = usePathname();
 
   // The accept-invite screen is a PUBLIC account-creation entry reached from an
@@ -199,11 +201,11 @@ export default function AdminLayout({
               className="-mx-2 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <ArrowLeft className="h-4 w-4" />
-              Back to console
+              {tr("Back to console")}
             </Link>
           ) : (
             <p className="font-display text-base leading-none text-foreground">
-              Console
+              {tr("Console")}
             </p>
           )
         }

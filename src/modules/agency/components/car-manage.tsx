@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import Link from "next/link";
 
@@ -79,15 +80,16 @@ export function CarManage({ carId }: { carId: string }) {
 }
 
 function CarManageBody({ carId }: { carId: string }) {
+  const tr = useTranslate();
   const fleet = useAllFleet();
   const { can } = usePermission();
   const canWrite = can("fleet:write");
 
-  if (fleet.isLoading) return <LoadingState label="Loading car…" />;
+  if (fleet.isLoading) return <LoadingState label={tr("Loading car…")} />;
   if (fleet.isError) {
     return (
       <ErrorState
-        title="Could not load this car"
+        title={tr("Could not load this car")}
         message={getErrorMessage(fleet.error, "Please try again.")}
         onRetry={() => void fleet.refetch()}
       />
@@ -98,11 +100,11 @@ function CarManageBody({ carId }: { carId: string }) {
   if (!car) {
     return (
       <EmptyState
-        title="This car is not in your fleet"
-        description="It may have been removed, or the link is from another agency."
+        title={tr("This car is not in your fleet")}
+        description={tr("It may have been removed, or the link is from another agency.")}
         action={
           <Link href="/agency/fleet" className={buttonVariants({ variant: "outline" })}>
-            Back to fleet
+            {tr("Back to fleet")}
           </Link>
         }
       />
@@ -119,7 +121,7 @@ function CarManageBody({ carId }: { carId: string }) {
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to fleet
+          {tr("Back to fleet")}
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-border bg-muted">
@@ -133,7 +135,7 @@ function CarManageBody({ carId }: { carId: string }) {
             <p className="text-sm text-muted-foreground">
               {car.plate ? `${car.plate} · ` : ""}
               {formatMoneyCents(car.hostDailyRateCents)}/day ·{" "}
-              {depositSummary(car)}
+              {tr(depositSummary(car))}
             </p>
           </div>
         </div>
@@ -146,10 +148,9 @@ function CarManageBody({ carId }: { carId: string }) {
       {canWrite ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Listing details</CardTitle>
+            <CardTitle className="text-base">{tr("Listing details")}</CardTitle>
             <CardDescription>
-              Catalog make/model, specs, the private plate, your daily rate
-              and the security deposit.
+              {tr("Catalog make/model, specs, the private plate, your daily rate and the security deposit.")}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -161,10 +162,9 @@ function CarManageBody({ carId }: { carId: string }) {
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
-            <p className="font-medium text-foreground">Photos</p>
+            <p className="font-medium text-foreground">{tr("Photos")}</p>
             <p className="text-sm text-muted-foreground">
-              {car.photos.length} photo{car.photos.length === 1 ? "" : "s"} —
-              the first one is the cover on search results.
+              {car.photos.length}{" "}{tr("photo")}{car.photos.length === 1 ? "" : "s"}{" "}{tr("— the first one is the cover on search results.")}
             </p>
           </div>
           {canWrite ? (
@@ -173,7 +173,7 @@ function CarManageBody({ carId }: { carId: string }) {
               className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               <ImagePlus className="mr-1.5 h-4 w-4" />
-              Manage photos
+              {tr("Manage photos")}
             </Link>
           ) : null}
         </CardContent>
@@ -207,6 +207,7 @@ function describeStatusError(error: unknown): {
 }
 
 function PublishCard({ car }: { car: AgencyCar }) {
+  const tr = useTranslate();
   const session = useAgencySession();
   const agency = session.data?.agency;
 
@@ -230,32 +231,32 @@ function PublishCard({ car }: { car: AgencyCar }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Visibility</CardTitle>
+        <CardTitle className="text-base">{tr("Visibility")}</CardTitle>
         <CardDescription>
           {car.status === "active"
-            ? "This car appears in search and accepts booking requests."
+            ? tr("This car appears in search and accepts booking requests.")
             : car.status === "paused"
-              ? "Paused — hidden from search; existing bookings are unaffected."
-              : "Draft — not visible to renters yet."}
+              ? tr("Paused — hidden from search; existing bookings are unaffected.")
+              : tr("Draft — not visible to renters yet.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {car.status !== "active" ? (
           <ul className="space-y-1 text-xs text-muted-foreground">
             {notVerified ? (
-              <li>· Your account must be verified by our team first.</li>
+              <li>{tr("· Your account must be verified by our team first.")}</li>
             ) : null}
             {agreementMissing ? (
               <li>
-                · The host agreement is not signed —{" "}
+                {tr("· The host agreement is not signed —")}{" "}
                 <Link href="/agency/settings" className="text-primary underline">
-                  sign it in Settings
+                  {tr("sign it in Settings")}
                 </Link>
                 .
               </li>
             ) : null}
             {registrationMissing ? (
-              <li>· The registration document below must be verified.</li>
+              <li>{tr("· The registration document below must be verified.")}</li>
             ) : null}
           </ul>
         ) : null}
@@ -267,7 +268,7 @@ function PublishCard({ car }: { car: AgencyCar }) {
               disabled={setStatus.isPending}
               onClick={() => setStatus.mutate("active")}
             >
-              {setStatus.isPending ? "Publishing…" : "Publish"}
+              {setStatus.isPending ? tr("Publishing…") : tr("Publish")}
             </Button>
           ) : (
             <Button
@@ -276,7 +277,7 @@ function PublishCard({ car }: { car: AgencyCar }) {
               disabled={setStatus.isPending}
               onClick={() => setStatus.mutate("paused")}
             >
-              {setStatus.isPending ? "Pausing…" : "Pause"}
+              {setStatus.isPending ? tr("Pausing…") : tr("Pause")}
             </Button>
           )}
           {car.status === "paused" ? (
@@ -286,7 +287,7 @@ function PublishCard({ car }: { car: AgencyCar }) {
               disabled={setStatus.isPending}
               onClick={() => setStatus.mutate("draft")}
             >
-              Back to draft
+              {tr("Back to draft")}
             </Button>
           ) : null}
         </div>
@@ -296,7 +297,7 @@ function PublishCard({ car }: { car: AgencyCar }) {
             className="space-y-1 rounded-[var(--radius-sm)] border border-red-200 bg-red-50 p-3"
             role="alert"
           >
-            <p className="text-sm text-red-700">{error.message}</p>
+            <p className="text-sm text-red-700">{tr(error.message)}</p>
             {error.action ? (
               <Link
                 href={error.action.href}

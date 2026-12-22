@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Clock, Gavel } from "lucide-react";
@@ -57,6 +58,7 @@ function describeRespondError(error: unknown): string {
  * same signed-URL viewer as the inspections.
  */
 export function ClaimResponseCard({ booking }: { booking: BookingDetail }) {
+  const tr = useTranslate();
   const claim = booking.claim;
   const inspections = useBookingInspections(booking.id, !!claim);
 
@@ -74,18 +76,18 @@ export function ClaimResponseCard({ booking }: { booking: BookingDetail }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <Gavel className="h-4 w-4" />
-            Damage claim · {formatMoneyCents(claim.requestedCents, currency)}
+            {tr("Damage claim ·")}{" "}{formatMoneyCents(claim.requestedCents, currency)}
           </CardTitle>
-          <Badge variant={meta.tone}>{meta.label}</Badge>
+          <Badge variant={meta.tone}>{tr(meta.label)}</Badge>
         </div>
         <CardDescription>
-          Filed by {booking.agency.name} on {formatDateTime(claim.createdAt)}.
+          {tr("Filed by")}{" "}{booking.agency.name}{" "}{tr("on")}{" "}{formatDateTime(claim.createdAt, tr.language)}.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
         <div>
           <p className="text-xs uppercase tracking-wide text-muted-foreground">
-            What the host reported
+            {tr("What the host reported")}
           </p>
           <p className="mt-1 whitespace-pre-line rounded-[var(--radius-sm)] bg-muted/60 p-3 leading-relaxed text-foreground">
             {claim.description}
@@ -95,10 +97,10 @@ export function ClaimResponseCard({ booking }: { booking: BookingDetail }) {
         {claim.evidenceMediaIds.length > 0 ? (
           <div>
             <p className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">
-              Evidence ({claim.evidenceMediaIds.length})
+              {tr("Evidence (")}{claim.evidenceMediaIds.length})
             </p>
             {inspections.isLoading ? (
-              <p className="text-muted-foreground">Loading evidence…</p>
+              <p className="text-muted-foreground">{tr("Loading evidence…")}</p>
             ) : inspections.isError ? (
               <div className="space-y-2">
                 <p className="text-red-700">
@@ -110,13 +112,13 @@ export function ClaimResponseCard({ booking }: { booking: BookingDetail }) {
                   variant="outline"
                   onClick={() => inspections.refetch()}
                 >
-                  Try again
+                  {tr("Try again")}
                 </Button>
               </div>
             ) : (
               <InspectionMediaGrid
                 media={evidence}
-                emptyLabel="The referenced files are not available right now."
+                emptyLabel={tr("The referenced files are not available right now.")}
               />
             )}
           </div>
@@ -142,19 +144,20 @@ function ClaimAmounts({
   booking: BookingDetail;
   claim: ClaimDto;
 }) {
+  const tr = useTranslate();
   const currency = claim.currency ?? booking.pricing.currency;
   const deposit = booking.deposit;
   return (
     <dl className="space-y-1.5 rounded-[var(--radius-sm)] border border-border p-3">
       <div className="flex justify-between">
-        <dt className="text-muted-foreground">Requested by the host</dt>
+        <dt className="text-muted-foreground">{tr("Requested by the host")}</dt>
         <dd className="font-medium text-foreground">
           {formatMoneyCents(claim.requestedCents, currency)}
         </dd>
       </div>
-      {deposit ? (
+      {deposit && deposit.status !== "waived" && deposit.amountCents > 0 ? (
         <div className="flex justify-between">
-          <dt className="text-muted-foreground">Your deposit on hold</dt>
+          <dt className="text-muted-foreground">{tr("Booking deposit")}</dt>
           <dd className="font-medium text-foreground">
             {formatMoneyCents(deposit.amountCents, deposit.currency)}
           </dd>
@@ -162,7 +165,7 @@ function ClaimAmounts({
       ) : null}
       {claim.approvedCents !== null ? (
         <div className="flex justify-between">
-          <dt className="text-muted-foreground">Approved</dt>
+          <dt className="text-muted-foreground">{tr("Approved")}</dt>
           <dd className="font-medium text-foreground">
             {formatMoneyCents(claim.approvedCents, currency)}
           </dd>
@@ -170,7 +173,7 @@ function ClaimAmounts({
       ) : null}
       {claim.capturedCents > 0 ? (
         <div className="flex justify-between">
-          <dt className="text-muted-foreground">Captured from your deposit</dt>
+          <dt className="text-muted-foreground">{tr("Captured from your deposit")}</dt>
           <dd className="font-medium text-red-700">
             {formatMoneyCents(claim.capturedCents, currency)}
           </dd>
@@ -178,7 +181,7 @@ function ClaimAmounts({
       ) : null}
       {claim.uncollectedCents > 0 ? (
         <div className="flex justify-between">
-          <dt className="text-muted-foreground">Not collected</dt>
+          <dt className="text-muted-foreground">{tr("Not collected")}</dt>
           <dd className="font-medium text-foreground">
             {formatMoneyCents(claim.uncollectedCents, currency)}
           </dd>
@@ -195,6 +198,7 @@ function RespondForm({
   booking: BookingDetail;
   claim: ClaimDto;
 }) {
+  const tr = useTranslate();
   const now = useNow();
   const deadline = new Date(claim.respondBy).getTime();
   const remaining = Number.isNaN(deadline) ? null : deadline - now;
@@ -205,6 +209,8 @@ function RespondForm({
     defaultValues: { note: "" },
   });
   const response = form.watch("response");
+  const deposit = booking.deposit;
+  const noDeposit = !deposit || deposit.status === "waived" || deposit.amountCents <= 0;
 
   const respond = useRespondClaim(booking.id, claim.id);
 
@@ -223,7 +229,7 @@ function RespondForm({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-semibold text-amber-900">
-          Your response is needed
+          {tr("Your response is needed")}
         </p>
         <span
           className={cn(
@@ -232,23 +238,22 @@ function RespondForm({
               ? "border-destructive/30 bg-destructive/10 text-destructive"
               : "border-amber-300 bg-white text-amber-900",
           )}
-          title={`Respond by ${formatDateTime(claim.respondBy)}`}
+          title={tr("Respond by {0}", formatDateTime(claim.respondBy, tr.language))}
         >
           <Clock className="h-3 w-3" />
           {remaining === null
-            ? `Respond by ${formatDateTime(claim.respondBy)}`
+            ? tr("Respond by {0}", formatDateTime(claim.respondBy, tr.language))
             : overdue
-              ? "Response window closed"
-              : `${formatRemaining(remaining)} left to respond`}
+              ? tr("Response window closed")
+              : tr("{0} left to respond", formatRemaining(remaining))}
         </span>
       </div>
       <p className="text-sm text-amber-900">
-        If you do not respond by {formatDateTime(claim.respondBy)}, the claim
-        goes to our team for a decision.
+        {tr("If you do not respond by")}{" "}{formatDateTime(claim.respondBy, tr.language)}{tr(", the claim goes to our team for a decision.")}
       </p>
 
       <fieldset className="space-y-2">
-        <legend className="sr-only">Your response</legend>
+        <legend className="sr-only">{tr("Your response")}</legend>
         <label className="flex items-start gap-2.5 rounded-[var(--radius-sm)] border border-border bg-white p-3 text-sm">
           <input
             type="radio"
@@ -258,11 +263,11 @@ function RespondForm({
             {...form.register("response")}
           />
           <span>
-            <span className="font-medium text-foreground">Accept the claim.</span>{" "}
+            <span className="font-medium text-foreground">{tr("Accept the claim.")}</span>{" "}
             <span className="text-muted-foreground">
-              The requested amount — capped at your deposit on hold — is
-              captured from the deposit and paid to the host at settlement.
-              Any remainder of the hold is released.
+              {noDeposit
+                ? tr("No deposit is held. Accepting this claim will not charge your card.")
+                : tr("Accepting is final. Only funds still held on your card can be charged, up to the requested amount. If the hold has expired, there is no charge.")}
             </span>
           </span>
         </label>
@@ -275,31 +280,29 @@ function RespondForm({
             {...form.register("response")}
           />
           <span>
-            <span className="font-medium text-foreground">Reject the claim.</span>{" "}
+            <span className="font-medium text-foreground">{tr("Reject the claim.")}</span>{" "}
             <span className="text-muted-foreground">
-              Our team reviews the inspection records, your note and the
-              host&apos;s evidence, then approves an amount (possibly zero) or
-              rejects it. Your deposit stays on hold until then.
+              {tr("Our team reviews both inspection reports, your note and the evidence, then decides whether to approve an amount or reject the claim.")}
             </span>
           </span>
         </label>
         {form.formState.errors.response ? (
           <p className="text-sm text-destructive">
-            {form.formState.errors.response.message}
+            {tr(form.formState.errors.response.message)}
           </p>
         ) : null}
       </fieldset>
 
       <div className="space-y-1.5">
         <Label htmlFor="claim-note">
-          {response === "reject" ? "Why you disagree" : "Note (optional)"}
+          {response === "reject" ? tr("Why you disagree") : tr("Note (optional)")}
         </Label>
         <Textarea
           id="claim-note"
           placeholder={
             response === "reject"
-              ? "Explain what you disagree with — this is what the admin reads."
-              : "Anything the host or our team should know."
+              ? tr("Explain what you disagree with — this is what the admin reads.")
+              : tr("Anything the host or our team should know.")
           }
           maxLength={CLAIM_NOTE_MAX}
           disabled={respond.isPending || overdue}
@@ -308,14 +311,14 @@ function RespondForm({
         />
         {form.formState.errors.note ? (
           <p className="text-sm text-destructive">
-            {form.formState.errors.note.message}
+            {tr(form.formState.errors.note.message)}
           </p>
         ) : null}
       </div>
 
       {respond.isError ? (
         <p className="text-sm text-destructive" role="alert">
-          {describeRespondError(respond.error)}
+          {tr(describeRespondError(respond.error))}
         </p>
       ) : null}
 
@@ -326,10 +329,10 @@ function RespondForm({
         disabled={respond.isPending || overdue}
       >
         {respond.isPending
-          ? "Sending…"
+          ? tr("Sending…")
           : response === "accept"
-            ? "Accept and close the claim"
-            : "Send my response"}
+            ? tr("Accept and close the claim")
+            : tr("Send my response")}
       </Button>
     </form>
   );
@@ -342,6 +345,7 @@ function ClaimOutcome({
   booking: BookingDetail;
   claim: ClaimDto;
 }) {
+  const tr = useTranslate();
   const currency = claim.currency ?? booking.pricing.currency;
   let tone = "border-border bg-muted/60 text-muted-foreground";
   let body: string;
@@ -354,33 +358,39 @@ function ClaimOutcome({
       tone = "border-amber-200 bg-amber-50 text-amber-900";
       break;
     case "approved":
-      body = `The claim was approved for ${formatMoneyCents(claim.approvedCents ?? claim.capturedCents, currency)}${claim.decidedAt ? ` on ${formatDateTime(claim.decidedAt)}` : ""}. ${claim.capturedCents > 0 ? `${formatMoneyCents(claim.capturedCents, currency)} was captured from your deposit; any remainder of the hold was released.` : "The amount is collected from your deposit."}`;
+      body = [
+        tr("Approved for {0}.", formatMoneyCents(claim.approvedCents ?? claim.capturedCents, currency)),
+        claim.capturedCents > 0
+          ? tr("We collected {0} from your deposit and released any remaining hold.", formatMoneyCents(claim.capturedCents, currency))
+          : tr("No money was collected from your card for this claim."),
+      ].join(" ");
       tone = "border-red-200 bg-red-50 text-red-800";
       break;
     case "approved_uncollectible":
-      body = `The claim was approved for ${formatMoneyCents(claim.approvedCents ?? 0, currency)}, but your deposit hold was no longer available to collect it. Our team will contact you about payment.`;
+      body = tr("The claim was approved for {0}, but the deposit was no longer available. No payment was collected.", formatMoneyCents(claim.approvedCents ?? 0, currency));
       tone = "border-red-200 bg-red-50 text-red-800";
       break;
     case "rejected":
-      body = `The claim was rejected${claim.decidedAt ? ` on ${formatDateTime(claim.decidedAt)}` : ""}. Nothing is captured and your deposit hold is released.`;
+      body = tr("The claim was rejected. No money was collected.") + " " + tr("Any remaining hold will be released.");
       tone = "border-emerald-200 bg-emerald-50 text-emerald-800";
       break;
     case "withdrawn":
-      body = "The host withdrew the claim. Nothing is captured and your deposit hold is released.";
+      body = tr("The host withdrew the claim. No money was collected.") + " " + tr("Any remaining hold will be released.");
       tone = "border-emerald-200 bg-emerald-50 text-emerald-800";
       break;
     default:
-      body = `Claim status: ${claim.status}.`;
+      body = tr("Claim status:") + " " + claim.status;
   }
 
   return (
     <div className={cn("space-y-1 rounded-[var(--radius-sm)] border p-3 text-sm", tone)}>
-      <p>{body}</p>
+      <p>{tr(body)}</p>
+      {claim.decidedAt ? <p className="text-xs">{formatDateTime(claim.decidedAt, tr.language)}</p> : null}
       {claim.customerNote ? (
-        <p className="text-xs">Your note: “{claim.customerNote}”</p>
+        <p className="text-xs">{tr("Your note: “")}{claim.customerNote}”</p>
       ) : null}
       {claim.decisionNote ? (
-        <p className="text-xs">Decision note: “{claim.decisionNote}”</p>
+        <p className="text-xs">{tr("Decision note: “")}{claim.decisionNote}”</p>
       ) : null}
     </div>
   );

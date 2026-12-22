@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
@@ -52,6 +53,7 @@ function AgreementConsentForm({
   signing: boolean;
   error: SignStepError | null;
 }) {
+  const tr = useTranslate();
   const fullName = useAuthStore((state) => state.user?.fullName ?? "");
   const form = useForm<SignRentalAgreementFormValues>({
     resolver: zodResolver(signRentalAgreementSchema),
@@ -73,10 +75,10 @@ function AgreementConsentForm({
       className="space-y-4 rounded-[var(--radius-sm)] border border-border p-4"
     >
       <div className="space-y-1.5">
-        <Label htmlFor="ra-typed-name">Type your full legal name</Label>
+        <Label htmlFor="ra-typed-name">{tr("Type your full legal name")}</Label>
         <Input
           id="ra-typed-name"
-          placeholder={fullName || "Your full legal name"}
+          placeholder={fullName || tr("Your full legal name")}
           autoComplete="name"
           maxLength={TYPED_NAME_MAX}
           aria-invalid={!!errors.typedName}
@@ -84,11 +86,10 @@ function AgreementConsentForm({
           {...form.register("typedName")}
         />
         {errors.typedName ? (
-          <p className="text-sm text-destructive">{errors.typedName.message}</p>
+          <p className="text-sm text-destructive">{tr(errors.typedName.message)}</p>
         ) : (
           <p className="text-xs text-muted-foreground">
-            Your typed name is your electronic signature. We also record the
-            date, time, IP address and browser used to sign.
+            {tr("Your typed name is your electronic signature. We also record the date, time, IP address and browser used to sign.")}
           </p>
         )}
       </div>
@@ -101,22 +102,21 @@ function AgreementConsentForm({
           {...form.register("acceptAgreement")}
         />
         <span>
-          I have read the rental agreement above and agree to be bound by it,
-          together with the{" "}
+          {tr("I have read the rental agreement above and agree to be bound by it, together with the")}{" "}
           <Link
             href="/legal/terms"
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary underline underline-offset-2"
           >
-            Terms of Service
+            {tr("Terms of Service")}
           </Link>
           .
         </span>
       </label>
       {errors.acceptAgreement && (
         <p className="text-sm text-destructive">
-          {errors.acceptAgreement.message}
+          {tr(errors.acceptAgreement.message)}
         </p>
       )}
       {error && (
@@ -124,7 +124,7 @@ function AgreementConsentForm({
           className="space-y-1 rounded-[var(--radius-sm)] border border-red-200 bg-red-50 p-3"
           role="alert"
         >
-          <p className="text-sm text-red-700">{error.message}</p>
+          <p className="text-sm text-red-700">{tr(error.message)}</p>
           {error.action && (
             <Link
               href={error.action.href}
@@ -138,7 +138,7 @@ function AgreementConsentForm({
       <div className="flex justify-end">
         <Button type="submit" disabled={signing || !isCurrent()}>
           <FilePenLine className="h-4 w-4" />
-          {signing ? "Signing and sending…" : "Sign and send request"}
+          {signing ? tr("Signing and sending…") : tr("Sign and send request")}
         </Button>
       </div>
     </form>
@@ -166,6 +166,7 @@ export function RentalAgreementSignDialog({
   signing: boolean;
   error: SignStepError | null;
 }) {
+  const tr = useTranslate();
   const preview = useAgreementPreview(
     {
       ...snapshot.input,
@@ -244,7 +245,7 @@ export function RentalAgreementSignDialog({
       onClose={() => {
         if (!signing) onClose();
       }}
-      title="Review and sign the rental agreement"
+      title={tr("Review and sign the rental agreement")}
       description={`${carLabel} · ${agencyName}`}
       className="max-w-2xl"
     >
@@ -259,8 +260,7 @@ export function RentalAgreementSignDialog({
             }}
           />
           <p className="mt-2 text-xs text-muted-foreground">
-            Selected card: {snapshot.card.brand} •••• {snapshot.card.last4}.
-            Terms version: {snapshot.termsVersion}.
+            {tr("Selected card:")}{" "}{snapshot.card.brand} •••• {snapshot.card.last4}{tr(". Terms version:")}{" "}{snapshot.termsVersion}.
           </p>
         </div>
         {preview.isLoading ? (
@@ -285,7 +285,7 @@ export function RentalAgreementSignDialog({
               variant="outline"
               onClick={() => preview.refetch()}
             >
-              Try again
+              {tr("Try again")}
             </Button>
           </div>
         ) : template ? (
@@ -293,14 +293,13 @@ export function RentalAgreementSignDialog({
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="font-semibold">{template.title}</h3>
               <span className="text-xs text-muted-foreground">
-                Version {template.version}
+                {tr("Version")}{" "}{template.version}
               </span>
             </div>
             <ContractHtml html={template.html} className="max-h-[22rem]" />
             <p className="mt-2 text-xs text-muted-foreground">
-              This agreement and its quoted amounts are the ones you are
-              reviewing. A signed copy is stored with your booking; {agencyName}{" "}
-              countersigns when they accept.
+              {tr("This agreement and its quoted amounts are the ones you are reviewing. A signed copy is stored with your booking;")}{" "}{agencyName}{" "}
+              {tr("countersigns when they accept.")}
             </p>
           </div>
         ) : null}
@@ -317,7 +316,7 @@ export function RentalAgreementSignDialog({
             onInvalidated={onInvalidated}
             onSign={onSign}
             signing={signing || preview.isFetching}
-            error={error}
+            error={tr(error)}
           />
         )}
         <div className="flex justify-start">
@@ -327,7 +326,7 @@ export function RentalAgreementSignDialog({
             disabled={signing}
             onClick={onClose}
           >
-            Back
+            {tr("Back")}
           </Button>
         </div>
       </div>

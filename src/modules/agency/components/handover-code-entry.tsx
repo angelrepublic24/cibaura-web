@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 
 import { CheckCircle2, KeyRound } from "lucide-react";
@@ -39,6 +40,7 @@ const CODE_LENGTH = 6;
  * check-in inspection), and both read the stamp this writes.
  */
 export function HandoverCodeEntry({ booking }: { booking: BookingDetail }) {
+  const tr = useTranslate();
   const { can } = usePermission();
   const [code, setCode] = useState("");
 
@@ -64,9 +66,8 @@ export function HandoverCodeEntry({ booking }: { booking: BookingDetail }) {
         <CardContent className="flex items-center gap-3 py-4">
           <CheckCircle2 className="size-5 shrink-0 text-primary" aria-hidden />
           <p className="text-sm text-muted-foreground">
-            Hand-over confirmed by the renter on{" "}
-            {formatDateTime(booking.handover.confirmedAt)}. You can record the
-            pick-up.
+            {tr("Hand-over confirmed by the renter on")}{" "}
+            {formatDateTime(booking.handover.confirmedAt, tr.language)}{tr(". You can record the pick-up.")}
           </p>
         </CardContent>
       </Card>
@@ -80,18 +81,16 @@ export function HandoverCodeEntry({ booking }: { booking: BookingDetail }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <KeyRound className="size-4 text-primary" aria-hidden />
-          Confirm the hand-over
+          {tr("Confirm the hand-over")}
         </CardTitle>
         <CardDescription>
-          Ask the renter for the six-digit code in their booking and enter it
-          here. The rental cannot start without it.
+          {tr("Ask the renter for the six-digit code in their booking and enter it here. The rental cannot start without it.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {!can("bookings:handle") ? (
           <p className="text-sm text-muted-foreground">
-            You need the &quot;Accept / reject bookings&quot; permission to
-            confirm a hand-over.
+            {tr("You need the \"Manage bookings and inspections\" permission to confirm a hand-over.")}
           </p>
         ) : (
           <form
@@ -102,7 +101,7 @@ export function HandoverCodeEntry({ booking }: { booking: BookingDetail }) {
             }}
           >
             <div className="space-y-1.5">
-              <Label htmlFor="handover-code">Hand-over code</Label>
+              <Label htmlFor="handover-code">{tr("Hand-over code")}</Label>
               <Input
                 id="handover-code"
                 inputMode="numeric"
@@ -115,7 +114,7 @@ export function HandoverCodeEntry({ booking }: { booking: BookingDetail }) {
               />
             </div>
             <Button type="submit" disabled={!complete || confirm.isPending}>
-              {confirm.isPending ? "Checking…" : "Confirm"}
+              {confirm.isPending ? tr("Checking…") : tr("Confirm")}
             </Button>
           </form>
         )}

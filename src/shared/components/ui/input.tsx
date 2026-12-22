@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import * as React from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,7 @@ const Input = React.forwardRef<
   HTMLInputElement,
   React.InputHTMLAttributes<HTMLInputElement>
 >(function Input({ className, type, ...props }, ref) {
+  const tr = useTranslate();
   const [show, setShow] = React.useState(false);
   const isPassword = type === "password";
 
@@ -45,7 +47,7 @@ const Input = React.forwardRef<
         // formulario, y no debe interponerse entre el campo y el botón de envío.
         tabIndex={-1}
         onClick={() => setShow((s) => !s)}
-        aria-label={show ? "Hide password" : "Show password"}
+        aria-label={show ? tr("Hide password") : tr("Show password")}
         className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none"
       >
         {show ? (

@@ -1,3 +1,4 @@
+import { translationHooks } from "./helpers/translation-fixture.mjs";
 /** Contract regressions against the real API adapter with a synthetic transport.
  * No authenticated API writes. Run: node scripts/platform-config-smoke.mjs
  */
@@ -21,7 +22,7 @@ function load(file, dependencies, jsx = false) {
   runInNewContext(outputText, {
     exports,
     console,
-    require: (name) => dependencies[name] ?? require(name),
+    require: (name) => name === "@/shared/i18n/use-translate" ? translationHooks : dependencies[name] ?? require(name),
   });
   return exports;
 }

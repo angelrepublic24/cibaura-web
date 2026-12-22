@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import {
   PriceBreakdown,
   type PriceBreakdownViewer,
@@ -30,6 +31,7 @@ import { cn } from "@/lib/utils";
 /** Happy-path timeline with the current state highlighted; terminal
  *  branches (rejected/expired/cancelled) render as a banner instead. */
 export function StateTimeline({ booking }: { booking: Booking }) {
+  const tr = useTranslate();
   const isTerminal = BOOKING_TERMINAL_STATES.includes(booking.state);
   const currentIdx = BOOKING_HAPPY_PATH.indexOf(booking.state);
   const reason = closedBookingReason(booking);
@@ -37,12 +39,12 @@ export function StateTimeline({ booking }: { booking: Booking }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Booking progress</CardTitle>
+        <CardTitle className="text-base">{tr("Booking progress")}</CardTitle>
       </CardHeader>
       <CardContent>
         {isTerminal ? (
           <div className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
-            This booking ended as <strong>{booking.state}</strong>
+            {tr("This booking ended as")}{" "}<strong>{booking.state}</strong>
             {reason ? ` — ${reason}` : ""}.
           </div>
         ) : (
@@ -96,11 +98,12 @@ export function PricingCard({
   booking: Booking;
   viewer: PriceBreakdownViewer;
 }) {
+  const tr = useTranslate();
   const p = booking.pricing;
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Price breakdown</CardTitle>
+        <CardTitle className="text-base">{tr("Price breakdown")}</CardTitle>
       </CardHeader>
       <CardContent>
         <PriceBreakdown
@@ -112,7 +115,7 @@ export function PricingCard({
           }}
         />
         <p className="mt-2 text-xs text-muted-foreground">
-          Snapshot frozen at request time — computed by the server.
+          {tr("Snapshot frozen at request time — computed by the server.")}
         </p>
       </CardContent>
     </Card>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 
 import { FilePenLine, Plus } from "lucide-react";
@@ -44,6 +45,7 @@ const KIND_DESCRIPTIONS: Record<ContractKind, string> = {
 };
 
 export default function AdminContractsPage() {
+  const tr = useTranslate();
   const [kind, setKind] = useState<ContractKind>("host_agreement");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -51,18 +53,15 @@ export default function AdminContractsPage() {
     <RoleGuard allow={["platform_admin"]}>
       <div>
         <div>
-          <h1 className="font-display text-2xl text-foreground">Contracts</h1>
+          <h1 className="font-display text-2xl text-foreground">{tr("Contracts")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Edit the contract templates as Markdown with variables, preview
-            them as the server renders them, and publish new versions. Signed
-            documents are immutable snapshots of the version they were signed
-            under.
+            {tr("Edit the contract templates as Markdown with variables, preview them as the server renders them, and publish new versions. Signed documents are immutable snapshots of the version they were signed under.")}
           </p>
         </div>
 
         <div
           role="tablist"
-          aria-label="Contract kind"
+          aria-label={tr("Contract kind")}
           className="mt-6 inline-flex overflow-hidden rounded-md border border-border"
         >
           {CONTRACT_KINDS.map((k, i) => (
@@ -83,12 +82,12 @@ export default function AdminContractsPage() {
                   : "text-muted-foreground hover:bg-muted",
               )}
             >
-              {CONTRACT_KIND_LABELS[k]}
+              {tr(CONTRACT_KIND_LABELS[k])}
             </button>
           ))}
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
-          {KIND_DESCRIPTIONS[kind]}
+          {tr(KIND_DESCRIPTIONS[kind])}
         </p>
 
         <KindWorkspace
@@ -111,6 +110,7 @@ function KindWorkspace({
   selectedId: string | null;
   onSelect: (id: string) => void;
 }) {
+  const tr = useTranslate();
   const list = useContractTemplates(kind);
   const templates = list.data ?? [];
   const published = templates.find((t) => t.status === "published") ?? null;
@@ -143,10 +143,10 @@ function KindWorkspace({
         >
           <Plus className="h-4 w-4" />
           {createDraft.isPending
-            ? "Creating…"
+            ? tr("Creating…")
             : published
-              ? "New draft from published"
-              : "New draft"}
+              ? tr("New draft from published")
+              : tr("New draft")}
         </Button>
         {createDraft.error ? (
           <p className="text-sm text-destructive" role="alert">
@@ -162,14 +162,14 @@ function KindWorkspace({
           </div>
         ) : list.isError ? (
           <ErrorState
-            title="Could not load templates"
+            title={tr("Could not load templates")}
             message={getErrorMessage(list.error, "Please try again.")}
             onRetry={() => list.refetch()}
           />
         ) : templates.length === 0 ? (
           <EmptyState
-            title="No versions yet"
-            description="Create a draft to write the first version of this contract."
+            title={tr("No versions yet")}
+            description={tr("Create a draft to write the first version of this contract.")}
             className="py-10"
           />
         ) : (
@@ -194,7 +194,7 @@ function KindWorkspace({
             <CardContent className="py-16">
               <p className="flex items-center justify-center gap-2 text-center text-sm text-muted-foreground">
                 <FilePenLine className="h-4 w-4" />
-                Select a version to read it, or create a draft to start editing.
+                {tr("Select a version to read it, or create a draft to start editing.")}
               </p>
             </CardContent>
           </Card>
@@ -213,6 +213,7 @@ function TemplateListItem({
   selected: boolean;
   onSelect: () => void;
 }) {
+  const tr = useTranslate();
   return (
     <li>
       <button
@@ -228,7 +229,7 @@ function TemplateListItem({
       >
         <div className="flex items-start justify-between gap-2">
           <span className="font-medium text-foreground">
-            {t.version === null ? "Draft" : `v${t.version}`} · {t.title}
+            {t.version === null ? tr("Draft") : `v${t.version}`} · {t.title}
           </span>
           <TemplateStatusBadge status={t.status} />
         </div>
@@ -239,9 +240,9 @@ function TemplateListItem({
         ) : null}
         <p className="mt-2 text-xs text-muted-foreground">
           {t.publishedAt
-            ? `Published ${formatDateTime(t.publishedAt)}`
-            : `Created ${formatDateTime(t.createdAt)}`}
-          {t.requireResign ? " · re-sign required" : ""}
+            ? tr("Published {0}", formatDateTime(t.publishedAt, tr.language))
+            : tr("Created {0}", formatDateTime(t.createdAt, tr.language))}
+          {t.requireResign ? " " + tr("· re-sign required") : ""}
         </p>
       </button>
     </li>

@@ -130,6 +130,7 @@ class AgenciesService {
   ): Promise<Paginated<AgencyPublicProfile>> {
     const res = await Api.get<unknown>("/agencies", {
       params: {
+        q: filters.q || undefined,
         city: filters.city || undefined,
         sort: filters.sort,
         page: filters.page,

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { PriceBreakdown } from "@/shared/components/price-breakdown";
 import { useState } from "react";
 import Link from "next/link";
@@ -67,6 +68,7 @@ const PAYMENT_STATUS_LABELS: Record<string, string> = {
 };
 
 export default function AdminOrderDetailPage() {
+  const tr = useTranslate();
   const { id } = useParams<{ id: string }>();
 
   const query = useAdminBooking(id);
@@ -78,14 +80,14 @@ export default function AdminOrderDetailPage() {
           href="/admin/orders"
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft className="h-4 w-4" /> Back to orders
+          <ArrowLeft className="h-4 w-4" />{" "}{tr("Back to orders")}
         </Link>
 
         {query.isPending ? (
-          <LoadingState label="Loading order…" />
+          <LoadingState label={tr("Loading order…")} />
         ) : query.isError ? (
           <ErrorState
-            title="Could not load this order"
+            title={tr("Could not load this order")}
             message={query.error.message}
             onRetry={() => query.refetch()}
           />
@@ -98,6 +100,7 @@ export default function AdminOrderDetailPage() {
 }
 
 function OrderDetail({ booking }: { booking: AdminBookingDetail }) {
+  const tr = useTranslate();
   const [cancelOpen, setCancelOpen] = useState(false);
   // The hook refreshes the admin subtree AND the booking's own copy.
   const cancel = useAdminCancelBooking(booking.id);
@@ -121,28 +124,28 @@ function OrderDetail({ booking }: { booking: AdminBookingDetail }) {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <CalendarRange className="h-4 w-4 text-primary" />
-                {formatIsoDate(booking.period.start)} →{" "}
-                {formatIsoDate(booking.period.end)}
+                {formatIsoDate(booking.period.start, tr.language)} →{" "}
+                {formatIsoDate(booking.period.end, tr.language)}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-4 w-4 text-primary" />
                 {booking.pickup.type === "delivery"
                   ? booking.pickup.deliveryAddress
-                    ? `Delivery: ${booking.pickup.deliveryAddress}`
-                    : `Delivery: ${booking.pickup.deliveryZoneName ?? "zone"}`
-                  : "Branch pickup"}
+                    ? tr("Delivery: {0}", booking.pickup.deliveryAddress)
+                    : tr("Delivery: {0}", booking.pickup.deliveryZoneName ?? "zone")
+                  : tr("Branch pickup")}
               </span>
-              {booking.paymentDisputed ? <p role="alert" className="text-destructive">This payment is disputed.</p> : null}
+              {booking.paymentDisputed ? <p role="alert" className="text-destructive">{tr("This payment is disputed.")}</p> : null}
               <span className="inline-flex items-center gap-1.5">
                 <CreditCard className="h-4 w-4 text-primary" />
                 {booking.paymentStatus
                   ? (PAYMENT_STATUS_LABELS[booking.paymentStatus] ??
                     booking.paymentStatus)
-                  : "No card payment (counter sale)"}
+                  : tr("No card payment (counter sale)")}
               </span>
             </div>
             <p className="mt-1 text-xs uppercase tracking-wide text-muted-foreground">
-              Order {booking.id}
+              {tr("Order")}{" "}{booking.id}
             </p>
           </div>
           <BookingStateBadge state={booking.state} />
@@ -154,7 +157,7 @@ function OrderDetail({ booking }: { booking: AdminBookingDetail }) {
             role="status"
           >
             <span className="font-medium">
-              {booking.state === "rejected" ? "Rejected" : "Cancelled"}:
+              {booking.state === "rejected" ? tr("Rejected") : tr("Cancelled")}:
             </span>{" "}
             {reason}
           </div>
@@ -164,15 +167,14 @@ function OrderDetail({ booking }: { booking: AdminBookingDetail }) {
         {cancellable ? (
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Platform intervention</CardTitle>
+              <CardTitle className="text-base">{tr("Platform intervention")}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground">
-                Cancel this booking on behalf of the platform. The customer is
-                refunded in full and both parties are notified.
+                {tr("Cancel this booking on behalf of the platform. The customer is refunded in full and both parties are notified.")}
               </p>
               <Button variant="destructive" size="sm" onClick={() => setCancelOpen(true)}>
-                Cancel booking
+                {tr("Cancel booking")}
               </Button>
             </CardContent>
           </Card>
@@ -184,10 +186,10 @@ function OrderDetail({ booking }: { booking: AdminBookingDetail }) {
         {booking.agreement?.document ? (
           <div className="-mt-3 flex flex-wrap items-center gap-3 px-1 text-xs text-muted-foreground">
             <span>
-              Signed document v{booking.agreement.document.templateVersion} ·{" "}
+              {tr("Signed document v")}{booking.agreement.document.templateVersion} ·{" "}
               {booking.agreement.document.countersignedAt
-                ? "countersigned by the host"
-                : "awaiting the host's countersignature"}
+                ? tr("countersigned by the host")
+                : tr("awaiting the host's countersignature")}
             </span>
             <ContractPdfButton document={booking.agreement.document} />
           </div>
@@ -208,7 +210,7 @@ function OrderDetail({ booking }: { booking: AdminBookingDetail }) {
         {/* Pricing breakdown */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Price breakdown</CardTitle>
+            <CardTitle className="text-base">{tr("Price breakdown")}</CardTitle>
           </CardHeader>
           <CardContent>
             <PriceBreakdown
@@ -225,25 +227,25 @@ function OrderDetail({ booking }: { booking: AdminBookingDetail }) {
         {/* Timeline */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Timeline</CardTitle>
+            <CardTitle className="text-base">{tr("Timeline")}</CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="space-y-1.5 text-sm">
-              <TimeRow label="Requested" iso={booking.timestamps.requestedAt} />
-              <TimeRow label="Accepted" iso={booking.timestamps.acceptedAt} />
-              <TimeRow label="Picked up" iso={booking.timestamps.pickedUpAt} />
-              <TimeRow label="Returned" iso={booking.timestamps.returnedAt} />
-              <TimeRow label="Settled" iso={booking.timestamps.settledAt} />
+              <TimeRow label={tr("Requested")} iso={booking.timestamps.requestedAt} />
+              <TimeRow label={tr("Accepted")} iso={booking.timestamps.acceptedAt} />
+              <TimeRow label={tr("Picked up")} iso={booking.timestamps.pickedUpAt} />
+              <TimeRow label={tr("Returned")} iso={booking.timestamps.returnedAt} />
+              <TimeRow label={tr("Settled")} iso={booking.timestamps.settledAt} />
             </dl>
             {booking.pickup.branchAddress ? (
               <p className="mt-3 text-xs text-muted-foreground">
-                Pickup at {booking.pickup.branchAddress}
+                {tr("Pickup at")}{" "}{booking.pickup.branchAddress}
                 {booking.pickup.branchPhone ? ` · ${booking.pickup.branchPhone}` : ""}
               </p>
             ) : null}
             {booking.pickup.type === "delivery" && (booking.pickup.hostDeliveryFeeCents ?? 0) > 0 ? (
               <p className="mt-1 text-xs text-muted-foreground">
-                <Badge variant="secondary">Delivery</Badge>{" "}
+                <Badge variant="secondary">{tr("Delivery")}</Badge>{" "}
                 {booking.pickup.deliveryDistanceKm
                   ? `${booking.pickup.deliveryDistanceKm} km`
                   : booking.pickup.deliveryZoneName}
@@ -261,17 +263,17 @@ function OrderDetail({ booking }: { booking: AdminBookingDetail }) {
         onClose={() => setCancelOpen(false)}
         title={
           booking.state === "active"
-            ? "Cancel this rental mid-way?"
-            : "Cancel this booking?"
+            ? tr("Cancel this rental mid-way?")
+            : tr("Cancel this booking?")
         }
-        description="The customer will be refunded in full. Both the customer and the agency are notified with your reason."
+        description={tr("The customer will be refunded in full. Both the customer and the agency are notified with your reason.")}
         field={{
-          label: "Reason",
-          placeholder: "e.g. Agency confirmed the car is not roadworthy",
-          hint: "Shown to both parties.",
+          label: tr("Reason"),
+          placeholder: tr("e.g. Agency confirmed the car is not roadworthy"),
+          hint: tr("Shown to both parties."),
           // Backend reuses `CancelBookingDto` (2..160) — the dialog defaults.
         }}
-        confirmLabel="Cancel booking"
+        confirmLabel={tr("Cancel booking")}
         destructive
         onConfirm={async (value) => {
           await cancel.mutateAsync(value ?? "");

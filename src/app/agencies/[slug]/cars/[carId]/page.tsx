@@ -1,3 +1,4 @@
+import { Localized } from "@/shared/i18n/localized";
 import { parseCarFilters } from "@/modules/cars/helpers/cars.helper";
 import { CarDetail } from "@/modules/cars/components/car-detail";
 import { pageMetadata } from "@/shared/seo/metadata";
@@ -83,7 +84,7 @@ export default async function CarDetailPage({ params, searchParams }: Props) {
         {agency.reviewCount > 0 && (
           <section className="mt-12 border-t border-border pt-8">
             <h2 className="font-display text-2xl">
-              Reviews of{" "}
+              <Localized text={"Reviews of"} />{" "}
               <Link
                 href={`/agencies/${encodeURIComponent(agency.slug)}`}
                 className="text-primary hover:underline"
@@ -92,7 +93,7 @@ export default async function CarDetailPage({ params, searchParams }: Props) {
               </Link>
             </h2>
             <p className="my-3 text-sm text-muted-foreground">
-              These reviews describe rentals with this agency, across its fleet.
+              <Localized text={"These reviews describe rentals with this agency, across its fleet."} />
             </p>
             <StarRating rating={agency.ratingAvg} count={agency.reviewCount} />
             <AgencyReviews

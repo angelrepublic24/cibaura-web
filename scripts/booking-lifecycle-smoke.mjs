@@ -1,3 +1,4 @@
+import { translationHooks } from "./helpers/translation-fixture.mjs";
 /** Real component/API code with serializer-shaped fixtures, not live bookings. */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -149,6 +150,7 @@ function load(file, extra = "", modules = {}) {
   runInNewContext(outputText, {
     exports,
     require: (name) => {
+      if (name === "@/shared/i18n/use-translate") return translationHooks;
       if (name === "react" || name === "react/jsx-runtime")
         return require(name);
       if (name in modules) return modules[name];

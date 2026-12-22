@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -226,6 +227,7 @@ type BranchFormProps =
  * edit the delivery origin is kept unless a new address is picked.
  */
 export function BranchForm(props: BranchFormProps) {
+  const tr = useTranslate();
   const editing = props.mode === "edit";
   const branch = editing ? props.branch : undefined;
 
@@ -266,7 +268,7 @@ export function BranchForm(props: BranchFormProps) {
     <Card className="mt-4">
       <CardHeader>
         <CardTitle className="text-base">
-          {editing ? `Edit ${props.branch.name}` : "New branch"}
+          {editing ? tr("Edit {0}", props.branch.name) : tr("New branch")}
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -276,7 +278,7 @@ export function BranchForm(props: BranchFormProps) {
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor={`${idp}-city`}>City</Label>
+              <Label htmlFor={`${idp}-city`}>{tr("City")}</Label>
               <Select
                 id={`${idp}-city`}
                 disabled={citiesQuery.isLoading || citiesQuery.isError}
@@ -284,7 +286,7 @@ export function BranchForm(props: BranchFormProps) {
                 {...form.register("cityId")}
               >
                 <option value="">
-                  {citiesQuery.isError ? "Cities unavailable" : "Select a city"}
+                  {citiesQuery.isError ? tr("Cities unavailable") : tr("Select a city")}
                 </option>
                 {(citiesQuery.data ?? []).map((c) => (
                   <option key={c.id} value={c.id}>
@@ -293,24 +295,24 @@ export function BranchForm(props: BranchFormProps) {
                 ))}
               </Select>
               {errors.cityId ? (
-                <p className="text-sm text-destructive">{errors.cityId.message}</p>
+                <p className="text-sm text-destructive">{tr(errors.cityId.message)}</p>
               ) : null}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor={`${idp}-name`}>Branch name</Label>
+              <Label htmlFor={`${idp}-name`}>{tr("Branch name")}</Label>
               <Input
                 id={`${idp}-name`}
-                placeholder="Main office"
+                placeholder={tr("Main office")}
                 maxLength={160}
                 aria-invalid={!!errors.name}
                 {...form.register("name")}
               />
               {errors.name ? (
-                <p className="text-sm text-destructive">{errors.name.message}</p>
+                <p className="text-sm text-destructive">{tr(errors.name.message)}</p>
               ) : null}
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor={`${idp}-address`}>Address</Label>
+              <Label htmlFor={`${idp}-address`}>{tr("Address")}</Label>
               <Input
                 id={`${idp}-address`}
                 placeholder="Av. 27 de Febrero 123"
@@ -320,12 +322,12 @@ export function BranchForm(props: BranchFormProps) {
               />
               {errors.address ? (
                 <p className="text-sm text-destructive">
-                  {errors.address.message}
+                  {tr(errors.address.message)}
                 </p>
               ) : null}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor={`${idp}-phone`}>Phone (optional)</Label>
+              <Label htmlFor={`${idp}-phone`}>{tr("Phone (optional)")}</Label>
               <Input
                 id={`${idp}-phone`}
                 type="tel"
@@ -334,17 +336,16 @@ export function BranchForm(props: BranchFormProps) {
                 {...form.register("phone")}
               />
               {errors.phone ? (
-                <p className="text-sm text-destructive">{errors.phone.message}</p>
+                <p className="text-sm text-destructive">{tr(errors.phone.message)}</p>
               ) : null}
             </div>
           </div>
 
           {/* ── Opening hours ─────────────────────────────────────────── */}
           <fieldset className="mt-4 rounded-[var(--radius-sm)] border border-border p-3.5">
-            <legend className="px-1 text-sm font-medium">Opening hours</legend>
+            <legend className="px-1 text-sm font-medium">{tr("Opening hours")}</legend>
             <p className="mb-3 text-xs text-muted-foreground">
-              Shown to customers once their booking is confirmed. Leave a day
-              unchecked when the branch is closed.
+              {tr("Shown to customers once their booking is confirmed. Leave a day unchecked when the branch is closed.")}
             </p>
             <div className="space-y-2">
               {WEEK_DAYS.map((day) => {
@@ -361,28 +362,28 @@ export function BranchForm(props: BranchFormProps) {
                         className="h-4 w-4 accent-primary"
                         {...form.register(`hours.${day}.open`)}
                       />
-                      {WEEK_DAY_LABELS[day]}
+                      {tr(WEEK_DAY_LABELS[day])}
                     </label>
                     <Input
                       type="time"
                       className="h-9 w-28"
-                      aria-label={`${WEEK_DAY_LABELS[day]} opens at`}
+                      aria-label={tr("{0} opens at", tr(WEEK_DAY_LABELS[day]))}
                       disabled={!open}
                       aria-invalid={!!dayError}
                       {...form.register(`hours.${day}.from`)}
                     />
-                    <span className="text-muted-foreground">to</span>
+                    <span className="text-muted-foreground">{tr("to")}</span>
                     <Input
                       type="time"
                       className="h-9 w-28"
-                      aria-label={`${WEEK_DAY_LABELS[day]} closes at`}
+                      aria-label={tr("{0} closes at", tr(WEEK_DAY_LABELS[day]))}
                       disabled={!open}
                       aria-invalid={!!dayError}
                       {...form.register(`hours.${day}.to`)}
                     />
                     {dayError ? (
                       <p className="col-span-4 text-sm text-destructive">
-                        {WEEK_DAY_LABELS[day]}: {dayError}
+                        {tr(WEEK_DAY_LABELS[day])}: {tr(dayError)}
                       </p>
                     ) : null}
                   </div>
@@ -399,32 +400,32 @@ export function BranchForm(props: BranchFormProps) {
                 className="h-4 w-4 accent-primary"
                 {...form.register("deliveryEnabled")}
               />
-              Offer door-to-door delivery from this branch
+              {tr("Offer door-to-door delivery from this branch")}
             </label>
             {deliveryEnabled ? (
               <div className="mt-3 space-y-3">
                 <div className="space-y-1.5">
                   <Label htmlFor={`${idp}-loc`}>
-                    Branch location (sets the delivery origin)
+                    {tr("Branch location (sets the delivery origin)")}
                   </Label>
                   <AddressAutocomplete
                     id={`${idp}-loc`}
                     placeholder={
                       hasLocation
-                        ? "Location set — search to change it"
-                        : "Search the branch's location…"
+                        ? tr("Location set — search to change it")
+                        : tr("Search the branch's location…")
                     }
                     onSelect={pickLocation}
                   />
                   {errors.lat ? (
-                    <p className="text-sm text-destructive">{errors.lat.message}</p>
+                    <p className="text-sm text-destructive">{tr(errors.lat.message)}</p>
                   ) : hasLocation ? (
-                    <p className="text-xs text-success">Location on file.</p>
+                    <p className="text-xs text-success">{tr("Location on file.")}</p>
                   ) : null}
                 </div>
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div className="space-y-1.5">
-                    <Label htmlFor={`${idp}-base`}>Base fee</Label>
+                    <Label htmlFor={`${idp}-base`}>{tr("Base fee")}</Label>
                     <Input
                       id={`${idp}-base`}
                       inputMode="decimal"
@@ -434,12 +435,12 @@ export function BranchForm(props: BranchFormProps) {
                     />
                     {errors.deliveryBaseFee ? (
                       <p className="text-sm text-destructive">
-                        {errors.deliveryBaseFee.message}
+                        {tr(errors.deliveryBaseFee.message)}
                       </p>
                     ) : null}
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor={`${idp}-perkm`}>Per km</Label>
+                    <Label htmlFor={`${idp}-perkm`}>{tr("Per km")}</Label>
                     <Input
                       id={`${idp}-perkm`}
                       inputMode="decimal"
@@ -449,12 +450,12 @@ export function BranchForm(props: BranchFormProps) {
                     />
                     {errors.deliveryPerKm ? (
                       <p className="text-sm text-destructive">
-                        {errors.deliveryPerKm.message}
+                        {tr(errors.deliveryPerKm.message)}
                       </p>
                     ) : null}
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor={`${idp}-maxkm`}>Max km (optional)</Label>
+                    <Label htmlFor={`${idp}-maxkm`}>{tr("Max km (optional)")}</Label>
                     <Input
                       id={`${idp}-maxkm`}
                       inputMode="numeric"
@@ -464,14 +465,13 @@ export function BranchForm(props: BranchFormProps) {
                     />
                     {errors.deliveryMaxKm ? (
                       <p className="text-sm text-destructive">
-                        {errors.deliveryMaxKm.message}
+                        {tr(errors.deliveryMaxKm.message)}
                       </p>
                     ) : null}
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Fee = base + per-km × distance from the branch to the
-                  customer&apos;s address. Amounts are in whole units.
+                  {tr("Fee = base + per-km × distance from the branch to the customer's address. Amounts are in whole units.")}
                 </p>
               </div>
             ) : null}
@@ -483,7 +483,7 @@ export function BranchForm(props: BranchFormProps) {
                 mutation.error,
                 API_ERROR_CODES.INDIVIDUAL_SINGLE_BRANCH,
               )
-                ? "Private hosts rent from a single address — edit your existing one instead of adding another."
+                ? tr("Private hosts rent from a single address — edit your existing one instead of adding another.")
                 : getErrorMessage(mutation.error, "Could not save the branch.")}
             </p>
           ) : null}
@@ -491,10 +491,10 @@ export function BranchForm(props: BranchFormProps) {
           <div className="mt-4 flex gap-2">
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending
-                ? "Saving…"
+                ? tr("Saving…")
                 : editing
-                  ? "Save changes"
-                  : "Create branch"}
+                  ? tr("Save changes")
+                  : tr("Create branch")}
             </Button>
             <Button
               type="button"
@@ -502,7 +502,7 @@ export function BranchForm(props: BranchFormProps) {
               disabled={mutation.isPending}
               onClick={props.onDone}
             >
-              Cancel
+              {tr("Cancel")}
             </Button>
           </div>
         </form>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -71,6 +72,7 @@ function isOpenClaim(claim: ClaimDto | null): boolean {
  * `open | under_review`. Amounts are the server's; nothing is derived.
  */
 export function ClaimCard({ booking }: { booking: BookingDetail }) {
+  const tr = useTranslate();
   const { can } = usePermission();
   const canHandle = can("bookings:handle");
   const claim = booking.claim;
@@ -92,13 +94,13 @@ export function ClaimCard({ booking }: { booking: BookingDetail }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <Gavel className="h-4 w-4 text-primary" />
-            Damage claim
+            {tr("Damage claim")}
             {claim ? ` · ${formatMoneyCents(claim.requestedCents, currency)}` : ""}
           </CardTitle>
           {claim ? <ClaimStatusBadge status={claim.status} /> : null}
         </div>
         {claim ? (
-          <CardDescription>Filed {formatDateTime(claim.createdAt)}.</CardDescription>
+          <CardDescription>{tr("Filed")}{" "}{formatDateTime(claim.createdAt, tr.language)}.</CardDescription>
         ) : null}
       </CardHeader>
       <CardContent className="space-y-4">
@@ -113,21 +115,20 @@ export function ClaimCard({ booking }: { booking: BookingDetail }) {
           <FileClaimSection booking={booking} inspections={inspections} />
         ) : (
           <p className="text-sm text-muted-foreground">
-            No damage claim has been filed. Someone with the &quot;Accept / reject
-            bookings&quot; permission can file one during the dispute window.
+            {tr("No damage claim has been filed. Someone with the \"Accept / reject bookings\" permission can file one during the dispute window.")}
           </p>
         )}
 
         {earlier.length > 0 ? (
           <div className="space-y-1.5 border-t border-border pt-3">
             <p className="text-xs uppercase tracking-wide text-muted-foreground">
-              Earlier claims
+              {tr("Earlier claims")}
             </p>
             <ul className="space-y-1 text-sm">
               {earlier.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-muted-foreground">
-                    {formatMoneyCents(c.requestedCents, currency)} · {formatDateTime(c.createdAt)}
+                    {formatMoneyCents(c.requestedCents, currency)} · {formatDateTime(c.createdAt, tr.language)}
                   </span>
                   <ClaimStatusBadge status={c.status} />
                 </li>
@@ -159,6 +160,7 @@ function ClaimStatus({
   inspections: InspectionDto[];
   canHandle: boolean;
 }) {
+  const tr = useTranslate();
   const now = useNow();
   const [withdrawConfirm, setWithdrawConfirm] = useState(false);
   const currency = booking.pricing.currency;
@@ -184,7 +186,7 @@ function ClaimStatus({
   return (
     <div className="space-y-4 text-sm">
       <div>
-        <p className="text-xs uppercase tracking-wide text-muted-foreground">Your description</p>
+        <p className="text-xs uppercase tracking-wide text-muted-foreground">{tr("Your description")}</p>
         <p className="mt-1 whitespace-pre-line rounded-[var(--radius-sm)] bg-muted/60 p-3 leading-relaxed text-foreground">
           {claim.description}
         </p>
@@ -193,36 +195,36 @@ function ClaimStatus({
       {claim.evidenceMediaIds.length > 0 ? (
         <div>
           <p className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">
-            Evidence ({claim.evidenceMediaIds.length})
+            {tr("Evidence (")}{claim.evidenceMediaIds.length})
           </p>
           <InspectionMediaGrid
             media={evidence}
-            emptyLabel="The referenced files are not available right now."
+            emptyLabel={tr("The referenced files are not available right now.")}
           />
         </div>
       ) : null}
 
       <dl className="space-y-1.5 rounded-[var(--radius-sm)] border border-border p-3">
-        <Amount label="Requested" value={formatMoneyCents(claim.requestedCents, currency)} />
+        <Amount label={tr("Requested")} value={formatMoneyCents(claim.requestedCents, currency)} />
         {booking.deposit ? (
           <Amount
-            label="Deposit on hold"
+            label={tr("Booking deposit")}
             value={formatMoneyCents(booking.deposit.amountCents, booking.deposit.currency)}
           />
         ) : null}
         {claim.approvedCents !== null ? (
-          <Amount label="Approved" value={formatMoneyCents(claim.approvedCents, currency)} />
+          <Amount label={tr("Approved")} value={formatMoneyCents(claim.approvedCents, currency)} />
         ) : null}
         {claim.capturedCents > 0 ? (
           <Amount
-            label="Captured from the deposit"
+            label={tr("Captured from the deposit")}
             value={formatMoneyCents(claim.capturedCents, currency)}
             strong
           />
         ) : null}
         {claim.uncollectedCents > 0 ? (
           <Amount
-            label="Not collectible on the platform"
+            label={tr("Not collectible on the platform")}
             value={formatMoneyCents(claim.uncollectedCents, currency)}
           />
         ) : null}
@@ -235,8 +237,7 @@ function ClaimStatus({
           {withdrawConfirm ? (
             <div className="space-y-2 rounded-[var(--radius-sm)] border border-border p-3">
               <p className="text-muted-foreground">
-                Withdrawing closes the claim for good: the deposit hold is released to the
-                customer and the booking settles without a claim amount.
+                {tr("Withdrawing closes the claim for good: the deposit hold is released to the customer and the booking settles without a claim amount.")}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -246,7 +247,7 @@ function ClaimStatus({
                   disabled={withdraw.isPending}
                   onClick={() => withdraw.mutate()}
                 >
-                  {withdraw.isPending ? "Withdrawing…" : "Confirm — withdraw the claim"}
+                  {withdraw.isPending ? tr("Withdrawing…") : tr("Confirm — withdraw the claim")}
                 </Button>
                 <Button
                   type="button"
@@ -255,7 +256,7 @@ function ClaimStatus({
                   disabled={withdraw.isPending}
                   onClick={() => setWithdrawConfirm(false)}
                 >
-                  Keep the claim
+                  {tr("Keep the claim")}
                 </Button>
               </div>
             </div>
@@ -266,12 +267,12 @@ function ClaimStatus({
               variant="outline"
               onClick={() => setWithdrawConfirm(true)}
             >
-              Withdraw the claim
+              {tr("Withdraw the claim")}
             </Button>
           )}
           {withdraw.error ? (
             <p className="text-sm text-destructive" role="alert">
-              {describeWithdrawError(withdraw.error)}
+              {tr(describeWithdrawError(withdraw.error))}
             </p>
           ) : null}
         </div>
@@ -306,6 +307,7 @@ function ClaimOutcome({
   remaining: number | null;
   currency: string;
 }) {
+  const tr = useTranslate();
   let tone = "border-border bg-muted/60 text-muted-foreground";
   let body: React.ReactNode;
 
@@ -322,19 +324,19 @@ function ClaimOutcome({
                 ? "border-destructive/30 bg-destructive/10 text-destructive"
                 : "border-amber-300 bg-white text-amber-900",
             )}
-            title={`Customer must respond by ${formatDateTime(claim.respondBy)}`}
+            title={tr("Customer must respond by {0}", formatDateTime(claim.respondBy, tr.language))}
           >
             <Clock className="h-3 w-3" />
             {remaining === null
-              ? `Customer responds by ${formatDateTime(claim.respondBy)}`
+              ? tr("Customer responds by {0}", formatDateTime(claim.respondBy, tr.language))
               : overdue
-                ? "Response window closed"
-                : `${formatRemaining(remaining)} left for the customer`}
+                ? tr("Response window closed")
+                : tr("{0} left for the customer", formatRemaining(remaining))}
           </span>
           <p className="mt-2">
             {overdue
-              ? "The customer did not respond in time; the claim goes to our team for a decision."
-              : `Waiting for the customer. If they accept, the amount (capped at the deposit on hold) is captured right away; if they reject or do not answer by ${formatDateTime(claim.respondBy)}, our team decides.`}
+              ? tr("The customer did not respond in time; the claim goes to our team for a decision.")
+              : tr("If the customer accepts, only funds still on hold can be collected. If they reject or do not answer by {0}, our team decides.", formatDateTime(claim.respondBy, tr.language))}
           </p>
         </>
       );
@@ -345,8 +347,8 @@ function ClaimOutcome({
       body = (
         <p>
           {claim.customerResponse === "rejected"
-            ? "The customer rejected the claim. Our team is reviewing the inspection records, your evidence and their note, and will approve an amount (possibly zero) or reject it."
-            : "The customer did not respond in time. Our team is reviewing the claim and will decide."}
+            ? tr("The customer rejected the claim. Our team is reviewing the inspection records, your evidence and their note, and will approve an amount (possibly zero) or reject it.")
+            : tr("The customer did not respond in time. Our team is reviewing the claim and will decide.")}
         </p>
       );
       break;
@@ -354,11 +356,11 @@ function ClaimOutcome({
       tone = "border-emerald-200 bg-emerald-50 text-emerald-800";
       body = (
         <p>
-          Approved for {formatMoneyCents(claim.approvedCents ?? claim.capturedCents, currency)}
-          {claim.decidedAt ? ` on ${formatDateTime(claim.decidedAt)}` : ""}.{" "}
+          {tr("Approved for")}{" "}{formatMoneyCents(claim.approvedCents ?? claim.capturedCents, currency)}
+          {claim.decidedAt ? " " + tr("on {0}", formatDateTime(claim.decidedAt, tr.language)) : ""}.{" "}
           {claim.capturedCents > 0
-            ? `${formatMoneyCents(claim.capturedCents, currency)} was captured from the deposit and is credited to your wallet at settlement.`
-            : "The amount is being captured from the deposit."}
+            ? tr("{0} was captured from the deposit and is credited to your wallet at settlement.", formatMoneyCents(claim.capturedCents, currency))
+            : tr("No funds were collected for this claim.")}
         </p>
       );
       break;
@@ -366,9 +368,7 @@ function ClaimOutcome({
       tone = "border-red-200 bg-red-50 text-red-800";
       body = (
         <p>
-          Approved for {formatMoneyCents(claim.approvedCents ?? 0, currency)}, but the deposit
-          hold was no longer available to collect it. Our team handles the collection with the
-          customer off-platform.
+          {tr("Approved for")}{" "}{formatMoneyCents(claim.approvedCents ?? 0, currency)}{tr(", but the deposit hold was no longer available to collect it. Our team handles the collection with the customer off-platform.")}
         </p>
       );
       break;
@@ -376,26 +376,25 @@ function ClaimOutcome({
       tone = "border-red-200 bg-red-50 text-red-800";
       body = (
         <p>
-          Rejected{claim.decidedAt ? ` on ${formatDateTime(claim.decidedAt)}` : ""}. Nothing is
-          captured; the deposit hold is released to the customer.
+          {tr("Rejected")}{claim.decidedAt ? " " + tr("on {0}", formatDateTime(claim.decidedAt, tr.language)) : ""}{tr(". Nothing is captured; the deposit hold is released to the customer.")}
         </p>
       );
       break;
     case "withdrawn":
-      body = <p>You withdrew this claim. The deposit hold was released to the customer.</p>;
+      body = <p>{tr("You withdrew this claim. The deposit hold was released to the customer.")}</p>;
       break;
     default:
-      body = <p>Claim status: {claim.status}.</p>;
+      body = <p>{tr("Claim status:")}{" "}{claim.status}.</p>;
   }
 
   return (
     <div className={cn("space-y-1 rounded-[var(--radius-sm)] border p-3 text-sm", tone)}>
       {body}
       {claim.customerNote ? (
-        <p className="text-xs">Customer&apos;s note: “{claim.customerNote}”</p>
+        <p className="text-xs">{tr("Customer's note: “")}{claim.customerNote}”</p>
       ) : null}
       {claim.decisionNote ? (
-        <p className="text-xs">Decision note: “{claim.decisionNote}”</p>
+        <p className="text-xs">{tr("Decision note: “")}{claim.decisionNote}”</p>
       ) : null}
     </div>
   );
@@ -427,6 +426,7 @@ function FileClaimSection({
   booking: BookingDetail;
   inspections: ReturnType<typeof useAgencyInspections>;
 }) {
+  const tr = useTranslate();
   const now = useNow();
   const [open, setOpen] = useState(false);
   const endsAt = booking.settlement?.disputeWindowEndsAt ?? null;
@@ -436,8 +436,7 @@ function FileClaimSection({
   if (closed) {
     return (
       <p className="text-sm text-muted-foreground">
-        The dispute window closed on {formatDateTime(endsAt)} — claims can no longer be filed
-        for this booking.
+        {tr("The dispute window closed on")}{" "}{formatDateTime(endsAt, tr.language)}{" "}{tr("— claims can no longer be filed for this booking.")}
       </p>
     );
   }
@@ -446,16 +445,15 @@ function FileClaimSection({
     return (
       <div className="space-y-3 text-sm">
         <p className="text-muted-foreground">
-          Found damage at check-out? File a claim against the customer&apos;s deposit
+          {tr("Found damage at check-out? File a claim")}
           {!Number.isNaN(ends)
-            ? ` before the dispute window closes (${formatRemaining(ends - now)} left, ${formatDateTime(endsAt)})`
-            : " before the dispute window closes"}
-          . The customer can accept it — the amount is captured right away — or reject it, in
-          which case our team decides from the inspection records and your evidence.
+            ? " " + tr("before the dispute window closes ({0} left, {1})", formatRemaining(ends - now), formatDateTime(endsAt, tr.language))
+            : " " + tr("before the dispute window closes")}
+          {tr(". If the customer accepts, only funds still held can be collected. If they disagree, our team reviews the inspection reports and evidence.")}
         </p>
         <Button type="button" size="sm" onClick={() => setOpen(true)}>
           <Gavel className="h-4 w-4" />
-          File a damage claim
+          {tr("File a damage claim")}
         </Button>
       </div>
     );
@@ -475,6 +473,7 @@ function FileClaimForm({
   inspections: ReturnType<typeof useAgencyInspections>;
   onCancel: () => void;
 }) {
+  const tr = useTranslate();
   const deposit = booking.deposit;
   const currency = deposit?.currency ?? booking.pricing.currency;
   const hasDeposit = deposit != null && deposit.amountCents > 0 && deposit.status !== "waived";
@@ -516,34 +515,34 @@ function FileClaimForm({
       onSubmit={form.handleSubmit((values) => file.mutate(values))}
     >
       <div className="space-y-1.5">
-        <Label htmlFor="claim-amount">Amount claimed ({currency})</Label>
+        <Label htmlFor="claim-amount">{tr("Amount claimed (")}{currency})</Label>
         <Input
           id="claim-amount"
           type="number"
           inputMode="decimal"
           min={0}
           step="0.01"
-          placeholder="e.g. 150.00"
+          placeholder={tr("e.g. 150.00")}
           disabled={busy}
           aria-invalid={!!errors.amount}
           {...form.register("amount", { valueAsNumber: true })}
         />
         {errors.amount ? (
-          <p className="text-sm text-destructive">{errors.amount.message}</p>
+          <p className="text-sm text-destructive">{tr(errors.amount.message)}</p>
         ) : (
           <p className="text-xs text-muted-foreground">
             {hasDeposit
-              ? `Up to the deposit on hold (${maxLabel}). If the customer accepts, this amount is captured from it.`
-              : `No deposit is held for this booking (cap ${maxLabel}) — an approved amount is collected by our team off-platform.`}
+              ? tr("You can request up to {0} here. Customer acceptance can only collect funds still on hold.", maxLabel)
+              : tr("There is no deposit on this booking (claim limit {0}). Customer acceptance does not collect payment.", maxLabel)}
           </p>
         )}
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="claim-description">What happened</Label>
+        <Label htmlFor="claim-description">{tr("What happened")}</Label>
         <Textarea
           id="claim-description"
-          placeholder="Describe the damage, where it is and how you priced the repair. The customer and our team read this."
+          placeholder={tr("Describe the damage, where it is and how you priced the repair. The customer and our team read this.")}
           maxLength={CLAIM_DESCRIPTION_MAX}
           className="min-h-[120px]"
           disabled={busy}
@@ -551,13 +550,13 @@ function FileClaimForm({
           {...form.register("description")}
         />
         {errors.description ? (
-          <p className="text-sm text-destructive">{errors.description.message}</p>
+          <p className="text-sm text-destructive">{tr(errors.description.message)}</p>
         ) : null}
       </div>
 
       <div className="space-y-1.5">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          Evidence · {evidence.length}/{CLAIM_EVIDENCE_MAX}
+          {tr("Evidence ·")}{" "}{evidence.length}/{CLAIM_EVIDENCE_MAX}
         </p>
         <EvidencePicker
           inspections={inspections}
@@ -567,22 +566,22 @@ function FileClaimForm({
           full={evidence.length >= CLAIM_EVIDENCE_MAX}
         />
         {errors.evidenceMediaIds ? (
-          <p className="text-sm text-destructive">{errors.evidenceMediaIds.message}</p>
+          <p className="text-sm text-destructive">{tr(errors.evidenceMediaIds.message)}</p>
         ) : null}
       </div>
 
       {file.error ? (
         <p className="text-sm text-destructive" role="alert">
-          {describeFileError(file.error)}
+          {tr(describeFileError(file.error))}
         </p>
       ) : null}
 
       <div className="flex flex-wrap gap-2">
         <Button type="submit" size="sm" disabled={busy}>
-          {busy ? "Filing…" : "File the claim"}
+          {busy ? tr("Filing…") : tr("File the claim")}
         </Button>
         <Button type="button" size="sm" variant="outline" disabled={busy} onClick={onCancel}>
-          Cancel
+          {tr("Cancel")}
         </Button>
       </div>
     </form>
@@ -603,8 +602,9 @@ function EvidencePicker({
   disabled: boolean;
   full: boolean;
 }) {
+  const tr = useTranslate();
   if (inspections.isLoading) {
-    return <p className="text-sm text-muted-foreground">Loading inspection files…</p>;
+    return <p className="text-sm text-muted-foreground">{tr("Loading inspection files…")}</p>;
   }
   if (inspections.isError) {
     return (
@@ -613,7 +613,7 @@ function EvidencePicker({
           {getErrorMessage(inspections.error, "Could not load the inspection files.")}
         </p>
         <Button type="button" size="sm" variant="outline" onClick={() => inspections.refetch()}>
-          Try again
+          {tr("Try again")}
         </Button>
       </div>
     );
@@ -630,8 +630,7 @@ function EvidencePicker({
   if (groups.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        No inspection photos or videos are available for this booking. You can still file the
-        claim from the description alone.
+        {tr("No inspection photos or videos are available for this booking. You can still file the claim from the description alone.")}
       </p>
     );
   }
@@ -641,7 +640,7 @@ function EvidencePicker({
       {groups.map(({ inspection, media }) => (
         <div key={inspection.id} className="space-y-1.5">
           <p className="text-xs text-muted-foreground">
-            {inspectionTypeLabel(inspection.type)} · {media.length} file
+            {tr(inspectionTypeLabel(inspection.type))} · {media.length}{" "}{tr("file")}
             {media.length === 1 ? "" : "s"}
           </p>
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
@@ -673,6 +672,7 @@ function EvidenceTile({
   disabled: boolean;
   onToggle: () => void;
 }) {
+  const tr = useTranslate();
   const [broken, setBroken] = useState(false);
   return (
     <label
@@ -707,14 +707,14 @@ function EvidenceTile({
         // eslint-disable-next-line @next/next/no-img-element -- signed, short-lived storage URL
         <img
           src={media.url}
-          alt={mediaLabelText(media.label)}
+          alt={tr(mediaLabelText(media.label))}
           loading="lazy"
           className="absolute inset-0 h-full w-full object-cover"
           onError={() => setBroken(true)}
         />
       )}
       <span className="absolute inset-x-0 bottom-0 truncate bg-navy/60 px-1.5 py-0.5 text-[11px] text-cream">
-        {mediaLabelText(media.label)}
+        {tr(mediaLabelText(media.label))}
       </span>
     </label>
   );

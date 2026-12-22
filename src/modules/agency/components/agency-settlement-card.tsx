@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { Clock, Receipt } from "lucide-react";
 import { useSettleRequest } from "@/modules/agency/hooks/agency.hook";
 
@@ -50,6 +51,7 @@ function describeSettleError(error: unknown): string {
  * compute settlements).
  */
 export function AgencySettlementCard({ booking }: { booking: BookingDetail }) {
+  const tr = useTranslate();
   const settlement = booking.settlement;
   const finalized = settlement?.status === "finalized";
 
@@ -64,12 +66,11 @@ export function AgencySettlementCard({ booking }: { booking: BookingDetail }) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <Receipt className="h-4 w-4 text-primary" />
-            Settlement
+            {tr("Settlement")}
           </CardTitle>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">
-          Settled on {formatDateTime(booking.timestamps.settledAt)} — your
-          earnings were credited to the wallet.
+          {tr("Settled on")}{" "}{formatDateTime(booking.timestamps.settledAt, tr.language)}{" "}{tr("— your earnings were credited to the wallet.")}
         </CardContent>
       </Card>
     );
@@ -84,6 +85,7 @@ function PendingSettlement({
   booking: BookingDetail;
   settlement?: SettlementDto | null;
 }) {
+  const tr = useTranslate();
   const now = useNow();
   const { can } = usePermission();
   const canHandle = can("bookings:handle");
@@ -107,14 +109,12 @@ function PendingSettlement({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <Receipt className="h-4 w-4 text-primary" />
-            Settlement
+            {tr("Settlement")}
           </CardTitle>
-          <Badge variant="warning">Pending</Badge>
+          <Badge variant="warning">{tr("Pending")}</Badge>
         </div>
         <CardDescription>
-          The car is back. Earnings are released to your wallet once the dispute
-          window closes with no open claim — automatically, or sooner by
-          settling here.
+          {tr("The car is back. Earnings are released to your wallet once the dispute window closes with no open claim — automatically, or sooner by settling here.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
@@ -122,17 +122,16 @@ function PendingSettlement({
           <Clock className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
           <span>
             {windowOpen
-              ? `Dispute window closes in ${formatRemaining(ends - now)} (${formatDateTime(endsAt)}). File any damage claim before then.`
+              ? tr("Dispute window closes in {0} ({1}). File any damage claim before then.", formatRemaining(ends - now), formatDateTime(endsAt, tr.language))
               : windowKnown
-                ? `The dispute window closed on ${formatDateTime(endsAt)}.`
-                : "The dispute window length is set by the platform; settlement is accepted once it has closed."}
+                ? tr("The dispute window closed on {0}.", formatDateTime(endsAt, tr.language))
+                : tr("The dispute window length is set by the platform; settlement is accepted once it has closed.")}
           </span>
         </p>
 
         {claimBlocking ? (
           <p className="rounded-[var(--radius-sm)] border border-amber-200 bg-amber-50 p-3 text-amber-900">
-            A damage claim is open — the booking settles once it is decided or
-            withdrawn.
+            {tr("A damage claim is open — the booking settles once it is decided or withdrawn.")}
           </p>
         ) : null}
 
@@ -143,17 +142,15 @@ function PendingSettlement({
               disabled={!canSettle}
               onClick={() => settle.mutate()}
             >
-              {settle.isPending ? "Settling…" : "Settle now"}
+              {settle.isPending ? tr("Settling…") : tr("Settle now")}
             </Button>
             {settle.isError ? (
               <p className="text-sm text-destructive" role="alert">
-                {describeSettleError(settle.error)}
+                {tr(describeSettleError(settle.error))}
               </p>
             ) : null}
             <p className="text-xs text-muted-foreground">
-              Settling credits your net earnings (and any captured claim) to the
-              wallet and refunds the customer whatever the policy owes them —
-              for example after an early return.
+              {tr("Settling credits your net earnings (and any captured claim) to the wallet and refunds the customer whatever the policy owes them — for example after an early return.")}
             </p>
           </div>
         ) : null}
@@ -169,6 +166,7 @@ function FinalizedSettlement({
   booking: BookingDetail;
   settlement: SettlementDto;
 }) {
+  const tr = useTranslate();
   const currency = booking.pricing.currency;
   const money = (cents: number) => formatMoneyCents(cents, currency);
 
@@ -178,18 +176,18 @@ function FinalizedSettlement({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <Receipt className="h-4 w-4 text-primary" />
-            Settlement
+            {tr("Settlement")}
           </CardTitle>
           <Badge
             variant={settlement.status === "finalized" ? "success" : "warning"}
           >
-            {settlement.status === "finalized" ? "Finalized" : "Pending"}
+            {settlement.status === "finalized" ? tr("Finalized") : tr("Pending")}
           </Badge>
         </div>
         <CardDescription>
           {settlementCaseLabel(settlement.case)}
           {settlement.finalizedAt
-            ? ` · finalized ${formatDateTime(settlement.finalizedAt)}`
+            ? " " + tr("· finalized {0}", formatDateTime(settlement.finalizedAt, tr.language))
             : ""}
         </CardDescription>
       </CardHeader>
@@ -201,7 +199,7 @@ function FinalizedSettlement({
                 key={`${line.code}-${i}`}
                 className="flex justify-between gap-4"
               >
-                <dt className="text-muted-foreground">{line.label}</dt>
+                <dt className="text-muted-foreground">{tr(line.label)}</dt>
                 <dd className="font-medium text-foreground">
                   {money(line.amountCents)}
                 </dd>
@@ -212,25 +210,25 @@ function FinalizedSettlement({
 
         <dl className="space-y-1.5 rounded-[var(--radius-sm)] bg-muted/60 p-3">
           <Line
-            label="Credited to your wallet"
+            label={tr("Credited to your wallet")}
             value={money(settlement.hostNetCents)}
             strong
           />
           {settlement.claimCents > 0 ? (
             <Line
-              label="Damage claim captured for you"
+              label={tr("Damage claim captured for you")}
               value={money(settlement.claimCents)}
             />
           ) : null}
           {settlement.retentionCents > 0 ? (
             <Line
-              label="Late-cancellation retention"
+              label={tr("Late-cancellation retention")}
               value={money(settlement.retentionCents)}
             />
           ) : null}
           {settlement.advanceCents > 0 ? (
             <Line
-              label="Already advanced at check-in"
+              label={tr("Already advanced at check-in")}
               value={`− ${money(settlement.advanceCents)}`}
               muted
             />
@@ -239,20 +237,20 @@ function FinalizedSettlement({
             <Line
               label={
                 settlement.case === "early_return"
-                  ? `Refunded to the customer (${settlement.unusedDays} unused day${settlement.unusedDays === 1 ? "" : "s"})`
-                  : "Refunded to the customer"
+                  ? tr("Refunded to the customer ({0} unused day{1})", settlement.unusedDays, settlement.unusedDays === 1 ? "" : "s")
+                  : tr("Refunded to the customer")
               }
               value={money(settlement.refundCents)}
               muted
             />
           ) : null}
           <Line
-            label="Platform fee"
+            label={tr("Platform fee")}
             value={money(settlement.platformNetCents)}
             muted
           />
           <Line
-            label="Tax allocated to the tax authority"
+            label={tr("Tax allocated to the tax authority")}
             value={money(settlement.taxCents)}
             muted
           />

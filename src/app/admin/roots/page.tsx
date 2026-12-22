@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import { CheckCircle2, Clock } from "lucide-react";
 import {
@@ -58,6 +59,7 @@ function daysUntil(iso: string): number {
 }
 
 export default function AdminRootsPage() {
+  const tr = useTranslate();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -102,12 +104,10 @@ export default function AdminRootsPage() {
       <div>
         <div>
           <h1 className="font-display text-2xl text-foreground">
-            Platform admins
+            {tr("Platform admins")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Invite another root by email. They open the link and set their own
-            password to activate a platform-admin account — you never see or
-            handle their password.
+            {tr("Invite another root by email. They open the link and set their own password to activate a platform-admin account — you never see or handle their password.")}
           </p>
         </div>
 
@@ -115,7 +115,7 @@ export default function AdminRootsPage() {
         <Card className="mt-6">
           <CardContent className="p-5">
             <h2 className="text-sm font-semibold text-foreground">
-              Invite a new admin
+              {tr("Invite a new admin")}
             </h2>
             <form
               className="mt-3 space-y-3"
@@ -131,7 +131,7 @@ export default function AdminRootsPage() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="invite-first" className="text-xs">
-                    First name
+                    {tr("First name")}
                   </Label>
                   <Input
                     id="invite-first"
@@ -147,7 +147,7 @@ export default function AdminRootsPage() {
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="invite-last" className="text-xs">
-                    Last name
+                    {tr("Last name")}
                   </Label>
                   <Input
                     id="invite-last"
@@ -166,7 +166,7 @@ export default function AdminRootsPage() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="invite-email" className="text-xs">
-                    Email address
+                    {tr("Email address")}
                   </Label>
                   <Input
                     id="invite-email"
@@ -184,7 +184,7 @@ export default function AdminRootsPage() {
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="invite-role" className="text-xs">
-                    Role
+                    {tr("Role")}
                   </Label>
                   <Select
                     id="invite-role"
@@ -204,7 +204,7 @@ export default function AdminRootsPage() {
                 type="submit"
                 disabled={!canSubmit || invite.isPending}
               >
-                {invite.isPending ? "Sending…" : "Send invite"}
+                {invite.isPending ? tr("Sending…") : tr("Send invite")}
               </Button>
             </form>
 
@@ -217,9 +217,8 @@ export default function AdminRootsPage() {
               <p className="mt-2 flex items-center gap-1.5 text-sm text-success">
                 <CheckCircle2 className="h-4 w-4" />
                 <span>
-                  Invitation sent to{" "}
-                  <span className="font-medium">{sentTo}</span>. It expires in 7
-                  days.
+                  {tr("Invitation sent to")}{" "}
+                  <span className="font-medium">{sentTo}</span>{tr(". It expires in 7 days.")}
                 </span>
               </p>
             ) : null}
@@ -229,11 +228,10 @@ export default function AdminRootsPage() {
         {/* ── Pending invites ─────────────────────────────────────────── */}
         <section className="mt-8">
           <h2 className="text-sm font-semibold text-foreground">
-            Pending invites
+            {tr("Pending invites")}
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Invitations that haven&apos;t been accepted yet and haven&apos;t
-            expired. Revoke one to stop the link from working.
+            {tr("Invitations that haven't been accepted yet and haven't expired. Revoke one to stop the link from working.")}
           </p>
 
           <div className="mt-3">
@@ -245,14 +243,14 @@ export default function AdminRootsPage() {
               </div>
             ) : listQuery.isError ? (
               <ErrorState
-                title="Could not load invites"
+                title={tr("Could not load invites")}
                 message={(listQuery.error as Error).message}
                 onRetry={() => listQuery.refetch()}
               />
             ) : invites.length === 0 ? (
               <EmptyState
-                title="No pending invites"
-                description="Every invitation has been accepted or revoked. Send a new one above."
+                title={tr("No pending invites")}
+                description={tr("Every invitation has been accepted or revoked. Send a new one above.")}
                 className="py-12"
               />
             ) : (
@@ -274,6 +272,7 @@ function InviteRow({
 }: {
   invite: AdminInvite;
 }) {
+  const tr = useTranslate();
   const [confirming, setConfirming] = useState(false);
 
   // The hook refreshes the pending list; closing the confirmation is ours.
@@ -300,17 +299,17 @@ function InviteRow({
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
             <Clock className="h-3.5 w-3.5" />
-            Expires {fmtDate(invite.expiresAt)}
+            {tr("Expires")}{" "}{fmtDate(invite.expiresAt)}
           </span>
           <Badge variant={days <= 1 ? "warning" : "secondary"}>
             {days === 0
-              ? "Expires today"
+              ? tr("Expires today")
               : days === 1
-                ? "1 day left"
-                : `${days} days left`}
+                ? tr("1 day left")
+                : tr("{0} days left", days)}
           </Badge>
           {invite.invitedByName ? (
-            <span>Invited by {invite.invitedByName}</span>
+            <span>{tr("Invited by")}{" "}{invite.invitedByName}</span>
           ) : null}
         </div>
       </div>
@@ -324,7 +323,7 @@ function InviteRow({
               disabled={revoke.isPending}
               onClick={() => revoke.mutate()}
             >
-              {revoke.isPending ? "Revoking…" : "Confirm revoke"}
+              {revoke.isPending ? tr("Revoking…") : tr("Confirm revoke")}
             </Button>
             <Button
               variant="ghost"
@@ -332,7 +331,7 @@ function InviteRow({
               disabled={revoke.isPending}
               onClick={() => setConfirming(false)}
             >
-              Cancel
+              {tr("Cancel")}
             </Button>
           </>
         ) : (
@@ -344,7 +343,7 @@ function InviteRow({
               setConfirming(true);
             }}
           >
-            Revoke
+            {tr("Revoke")}
           </Button>
         )}
       </div>

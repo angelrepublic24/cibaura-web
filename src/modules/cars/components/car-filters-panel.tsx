@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useTranslate } from "@/shared/i18n/use-translate";
+import { useEffect, useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { businessTodayIso } from "@/shared/utils/dates";
 import {
@@ -43,9 +44,27 @@ import { RATING_MINIMUMS } from "@/modules/cars/helpers/cars.helper";
  * backend uses for date-only gates), so the two runtimes build the same list.
  */
 const CURRENT_YEAR = Number(businessTodayIso().slice(0, 4));
-const YEARS = Array.from({ length: CURRENT_YEAR + 1 - 2005 + 1 }, (_, i) =>
-  CURRENT_YEAR + 1 - i,
+const YEARS = Array.from(
+  { length: CURRENT_YEAR + 1 - 2005 + 1 },
+  (_, i) => CURRENT_YEAR + 1 - i,
 );
+
+export function countCarFilters(filters: CarSearchFilters) {
+  const keys: (keyof CarSearchFilters)[] = [
+    "make",
+    "model",
+    "yearMin",
+    "yearMax",
+    "category",
+    "transmission",
+    "color",
+    "priceMin",
+    "priceMax",
+    "ratingMin",
+  ];
+  return keys.filter((k) => filters[k] !== undefined && filters[k] !== "")
+    .length;
+}
 
 export function CarFiltersPanel({
   filters,
@@ -54,6 +73,7 @@ export function CarFiltersPanel({
   filters: CarSearchFilters;
   onApply: (next: CarSearchFilters) => void;
 }) {
+  const tr = useTranslate();
   const [draft, setDraft] = useState<CarSearchFilters>(filters);
 
   // Re-sync the draft when the URL changes externally (back/forward).
@@ -76,22 +96,7 @@ export function CarFiltersPanel({
     setDraft((d) => ({ ...d, [key]: value }));
   }
 
-  // Count active facets (dates are the search itself, not a facet).
-  const activeCount = useMemo(() => {
-    const keys: (keyof CarSearchFilters)[] = [
-      "make",
-      "model",
-      "yearMin",
-      "yearMax",
-      "category",
-      "transmission",
-      "color",
-      "priceMin",
-      "priceMax",
-      "ratingMin",
-    ];
-    return keys.filter((k) => draft[k] !== undefined && draft[k] !== "").length;
-  }, [draft]);
+  const activeCount = countCarFilters(draft);
 
   // Cross-field range guards: an inverted range (min > max) silently returns
   // zero results and dumps the renter on the generic empty state, so block
@@ -108,7 +113,7 @@ export function CarFiltersPanel({
 
   return (
     <form
-      className="flex flex-col overflow-hidden rounded-[var(--radius)] border border-border bg-surface shadow-sm lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)]"
+      className="flex flex-col overflow-hidden rounded-[var(--radius)] border border-border bg-surface shadow-sm max-lg:max-h-[calc(90dvh-3.25rem-env(safe-area-inset-bottom))] max-lg:rounded-none max-lg:border-none max-lg:shadow-none lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)]"
       onSubmit={(e) => {
         e.preventDefault();
         if (rangeInvalid) return;
@@ -116,10 +121,10 @@ export function CarFiltersPanel({
       }}
     >
       {/* Header (stays put while the facets scroll inside the panel). */}
-      <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-3.5">
+      <div className="hidden lg:flex shrink-0 items-center justify-between border-b border-border px-5 py-3.5">
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="h-4 w-4 text-muted-foreground" />
-          <h2 className="text-sm font-semibold text-foreground">Filters</h2>
+          <h2 className="text-sm font-semibold text-foreground">{tr("Filters")}</h2>
           {activeCount > 0 ? (
             <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
               {activeCount}
@@ -138,19 +143,19 @@ export function CarFiltersPanel({
             }
             className="text-xs font-medium text-primary underline-offset-2 hover:underline"
           >
-            Clear all
+            {tr("Clear all")}
           </button>
         ) : null}
       </div>
 
-      <div className="space-y-6 p-5 lg:min-h-0 lg:overflow-y-auto">
+      <div className="space-y-6 p-5 min-h-0 overflow-y-auto overscroll-contain">
         {/* ── Vehicle (primary, cascading) ── */}
         <div className="space-y-4">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Vehicle
+            {tr("Vehicle")}
           </p>
 
-          <Field label="Make" htmlFor="f-make">
+          <Field label={tr("Make")} htmlFor="f-make">
             <Select
               id="f-make"
               value={draft.make ?? ""}
@@ -161,7 +166,7 @@ export function CarFiltersPanel({
               }}
             >
               <option value="">
-                {makesQuery.isError ? "Catalog unavailable" : "All makes"}
+                {makesQuery.isError ? tr("Catalog unavailable") : tr("All makes")}
               </option>
               {(makesQuery.data ?? []).map((m) => (
                 <option key={m.id} value={m.slug}>
@@ -171,7 +176,7 @@ export function CarFiltersPanel({
             </Select>
           </Field>
 
-          <Field label="Model" htmlFor="f-model">
+          <Field label={tr("Model")} htmlFor="f-model">
             <Select
               id="f-model"
               value={draft.model ?? ""}
@@ -180,10 +185,10 @@ export function CarFiltersPanel({
             >
               <option value="">
                 {!selectedMake
-                  ? "Select a make first"
+                  ? tr("Select a make first")
                   : modelsQuery.isLoading
-                    ? "Loading models…"
-                    : "All models"}
+                    ? tr("Loading models…")
+                    : tr("All models")}
               </option>
               {(modelsQuery.data ?? []).map((m) => (
                 <option key={m.id} value={m.slug}>
@@ -193,17 +198,20 @@ export function CarFiltersPanel({
             </Select>
           </Field>
 
-          <Field label="Year">
+          <Field label={tr("Year")}>
             <div className="grid grid-cols-2 gap-2">
               <Select
-                aria-label="Year from"
+                aria-label={tr("Year from")}
                 aria-invalid={yearRangeInvalid}
                 value={draft.yearMin ?? ""}
                 onChange={(e) =>
-                  set("yearMin", e.target.value ? Number(e.target.value) : undefined)
+                  set(
+                    "yearMin",
+                    e.target.value ? Number(e.target.value) : undefined,
+                  )
                 }
               >
-                <option value="">From</option>
+                <option value="">{tr("From")}</option>
                 {YEARS.map((y) => (
                   <option key={y} value={y}>
                     {y}
@@ -211,14 +219,17 @@ export function CarFiltersPanel({
                 ))}
               </Select>
               <Select
-                aria-label="Year to"
+                aria-label={tr("Year to")}
                 aria-invalid={yearRangeInvalid}
                 value={draft.yearMax ?? ""}
                 onChange={(e) =>
-                  set("yearMax", e.target.value ? Number(e.target.value) : undefined)
+                  set(
+                    "yearMax",
+                    e.target.value ? Number(e.target.value) : undefined,
+                  )
                 }
               >
-                <option value="">To</option>
+                <option value="">{tr("To")}</option>
                 {YEARS.map((y) => (
                   <option key={y} value={y}>
                     {y}
@@ -228,7 +239,7 @@ export function CarFiltersPanel({
             </div>
             {yearRangeInvalid ? (
               <p className="text-sm text-destructive">
-                The &ldquo;from&rdquo; year can&apos;t be after the &ldquo;to&rdquo; year.
+                {tr("The “from” year can't be after the “to” year.")}
               </p>
             ) : null}
           </Field>
@@ -239,36 +250,36 @@ export function CarFiltersPanel({
         {/* ── Specs ── */}
         <div className="space-y-4">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Specs
+            {tr("Specs")}
           </p>
 
-          <Field label="Body type" htmlFor="f-category">
+          <Field label={tr("Body type")} htmlFor="f-category">
             <Select
               id="f-category"
               className="capitalize"
               value={draft.category ?? ""}
               onChange={(e) => set("category", e.target.value || undefined)}
             >
-              <option value="">All types</option>
+              <option value="">{tr("All types")}</option>
               {CAR_CATEGORIES.map((c) => (
                 <option key={c} value={c} className="capitalize">
-                  {c}
+                  {tr(c === "pickup" ? "Pickup truck" : c === "suv" ? "SUV" : c)}
                 </option>
               ))}
             </Select>
           </Field>
 
-          <Field label="Transmission" htmlFor="f-transmission">
+          <Field label={tr("Transmission")} htmlFor="f-transmission">
             <Select
               id="f-transmission"
               className="capitalize"
               value={draft.transmission ?? ""}
               onChange={(e) => set("transmission", e.target.value || undefined)}
             >
-              <option value="">Any</option>
+              <option value="">{tr("Any")}</option>
               {TRANSMISSIONS.map((t) => (
                 <option key={t} value={t} className="capitalize">
-                  {t}
+                  {tr(t)}
                 </option>
               ))}
             </Select>
@@ -281,10 +292,10 @@ export function CarFiltersPanel({
               value={draft.color ?? ""}
               onChange={(e) => set("color", e.target.value || undefined)}
             >
-              <option value="">Any color</option>
+              <option value="">{tr("Any color")}</option>
               {CAR_COLORS.map((c) => (
                 <option key={c} value={c} className="capitalize">
-                  {c}
+                  {tr(c)}
                 </option>
               ))}
             </Select>
@@ -296,10 +307,10 @@ export function CarFiltersPanel({
         {/* ── Price / day ── */}
         <div className="space-y-4">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Price per day
+            {tr("Price per day")}
           </p>
           <div className="grid grid-cols-2 gap-2">
-            <Field label="Min" htmlFor="f-price-min">
+            <Field label={tr("Min")} htmlFor="f-price-min">
               <Input
                 id="f-price-min"
                 type="number"
@@ -309,11 +320,14 @@ export function CarFiltersPanel({
                 aria-invalid={priceRangeInvalid}
                 value={draft.priceMin ?? ""}
                 onChange={(e) =>
-                  set("priceMin", e.target.value ? Number(e.target.value) : undefined)
+                  set(
+                    "priceMin",
+                    e.target.value ? Number(e.target.value) : undefined,
+                  )
                 }
               />
             </Field>
-            <Field label="Max" htmlFor="f-price-max">
+            <Field label={tr("Max")} htmlFor="f-price-max">
               <Input
                 id="f-price-max"
                 type="number"
@@ -323,14 +337,17 @@ export function CarFiltersPanel({
                 aria-invalid={priceRangeInvalid}
                 value={draft.priceMax ?? ""}
                 onChange={(e) =>
-                  set("priceMax", e.target.value ? Number(e.target.value) : undefined)
+                  set(
+                    "priceMax",
+                    e.target.value ? Number(e.target.value) : undefined,
+                  )
                 }
               />
             </Field>
           </div>
           {priceRangeInvalid ? (
             <p className="text-sm text-destructive">
-              The minimum price can&apos;t be above the maximum.
+              {tr("The minimum price can't be above the maximum.")}
             </p>
           ) : null}
         </div>
@@ -340,15 +357,18 @@ export function CarFiltersPanel({
         {/* ── Host ── */}
         <div className="space-y-4">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Host
+            {tr("Host")}
           </p>
 
-          <Field label="Minimum rating" htmlFor="f-rating-min">
+          <Field label={tr("Minimum rating")} htmlFor="f-rating-min">
             <Select
               id="f-rating-min"
               value={draft.ratingMin ?? ""}
               onChange={(e) =>
-                set("ratingMin", e.target.value ? Number(e.target.value) : undefined)
+                set(
+                  "ratingMin",
+                  e.target.value ? Number(e.target.value) : undefined,
+                )
               }
             >
               {RATING_MINIMUMS.map((r) => (
@@ -363,16 +383,30 @@ export function CarFiltersPanel({
               a host with no reviews cannot satisfy "4 stars and up". */}
           {draft.ratingMin ? (
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Hosts with no reviews yet are not shown while this is set.
+              {tr("Hosts with no reviews yet are not shown while this is set.")}
             </p>
           ) : null}
         </div>
       </div>
 
       {/* Action bar — always visible at the panel's foot, never scrolls away. */}
-      <div className="shrink-0 border-t border-border bg-surface p-4">
-        <Button type="submit" className="w-full" disabled={rangeInvalid}>
-          Apply filters
+      <div className="sticky bottom-0 z-10 flex items-center gap-3 shrink-0 border-t border-border bg-surface p-4 lg:static">
+        <Button
+          type="button"
+          variant="ghost"
+          className="lg:hidden"
+          onClick={() =>
+            setDraft({ from: draft.from, to: draft.to, sort: draft.sort })
+          }
+        >
+          {tr("Reset")}
+        </Button>
+        <Button
+          type="submit"
+          className="min-h-12 flex-1"
+          disabled={rangeInvalid}
+        >
+          {tr("Apply filters")}
         </Button>
       </div>
     </form>
@@ -389,10 +423,11 @@ function Field({
   htmlFor?: string;
   children: React.ReactNode;
 }) {
+  const tr = useTranslate();
   return (
     <div className="space-y-1.5">
       <Label htmlFor={htmlFor} className="text-xs text-muted-foreground">
-        {label}
+        {tr(label)}
       </Label>
       {children}
     </div>

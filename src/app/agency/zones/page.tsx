@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 
 import { Trash2 } from "lucide-react";
@@ -36,20 +37,20 @@ export default function AgencyZonesPage() {
 }
 
 function AgencyZones() {
+  const tr = useTranslate();
   const [branchId, setBranchId] = useState("");
 
   const branchesQuery = useAgencyBranches();
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Delivery zones</h1>
+      <h1 className="text-2xl font-bold">{tr("Delivery zones")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Named drop-off locations with a fixed extra fee. The fee is frozen into
-        the booking when a customer chooses delivery.
+        {tr("Named drop-off locations with a fixed extra fee. The fee is frozen into the booking when a customer chooses delivery.")}
       </p>
 
       <div className="mt-4 max-w-sm space-y-1.5">
-        <Label htmlFor="z-branch">Branch</Label>
+        <Label htmlFor="z-branch">{tr("Branch")}</Label>
         <Select
           id="z-branch"
           value={branchId}
@@ -57,7 +58,7 @@ function AgencyZones() {
           onChange={(e) => setBranchId(e.target.value)}
         >
           <option value="">
-            {branchesQuery.isError ? "Branches unavailable" : "Select a branch"}
+            {branchesQuery.isError ? tr("Branches unavailable") : tr("Select a branch")}
           </option>
           {(branchesQuery.data ?? []).map((b) => (
             <option key={b.id} value={b.id}>
@@ -71,14 +72,14 @@ function AgencyZones() {
       {branchesQuery.isSuccess && branchesQuery.data.length === 0 ? (
         <EmptyState
           className="mt-6"
-          title="No branches yet"
-          description="Create a branch first — delivery zones belong to a branch."
+          title={tr("No branches yet")}
+          description={tr("Create a branch first — delivery zones belong to a branch.")}
         />
       ) : branchId ? (
         <ZonesForBranch branchId={branchId} />
       ) : (
         <p className="mt-6 text-sm text-muted-foreground">
-          Select a branch to manage its delivery zones.
+          {tr("Select a branch to manage its delivery zones.")}
         </p>
       )}
     </div>
@@ -86,6 +87,7 @@ function AgencyZones() {
 }
 
 function ZonesForBranch({ branchId }: { branchId: string }) {
+  const tr = useTranslate();
   const [name, setName] = useState("");
   const [fee, setFee] = useState("");
 
@@ -123,16 +125,16 @@ function ZonesForBranch({ branchId }: { branchId: string }) {
         <CardContent className="p-4">
           <div className="grid gap-3 sm:grid-cols-[1fr_160px_auto] sm:items-end">
             <div className="space-y-1.5">
-              <Label htmlFor="z-name">Zone name</Label>
+              <Label htmlFor="z-name">{tr("Zone name")}</Label>
               <Input
                 id="z-name"
-                placeholder="Cibao Airport"
+                placeholder={tr("Cibao Airport")}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="z-fee">Fee</Label>
+              <Label htmlFor="z-fee">{tr("Fee")}</Label>
               <Input
                 id="z-fee"
                 inputMode="decimal"
@@ -145,7 +147,7 @@ function ZonesForBranch({ branchId }: { branchId: string }) {
               disabled={!ready || create.isPending}
               onClick={() => create.mutate()}
             >
-              {create.isPending ? "Adding…" : "Add zone"}
+              {create.isPending ? tr("Adding…") : tr("Add zone")}
             </Button>
           </div>
           {create.error ? (
@@ -155,17 +157,17 @@ function ZonesForBranch({ branchId }: { branchId: string }) {
       </Card>
 
       {zonesQuery.isLoading ? (
-        <LoadingState label="Loading zones…" />
+        <LoadingState label={tr("Loading zones…")} />
       ) : zonesQuery.isError ? (
         <ErrorState
-          title="Could not load zones"
+          title={tr("Could not load zones")}
           message={zonesQuery.error.message}
           onRetry={() => zonesQuery.refetch()}
         />
       ) : (zonesQuery.data?.length ?? 0) === 0 ? (
         <EmptyState
-          title="No delivery zones"
-          description="Add a zone above to offer delivery for this branch."
+          title={tr("No delivery zones")}
+          description={tr("Add a zone above to offer delivery for this branch.")}
         />
       ) : (
         <div className="space-y-2">
@@ -180,13 +182,13 @@ function ZonesForBranch({ branchId }: { branchId: string }) {
                   +{formatMoneyCents(z.feeCents)}
                 </span>
                 {!z.isActive ? (
-                  <span className="text-muted-foreground"> · inactive</span>
+                  <span className="text-muted-foreground">{" "}{tr("· inactive")}</span>
                 ) : null}
               </span>
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Delete zone"
+                aria-label={tr("Delete zone")}
                 disabled={remove.isPending}
                 onClick={() => remove.mutate(z.id)}
               >

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -40,6 +41,7 @@ import { formatDateTime } from "@/shared/utils/dates";
  * way.
  */
 export default function AdminReportDetailPage() {
+  const tr = useTranslate();
   const { id } = useParams<{ id: string }>();
   const query = useAdminReport(id);
 
@@ -50,14 +52,14 @@ export default function AdminReportDetailPage() {
           href="/admin/reports"
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft className="h-4 w-4" /> Back to reports
+          <ArrowLeft className="h-4 w-4" />{" "}{tr("Back to reports")}
         </Link>
 
         {query.isPending ? (
-          <LoadingState label="Loading report…" />
+          <LoadingState label={tr("Loading report…")} />
         ) : query.isError ? (
           <ErrorState
-            title="Could not load this report"
+            title={tr("Could not load this report")}
             message={getErrorMessage(query.error, "Please try again.")}
             onRetry={() => query.refetch()}
           />
@@ -70,6 +72,7 @@ export default function AdminReportDetailPage() {
 }
 
 function ReportDetail({ report }: { report: AdminReportDetail }) {
+  const tr = useTranslate();
   const [resolveOpen, setResolveOpen] = useState(false);
   const decided = isReportDecided(report.status);
   // `pendingReportsOnTarget` counts THIS one too, so >1 means others are
@@ -82,11 +85,11 @@ function ReportDetail({ report }: { report: AdminReportDetail }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="font-display text-2xl capitalize text-foreground">
-              Reported {report.targetTypeLabel}
+              {tr("Reported")}{" "}{report.targetTypeLabel}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              {reportReasonLabel(report.reason)} · reported by{" "}
-              {report.reporter.name} · {formatDateTime(report.createdAt)}
+              {reportReasonLabel(report.reason)}{" "}{tr("· reported by")}{" "}
+              {report.reporter.name} · {formatDateTime(report.createdAt, tr.language)}
             </p>
           </div>
           <ReportStatusBadge status={report.status} />
@@ -94,7 +97,7 @@ function ReportDetail({ report }: { report: AdminReportDetail }) {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">What was reported</CardTitle>
+            <CardTitle className="text-base">{tr("What was reported")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-sm">
             <div>
@@ -110,15 +113,14 @@ function ReportDetail({ report }: { report: AdminReportDetail }) {
                    or a listing pulled since. Say so: there is nothing left to
                    look at, which is itself part of the decision. */
                 <p className="mt-1 text-muted-foreground">
-                  This no longer exists — it was removed after the report was
-                  filed.
+                  {tr("This no longer exists — it was removed after the report was filed.")}
                 </p>
               )}
             </div>
 
             <div>
               <p className="text-xs text-muted-foreground">
-                Reporter&apos;s description
+                {tr("Reporter's description")}
               </p>
               {report.detail ? (
                 <p className="mt-1 whitespace-pre-line break-words rounded-[var(--radius-sm)] border border-border bg-muted/40 p-3 text-foreground">
@@ -126,7 +128,7 @@ function ReportDetail({ report }: { report: AdminReportDetail }) {
                 </p>
               ) : (
                 <p className="mt-1 text-muted-foreground">
-                  They picked a reason and added nothing — which is allowed.
+                  {tr("They picked a reason and added nothing — which is allowed.")}
                 </p>
               )}
             </div>
@@ -136,14 +138,14 @@ function ReportDetail({ report }: { report: AdminReportDetail }) {
             <dl className="grid gap-2 sm:grid-cols-2">
               <div>
                 <dt className="text-xs text-muted-foreground">
-                  {report.targetType} id
+                  {report.targetType}{" "}{tr("id")}
                 </dt>
                 <dd className="break-all font-mono text-xs text-foreground">
                   {report.targetId}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-muted-foreground">Reporter id</dt>
+                <dt className="text-xs text-muted-foreground">{tr("Reporter id")}</dt>
                 <dd className="break-all font-mono text-xs text-foreground">
                   {report.reporter.id}
                 </dd>
@@ -156,15 +158,12 @@ function ReportDetail({ report }: { report: AdminReportDetail }) {
           <Card>
             <CardHeader>
               <CardTitle className="text-base">
-                Not the only one
+                {tr("Not the only one")}
               </CardTitle>
             </CardHeader>
             <CardContent className="text-sm text-muted-foreground">
-              {alsoPending} other report{alsoPending === 1 ? "" : "s"} about
-              this same {report.targetTypeLabel}{" "}
-              {alsoPending === 1 ? "is" : "are"} still waiting. They are
-              separate rows in the queue and each needs its own decision —
-              deciding this one does not close them.
+              {alsoPending}{" "}{tr("other report")}{alsoPending === 1 ? "" : "s"}{" "}{tr("about this same")}{" "}{report.targetTypeLabel}{" "}
+              {alsoPending === 1 ? tr("is") : tr("are")}{" "}{tr("still waiting. They are separate rows in the queue and each needs its own decision — deciding this one does not close them.")}
             </CardContent>
           </Card>
         ) : null}
@@ -175,7 +174,7 @@ function ReportDetail({ report }: { report: AdminReportDetail }) {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <Flag className="h-4 w-4 text-primary" />
-              Decision
+              {tr("Decision")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
@@ -185,8 +184,8 @@ function ReportDetail({ report }: { report: AdminReportDetail }) {
                   {/* `reviewing` keeps any note already written, so this is
                       not necessarily a closing note. */}
                   {report.resolvedAt
-                    ? `Decided ${formatDateTime(report.resolvedAt)}`
-                    : "Note so far"}
+                    ? tr("Decided {0}", formatDateTime(report.resolvedAt, tr.language))
+                    : tr("Note so far")}
                 </p>
                 <p className="mt-1 whitespace-pre-line break-words rounded-[var(--radius-sm)] border border-border bg-muted/40 p-3 text-foreground">
                   {report.resolutionNote}
@@ -194,14 +193,14 @@ function ReportDetail({ report }: { report: AdminReportDetail }) {
               </div>
             ) : report.resolvedAt ? (
               <p className="text-muted-foreground">
-                Decided {formatDateTime(report.resolvedAt)}.
+                {tr("Decided")}{" "}{formatDateTime(report.resolvedAt, tr.language)}.
               </p>
             ) : null}
 
             {report.resolvedByUserId ? (
               <div>
                 <p className="text-xs text-muted-foreground">
-                  Last moved by (admin id)
+                  {tr("Last moved by (admin id)")}
                 </p>
                 <p className="break-all font-mono text-xs text-foreground">
                   {report.resolvedByUserId}
@@ -211,22 +210,20 @@ function ReportDetail({ report }: { report: AdminReportDetail }) {
 
             {decided ? (
               <p className="text-muted-foreground">
-                This report is closed and cannot be reopened. If the same
-                thing happens again, the reporter can file a new one.
+                {tr("This report is closed and cannot be reopened. If the same thing happens again, the reporter can file a new one.")}
               </p>
             ) : (
               <>
                 <p className="text-muted-foreground">
                   {report.status === "open"
-                    ? "Nobody has picked this up yet. Take it so another admin does not duplicate the work, or decide it now."
-                    : "Somebody has taken this. Action or dismiss it with a note when you have decided."}
+                    ? tr("Nobody has picked this up yet. Take it so another admin does not duplicate the work, or decide it now.")
+                    : tr("Somebody has taken this. Action or dismiss it with a note when you have decided.")}
                 </p>
                 <Button onClick={() => setResolveOpen(true)}>
-                  {report.status === "open" ? "Take or decide…" : "Decide…"}
+                  {report.status === "open" ? tr("Take or decide…") : tr("Decide…")}
                 </Button>
                 <p className="text-xs text-muted-foreground">
-                  Actioning does not suspend anyone by itself — do that from
-                  the agency or user screens and record it in the note.
+                  {tr("Actioning does not suspend anyone by itself — do that from the agency or user screens and record it in the note.")}
                 </p>
               </>
             )}

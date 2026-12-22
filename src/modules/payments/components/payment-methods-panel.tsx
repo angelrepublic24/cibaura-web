@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useRef, useState } from "react";
 import { SettingsPageTitle } from "@/modules/account/components/settings-section";
 import { CreditCard, Trash2 } from "lucide-react";
@@ -26,6 +27,7 @@ import { Dialog } from "@/shared/components/ui/dialog";
  * tokenization UI in a later iteration.
  */
 export function PaymentMethodsPanel() {
+  const tr = useTranslate();
   const [showAdd, setShowAdd] = useState(false);
   const [adding, setAdding] = useState(false);
   const addBusy = useRef(false);
@@ -50,11 +52,11 @@ export function PaymentMethodsPanel() {
     removeMutation.reset();
   }
 
-  if (query.isLoading) return <LoadingState label="Loading cards…" />;
+  if (query.isLoading) return <LoadingState label={tr("Loading cards…")} />;
   if (query.isError) {
     return (
       <ErrorState
-        title="Could not load payment methods"
+        title={tr("Could not load payment methods")}
         message={query.error.message}
         onRetry={() => query.refetch()}
       />
@@ -65,9 +67,9 @@ export function PaymentMethodsPanel() {
 
   return (
     <div className="w-full space-y-4">
-      <SettingsPageTitle title="Payment methods" description="Your saved cards, ready when you book." />
+      <SettingsPageTitle title={tr("Payment methods")} description={tr("Your saved cards, ready when you book.")} />
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Saved cards</h2>
+        <h2 className="text-lg font-semibold">{tr("Saved cards")}</h2>
         {stripeConfigured ? (
           <Button
             variant={showAdd ? "outline" : "default"}
@@ -76,14 +78,14 @@ export function PaymentMethodsPanel() {
               if (!addBusy.current) setShowAdd((v) => !v);
             }}
           >
-            {showAdd ? "Close" : "Add card"}
+            {showAdd ? tr("Close") : tr("Add card")}
           </Button>
         ) : (
           <Button
             disabled
-            title="Set NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY to enable card entry"
+            title={tr("Set NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY to enable card entry")}
           >
-            Add card
+            {tr("Add card")}
           </Button>
         )}
       </div>
@@ -100,8 +102,8 @@ export function PaymentMethodsPanel() {
 
       {methods.length === 0 ? (
         <EmptyState
-          title="No saved cards"
-          description="Cards are tokenized by the payment gateway — we only ever store the brand and last 4 digits."
+          title={tr("No saved cards")}
+          description={tr("Cards are tokenized by the payment gateway — we only ever store the brand and last 4 digits.")}
         />
       ) : (
         <div className="space-y-3">
@@ -115,14 +117,14 @@ export function PaymentMethodsPanel() {
                       {pm.brand} •••• {pm.last4}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      Expires {String(pm.expMonth).padStart(2, "0")}/{pm.expYear}
+                      {tr("Expires")}{" "}{String(pm.expMonth).padStart(2, "0")}/{pm.expYear}
                     </p>
                   </div>
                 </div>
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Remove card"
+                  aria-label={tr("Remove card")}
                   disabled={removeMutation.isPending}
                   onClick={() => openRemove(pm)}
                 >
@@ -137,8 +139,8 @@ export function PaymentMethodsPanel() {
       <Dialog
         open={toRemove !== null}
         onClose={closeRemove}
-        title="Remove this card?"
-        description="This detaches the card from your account at the payment gateway. You can add it again later."
+        title={tr("Remove this card?")}
+        description={tr("This detaches the card from your account at the payment gateway. You can add it again later.")}
       >
         <div className="space-y-4">
           {toRemove ? (
@@ -166,7 +168,7 @@ export function PaymentMethodsPanel() {
               onClick={closeRemove}
               disabled={removeMutation.isPending}
             >
-              Keep card
+              {tr("Keep card")}
             </Button>
             <Button
               type="button"
@@ -179,7 +181,7 @@ export function PaymentMethodsPanel() {
                   });
               }}
             >
-              {removeMutation.isPending ? "Removing…" : "Remove card"}
+              {removeMutation.isPending ? tr("Removing…") : tr("Remove card")}
             </Button>
           </div>
         </div>

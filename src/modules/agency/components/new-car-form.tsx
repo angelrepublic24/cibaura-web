@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -223,6 +224,7 @@ type CarFormProps =
  * the field rules never drift.
  */
 export function CarForm(props: CarFormProps) {
+  const tr = useTranslate();
   const router = useRouter();
   const editing = props.mode === "edit";
   const car = editing ? props.car : undefined;
@@ -366,7 +368,7 @@ export function CarForm(props: CarFormProps) {
     >
       {showBranch ? (
         <div className="space-y-1.5">
-          <Label htmlFor="car-branch">Branch</Label>
+          <Label htmlFor="car-branch">{tr("Branch")}</Label>
           <Select
             id="car-branch"
             disabled={branchesQuery.isLoading || branchesQuery.isError}
@@ -374,8 +376,8 @@ export function CarForm(props: CarFormProps) {
           >
             <option value="">
               {branchesQuery.isError
-                ? "Branches unavailable"
-                : "Select a branch"}
+                ? tr("Branches unavailable")
+                : tr("Select a branch")}
             </option>
             {(branchesQuery.data ?? []).map((b) => (
               <option key={b.id} value={b.id}>
@@ -385,12 +387,11 @@ export function CarForm(props: CarFormProps) {
           </Select>
           {branchesQuery.isSuccess && branchesQuery.data.length === 0 ? (
             <p role="status" className="text-sm text-muted-foreground">
-              Create a pickup branch before adding your first car.{" "}
+              {tr("Create a pickup branch before adding your first car.")}{" "}
               <Link className="text-primary underline" href="/agency/branches">
-                Go to Branches
+                {tr("Go to Branches")}
               </Link>{" "}
-              to add its address and city. If you cannot manage branches, ask
-              your agency owner.
+              {tr("to add its address and city. If you cannot manage branches, ask your agency owner.")}
             </p>
           ) : null}
           {branchesQuery.isError ? (
@@ -399,12 +400,12 @@ export function CarForm(props: CarFormProps) {
               className="text-sm text-primary underline"
               onClick={() => branchesQuery.refetch()}
             >
-              Could not load branches. Try again
+              {tr("Could not load branches. Try again")}
             </button>
           ) : null}
           {errors.branchId ? (
             <p className="text-sm text-destructive">
-              {errors.branchId.message}
+              {tr(errors.branchId.message)}
             </p>
           ) : null}
         </div>
@@ -412,7 +413,7 @@ export function CarForm(props: CarFormProps) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="car-make">Make</Label>
+          <Label htmlFor="car-make">{tr("Make")}</Label>
           <Select
             id="car-make"
             disabled={makesQuery.isLoading || makesQuery.isError}
@@ -421,7 +422,7 @@ export function CarForm(props: CarFormProps) {
             })}
           >
             <option value="">
-              {makesQuery.isError ? "Catalog unavailable" : "Select a make"}
+              {makesQuery.isError ? tr("Catalog unavailable") : tr("Select a make")}
             </option>
             {(makesQuery.data ?? []).map((m) => (
               <option key={m.id} value={m.id}>
@@ -430,19 +431,19 @@ export function CarForm(props: CarFormProps) {
             ))}
           </Select>
           {errors.makeId ? (
-            <p className="text-sm text-destructive">{errors.makeId.message}</p>
+            <p className="text-sm text-destructive">{tr(errors.makeId.message)}</p>
           ) : null}
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="car-model">Model</Label>
+          <Label htmlFor="car-model">{tr("Model")}</Label>
           <Select
             id="car-model"
             disabled={!makeId || modelsQuery.isLoading}
             {...form.register("modelId")}
           >
             <option value="">
-              {makeId ? "Select a model" : "Pick a make first"}
+              {makeId ? tr("Select a model") : tr("Pick a make first")}
             </option>
             {(modelsQuery.data ?? []).map((m) => (
               <option key={m.id} value={m.id}>
@@ -451,14 +452,14 @@ export function CarForm(props: CarFormProps) {
             ))}
           </Select>
           {errors.modelId ? (
-            <p className="text-sm text-destructive">{errors.modelId.message}</p>
+            <p className="text-sm text-destructive">{tr(errors.modelId.message)}</p>
           ) : null}
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="space-y-1.5">
-          <Label htmlFor="car-year">Year</Label>
+          <Label htmlFor="car-year">{tr("Year")}</Label>
           <Input
             id="car-year"
             inputMode="numeric"
@@ -466,7 +467,7 @@ export function CarForm(props: CarFormProps) {
             {...form.register("year")}
           />
           {errors.year ? (
-            <p className="text-sm text-destructive">{errors.year.message}</p>
+            <p className="text-sm text-destructive">{tr(errors.year.message)}</p>
           ) : null}
         </div>
 
@@ -482,7 +483,7 @@ export function CarForm(props: CarFormProps) {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="car-category">Category</Label>
+          <Label htmlFor="car-category">{tr("Category")}</Label>
           <Select id="car-category" {...form.register("category")}>
             {CAR_CATEGORIES.map((c) => (
               <option key={c} value={c}>
@@ -494,44 +495,44 @@ export function CarForm(props: CarFormProps) {
       </div>
 
       <fieldset className="space-y-3 rounded-[var(--radius-sm)] border border-border p-4">
-        <legend className="px-1 text-sm font-medium">Engine</legend>
+        <legend className="px-1 text-sm font-medium">{tr("Engine")}</legend>
         <p id="car-engine-hint" className="text-sm text-muted-foreground">
           {engineRequired
             ? editing && car?.status === "active"
-              ? "Both figures are required while this car is published. Pause it before clearing them."
-              : "Add both figures before publishing a luxury or exotic car. You can save a draft with both fields blank."
-            : "Optional. Enter both figures if you know them, or leave both blank."}
+              ? tr("Both figures are required while this car is published. Pause it before clearing them.")
+              : tr("Add both figures before publishing a luxury or exotic car. You can save a draft with both fields blank.")
+            : tr("Optional. Enter both figures if you know them, or leave both blank.")}
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="car-engine-cc">Engine displacement (cc)</Label>
+            <Label htmlFor="car-engine-cc">{tr("Engine displacement (cc)")}</Label>
             <Input
               id="car-engine-cc"
               inputMode="numeric"
-              placeholder="e.g. 1998"
+              placeholder={tr("e.g. 1998")}
               aria-invalid={!!errors.engineDisplacementCc}
               aria-describedby={errors.engineDisplacementCc ? "car-engine-hint car-engine-cc-error" : "car-engine-hint"}
               {...form.register("engineDisplacementCc")}
             />
             {errors.engineDisplacementCc ? (
               <p id="car-engine-cc-error" role="alert" className="text-sm text-destructive">
-                {errors.engineDisplacementCc.message}
+                {tr(errors.engineDisplacementCc.message)}
               </p>
             ) : null}
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="car-engine-hp">Power (hp)</Label>
+            <Label htmlFor="car-engine-hp">{tr("Power (hp)")}</Label>
             <Input
               id="car-engine-hp"
               inputMode="numeric"
-              placeholder="e.g. 150"
+              placeholder={tr("e.g. 150")}
               aria-invalid={!!errors.enginePowerHp}
               aria-describedby={errors.enginePowerHp ? "car-engine-hint car-engine-hp-error" : "car-engine-hint"}
               {...form.register("enginePowerHp")}
             />
             {errors.enginePowerHp ? (
               <p id="car-engine-hp-error" role="alert" className="text-sm text-destructive">
-                {errors.enginePowerHp.message}
+                {tr(errors.enginePowerHp.message)}
               </p>
             ) : null}
           </div>
@@ -540,7 +541,7 @@ export function CarForm(props: CarFormProps) {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="space-y-1.5">
-          <Label htmlFor="car-transmission">Transmission</Label>
+          <Label htmlFor="car-transmission">{tr("Transmission")}</Label>
           <Select id="car-transmission" {...form.register("transmission")}>
             {TRANSMISSIONS.map((t) => (
               <option key={t} value={t}>
@@ -551,7 +552,7 @@ export function CarForm(props: CarFormProps) {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="car-fuel">Fuel</Label>
+          <Label htmlFor="car-fuel">{tr("Fuel")}</Label>
           <Select id="car-fuel" {...form.register("fuel")}>
             {FUEL_TYPES.map((f) => (
               <option key={f} value={f}>
@@ -562,36 +563,36 @@ export function CarForm(props: CarFormProps) {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="car-seats">Seats</Label>
+          <Label htmlFor="car-seats">{tr("Seats")}</Label>
           <Input
             id="car-seats"
             inputMode="numeric"
             {...form.register("seats")}
           />
           {errors.seats ? (
-            <p className="text-sm text-destructive">{errors.seats.message}</p>
+            <p className="text-sm text-destructive">{tr(errors.seats.message)}</p>
           ) : null}
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="car-plate">Plate (private)</Label>
+          <Label htmlFor="car-plate">{tr("Plate (private)")}</Label>
           <Input
             id="car-plate"
             placeholder="A123456"
             {...form.register("plate")}
           />
           {errors.plate ? (
-            <p className="text-sm text-destructive">{errors.plate.message}</p>
+            <p className="text-sm text-destructive">{tr(errors.plate.message)}</p>
           ) : null}
           <p className="text-xs text-muted-foreground">
-            Never shown to customers.
+            {tr("Never shown to customers.")}
           </p>
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="car-price">Your price per day</Label>
+          <Label htmlFor="car-price">{tr("Your price per day")}</Label>
           <Input
             id="car-price"
             inputMode="decimal"
@@ -600,12 +601,11 @@ export function CarForm(props: CarFormProps) {
           />
           {errors.pricePerDay ? (
             <p className="text-sm text-destructive">
-              {errors.pricePerDay.message}
+              {tr(errors.pricePerDay.message)}
             </p>
           ) : (
             <p className="text-xs text-muted-foreground">
-              What you are paid per day. Customers see this plus the Cibaura
-              service fee as a single daily rate.
+              {tr("What you are paid per day. Customers see this plus the Cibaura service fee as a single daily rate.")}
             </p>
           )}
         </div>
@@ -613,26 +613,26 @@ export function CarForm(props: CarFormProps) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="car-deposit-mode">Security deposit</Label>
+          <Label htmlFor="car-deposit-mode">{tr("Security deposit")}</Label>
           <Select id="car-deposit-mode" {...form.register("depositMode")}>
-            <option value="inherit">Use my agency default</option>
-            <option value="none">No deposit for this car</option>
-            <option value="custom">Set an amount for this car</option>
+            <option value="inherit">{tr("Use my agency default")}</option>
+            <option value="none">{tr("No deposit for this car")}</option>
+            <option value="custom">{tr("Set an amount for this car")}</option>
           </Select>
           {depositMode === "inherit" ? (
             <p className="text-xs text-muted-foreground">
               {car
                 ? car.depositRequired
-                  ? `Currently ${formatMoneyCents(car.resolvedDepositCents)} — change it in agency settings.`
-                  : "Your agency asks for no deposit today."
-                : "Change it in agency settings to apply it to every car that inherits."}
+                  ? tr("Currently {0} — change it in agency settings.", formatMoneyCents(car.resolvedDepositCents))
+                  : tr("Your agency asks for no deposit today.")
+                : tr("Change it in agency settings to apply it to every car that inherits.")}
             </p>
           ) : null}
         </div>
 
         {depositMode === "custom" ? (
           <div className="space-y-1.5">
-            <Label htmlFor="car-deposit">Deposit amount</Label>
+            <Label htmlFor="car-deposit">{tr("Deposit amount")}</Label>
             <Input
               id="car-deposit"
               inputMode="decimal"
@@ -642,12 +642,11 @@ export function CarForm(props: CarFormProps) {
             />
             {errors.depositAmount ? (
               <p className="text-sm text-destructive">
-                {errors.depositAmount.message}
+                {tr(errors.depositAmount.message)}
               </p>
             ) : (
               <p className="text-xs text-muted-foreground">
-                Held on the renter&apos;s card at check-in — never charged — and
-                released after the return.
+                {tr("Held on the renter's card at check-in — never charged — and released after the return.")}
               </p>
             )}
           </div>
@@ -659,15 +658,14 @@ export function CarForm(props: CarFormProps) {
           className="rounded-[var(--radius-sm)] border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800"
           role="status"
         >
-          Without a deposit you will not be able to charge for damage through
-          Cibaura. You will have to settle it directly with the customer.
+          {tr("Without a deposit you will not be able to charge for damage through Cibaura. You will have to settle it directly with the customer.")}
         </p>
       ) : null}
 
       {!editing ? (
         /* Photos — picked here, uploaded right after the car is created. */
         <div className="space-y-2">
-          <Label>Photos</Label>
+          <Label>{tr("Photos")}</Label>
           <input
             ref={photoInputRef}
             type="file"
@@ -695,12 +693,12 @@ export function CarForm(props: CarFormProps) {
                   />
                   {i === 0 ? (
                     <span className="absolute left-1 top-1 rounded bg-surface/90 px-1.5 py-0.5 text-[10px] font-medium">
-                      Cover
+                      {tr("Cover")}
                     </span>
                   ) : null}
                   <button
                     type="button"
-                    aria-label={`Remove ${file.name}`}
+                    aria-label={tr("Remove {0}", file.name)}
                     className="absolute right-1 top-1 rounded-full bg-surface/90 p-1 shadow-sm hover:bg-surface"
                     disabled={mutation.isPending}
                     onClick={() =>
@@ -724,13 +722,11 @@ export function CarForm(props: CarFormProps) {
           >
             <ImagePlus className="h-5 w-5" />
             {photoFiles.length >= MAX_PHOTOS_PER_CAR
-              ? `Maximum of ${MAX_PHOTOS_PER_CAR} photos selected`
-              : "Add photos of this exact car — JPEG, PNG or WEBP, up to 5 MB each"}
+              ? tr("Maximum of {0} photos selected", MAX_PHOTOS_PER_CAR)
+              : tr("Add photos of this exact car — JPEG, PNG or WEBP, up to 5 MB each")}
           </button>
           <p className="text-xs text-muted-foreground">
-            {photoFiles.length}/{MAX_PHOTOS_PER_CAR} selected · the first photo
-            becomes the cover. You can also manage photos later from the fleet
-            list. Cars can be saved as drafts without photos.
+            {photoFiles.length}/{MAX_PHOTOS_PER_CAR}{" "}{tr("selected · the first photo becomes the cover. You can also manage photos later from the fleet list. Cars can be saved as drafts without photos.")}
           </p>
           {photoErrors.length > 0 ? (
             <ul className="space-y-0.5 text-sm text-destructive">
@@ -761,11 +757,11 @@ export function CarForm(props: CarFormProps) {
         >
           {mutation.isPending
             ? uploadStatus
-              ? "Uploading photos…"
-              : "Saving…"
+              ? tr("Uploading photos…")
+              : tr("Saving…")
             : editing
-              ? "Save changes"
-              : (props.submitLabel ?? "Save as draft")}
+              ? tr("Save changes")
+              : (props.submitLabel ?? tr("Save as draft"))}
         </Button>
         {editing ? (
           props.onCancel ? (
@@ -775,7 +771,7 @@ export function CarForm(props: CarFormProps) {
               disabled={mutation.isPending}
               onClick={props.onCancel}
             >
-              Cancel
+              {tr("Cancel")}
             </Button>
           ) : null
         ) : (
@@ -784,7 +780,7 @@ export function CarForm(props: CarFormProps) {
             variant="outline"
             onClick={() => router.push("/agency/fleet")}
           >
-            Cancel
+            {tr("Cancel")}
           </Button>
         )}
       </div>

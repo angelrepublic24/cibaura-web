@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect } from "react";
 import { captureException } from "@sentry/nextjs";
 
@@ -11,6 +12,7 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const tr = useTranslate();
   useEffect(() => {
     captureException(error);
   }, [error]);
@@ -25,12 +27,11 @@ export default function GlobalError({
         }}
       >
         <main>
-          <h1>Something went wrong</h1>
+          <h1>{tr("Something went wrong")}</h1>
           <p>
-            We could not load this page. Please try again. If the problem
-            continues, come back in a few minutes.
+            {tr("We could not load this page. Please try again. If the problem continues, come back in a few minutes.")}
           </p>
-          <button onClick={reset}>Try again</button>
+          <button onClick={reset}>{tr("Try again")}</button>
         </main>
       </body>
     </html>

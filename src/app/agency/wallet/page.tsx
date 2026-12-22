@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { Suspense, useMemo, useState } from "react";
 import { Info } from "lucide-react";
 import Link from "next/link";
@@ -70,15 +71,16 @@ export default function AgencyWalletPage() {
 }
 
 function WalletBody() {
+  const tr = useTranslate();
   const { can } = usePermission();
   const walletQuery = useAgencyWallet();
   const payoutsQuery = useAgencyPayouts();
 
-  if (walletQuery.isPending) return <LoadingState label="Loading wallet…" />;
+  if (walletQuery.isPending) return <LoadingState label={tr("Loading wallet…")} />;
   if (walletQuery.isError) {
     return (
       <ErrorState
-        title="Could not load your wallet"
+        title={tr("Could not load your wallet")}
         message={walletQuery.error.message}
         onRetry={() => walletQuery.refetch()}
       />
@@ -91,11 +93,9 @@ function WalletBody() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-display text-2xl text-foreground">Wallet</h1>
+        <h1 className="text-3xl">{tr("Earnings & payouts")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          What you have made, what is on its way, and every movement in
-          between. Available earnings are paid to your bank automatically
-          each week.
+          {tr("What you have made, what is on its way, and every movement in between. Available earnings are paid to your bank automatically each week.")}
         </p>
       </div>
 
@@ -123,51 +123,53 @@ function WalletBody() {
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
           <p className="text-warning">
             <span className="font-medium">
-              Nothing is charged to your bank.
+              {tr("Nothing is charged to your bank.")}
             </span>{" "}
-            This balance is taken out of your next settlement, and goes
-            positive again with your next completed rental. The movements
-            below show where it came from.
+            {tr("This balance is taken out of your next settlement, and goes positive again with your next completed rental. The movements below show where it came from.")}
           </p>
         </div>
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Tile label="Balance" value={formatMoneyCents(wallet.account.balanceCents, currency)} />
+        <Tile label={tr("Balance")} value={formatMoneyCents(wallet.account.balanceCents, currency)} />
         <Tile
-          label="Pending payouts"
+          label={tr("Pending payouts")}
           value={formatMoneyCents(wallet.pendingPayoutCents, currency)}
-          hint="Requested, not yet paid"
+          hint={tr("Requested, not yet paid")}
         />
         <Tile
-          label="Available"
+          label={tr("Available")}
           value={formatMoneyCents(wallet.availableCents, currency)}
-          hint="Balance minus pending payouts and anything on hold"
+          hint={tr("Balance minus pending payouts and anything on hold")}
           emphasis
         />
       </div>
 
       {/* Reads `useSearchParams` (Stripe return) — needs a Suspense boundary. */}
-      <Suspense fallback={<LoadingState label="Loading Stripe payout status…" />}>
+      <Suspense fallback={<LoadingState label={tr("Loading Stripe payout status…")} />}>
         <StripePayoutsCard />
       </Suspense>
 
       {can("wallet:withdraw") ? <RequestPayoutCard wallet={wallet} /> : null}
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Payouts</h2>
+        <h2 className="text-lg font-semibold">{tr("Payouts")}</h2>
         {payoutsQuery.isLoading ? (
-          <LoadingState label="Loading payouts…" className="py-6" />
+          <LoadingState label={tr("Loading payouts…")} className="py-6" />
         ) : payoutsQuery.isError ? (
           <ErrorState
-            title="Could not load payouts"
+            title={tr("Could not load payouts")}
             message={payoutsQuery.error.message}
             onRetry={() => payoutsQuery.refetch()}
           />
         ) : (payoutsQuery.data?.length ?? 0) === 0 ? (
           <EmptyState
-            title="No payouts yet"
-            description="Request a payout above once you have an available balance, or set up Stripe payouts to receive settlements automatically."
+            title={tr("No payouts yet")}
+            description={
+              can("wallet:withdraw")
+                ? tr("You can request a payout above once you have an available balance.")
+                : tr("Payouts will appear here when your agency receives them.")
+            }
             className="py-10"
           />
         ) : (
@@ -176,11 +178,11 @@ function WalletBody() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Ledger</h2>
+        <h2 className="text-lg font-semibold">{tr("Ledger")}</h2>
         {wallet.entries.length === 0 ? (
           <EmptyState
-            title="No transactions yet"
-            description="Earnings from settled bookings will appear here."
+            title={tr("No transactions yet")}
+            description={tr("Earnings from settled bookings will appear here.")}
             className="py-10"
           />
         ) : (
@@ -255,6 +257,7 @@ function payoutSchema(availableCents: number, currency: string) {
 }
 
 function RequestPayoutCard({ wallet }: { wallet: AgencyWallet }) {
+  const tr = useTranslate();
   const [done, setDone] = useState<Payout | null>(null);
   const currency = wallet.account.currency;
   const available = wallet.availableCents;
@@ -292,10 +295,9 @@ function RequestPayoutCard({ wallet }: { wallet: AgencyWallet }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Request a payout</CardTitle>
+        <CardTitle className="text-base">{tr("Request a payout")}</CardTitle>
         <CardDescription>
-          We transfer to the bank account in your settings. Manual payouts are
-          processed by our team, usually within a few business days.
+          {tr("We transfer to the bank account in your settings. Manual payouts are processed by our team, usually within a few business days.")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -308,7 +310,7 @@ function RequestPayoutCard({ wallet }: { wallet: AgencyWallet }) {
           className="flex flex-wrap items-start gap-3"
         >
           <div className="w-48 space-y-1.5">
-            <Label htmlFor="po-amount">Amount ({currency})</Label>
+            <Label htmlFor="po-amount">{tr("Amount (")}{currency})</Label>
             <Input
               id="po-amount"
               inputMode="decimal"
@@ -323,7 +325,7 @@ function RequestPayoutCard({ wallet }: { wallet: AgencyWallet }) {
             className="sm:mt-6"
             disabled={!canRequest || mutation.isPending}
           >
-            {mutation.isPending ? "Requesting…" : "Request payout"}
+            {mutation.isPending ? tr("Requesting…") : tr("Request payout")}
           </Button>
         </form>
 
@@ -333,8 +335,8 @@ function RequestPayoutCard({ wallet }: { wallet: AgencyWallet }) {
           </p>
         ) : !canRequest ? (
           <p className="mt-2 text-xs text-muted-foreground">
-            You need at least {formatMoneyCents(MIN_PAYOUT_CENTS, currency)}{" "}
-            available to request a payout.
+            {tr("You need at least")}{" "}{formatMoneyCents(MIN_PAYOUT_CENTS, currency)}{" "}
+            {tr("available to request a payout.")}
           </p>
         ) : null}
 
@@ -342,14 +344,14 @@ function RequestPayoutCard({ wallet }: { wallet: AgencyWallet }) {
           <p className="mt-2 text-sm text-destructive" role="alert">
             {bankMissing ? (
               <>
-                Add a payout bank account in{" "}
+                {tr("Add a payout bank account in")}{" "}
                 <Link href="/agency/settings" className="underline">
-                  Settings
+                  {tr("Settings")}
                 </Link>{" "}
-                before requesting a payout.
+                {tr("before requesting a payout.")}
               </>
             ) : insufficient ? (
-              "That amount exceeds your available balance — the figures above have been refreshed."
+              tr("That amount exceeds your available balance — the figures above have been refreshed.")
             ) : (
               getErrorMessage(error, "Could not request the payout.")
             )}
@@ -357,8 +359,8 @@ function RequestPayoutCard({ wallet }: { wallet: AgencyWallet }) {
         ) : null}
         {done ? (
           <p className="mt-2 text-sm text-success" role="status">
-            Payout of {formatMoneyCents(done.amountCents, done.currency)}{" "}
-            requested. You will be notified when it is paid.
+            {tr("Payout of")}{" "}{formatMoneyCents(done.amountCents, done.currency)}{" "}
+            {tr("requested. You will be notified when it is paid.")}
           </p>
         ) : null}
       </CardContent>
@@ -400,20 +402,21 @@ function payoutNote(p: Payout): React.ReactNode {
 }
 
 function PayoutsTable({ payouts }: { payouts: Payout[] }) {
+  const tr = useTranslate();
   return (
     <Card className="overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[960px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-border text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              <th className="px-4 py-3 font-medium">Requested</th>
-              <th className="px-4 py-3 text-right font-medium">Amount</th>
-              <th className="px-4 py-3 font-medium">Method</th>
-              <th className="px-4 py-3 font-medium">Kind</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 text-right font-medium">Received</th>
-              <th className="px-4 py-3 font-medium">Reference / reason</th>
-              <th className="px-4 py-3 font-medium">Decided</th>
+              <th className="px-4 py-3 font-medium">{tr("Requested")}</th>
+              <th className="px-4 py-3 text-right font-medium">{tr("Amount")}</th>
+              <th className="px-4 py-3 font-medium">{tr("Method")}</th>
+              <th className="px-4 py-3 font-medium">{tr("Kind")}</th>
+              <th className="px-4 py-3 font-medium">{tr("Status")}</th>
+              <th className="px-4 py-3 text-right font-medium">{tr("Received")}</th>
+              <th className="px-4 py-3 font-medium">{tr("Reference / reason")}</th>
+              <th className="px-4 py-3 font-medium">{tr("Decided")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -436,7 +439,7 @@ function PayoutsTable({ payouts }: { payouts: Payout[] }) {
                         href={`/agency/requests/${p.bookingId}`}
                         className="text-xs text-primary hover:underline"
                       >
-                        View booking
+                        {tr("View booking")}
                       </Link>
                     ) : null}
                   </div>
@@ -479,6 +482,7 @@ function LedgerList({
   entries: LedgerEntry[];
   currency: string;
 }) {
+  const tr = useTranslate();
   return (
     <div className="divide-y divide-border rounded-[var(--radius)] border border-border bg-surface">
       {entries.map((e) => {
@@ -498,7 +502,7 @@ function LedgerList({
                     href={`/agency/requests/${e.bookingId}`}
                     className="text-xs text-primary hover:underline"
                   >
-                    View booking
+                    {tr("View booking")}
                   </Link>
                 ) : null}
               </div>

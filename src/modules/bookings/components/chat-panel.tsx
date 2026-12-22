@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useRef, useState } from "react";
 import { MessageSquare, Send } from "lucide-react";
 import {
@@ -68,7 +69,14 @@ function formatMessageTime(iso: string): string {
  * already near the bottom, so an inbound message never yanks someone who
  * scrolled up to re-read history.
  */
-export function ChatPanel({ booking }: { booking: Booking }) {
+export function ChatPanel({
+  booking,
+  readOnly = false,
+}: {
+  booking: Booking;
+  readOnly?: boolean;
+}) {
+  const tr = useTranslate();
   const [body, setBody] = useState("");
   /**
    * Which message the viewer held down to report, if any. ONE dialog for the
@@ -123,7 +131,7 @@ export function ChatPanel({ booking }: { booking: Booking }) {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const text = body.trim();
-    if (!text || send.isPending) return;
+    if (readOnly || viewerIsObserver || !text || send.isPending) return;
     send.mutate(text, {
       onSuccess: (message) => {
         sentHere.current.add(message.id);
@@ -166,11 +174,11 @@ export function ChatPanel({ booking }: { booking: Booking }) {
    */
   const senderLabel = (m: Message) => {
     // Positively ours: we saw it leave this composer.
-    if (sentHere.current.has(m.id)) return "You";
+    if (sentHere.current.has(m.id)) return tr("You");
     if (m.senderRole === "customer") {
-      return isMine(m) ? "You" : (booking.customer?.name ?? "Renter");
+      return isMine(m) ? tr("You") : (booking.customer?.name ?? tr("Renter"));
     }
-    return viewerIsAgency ? "Your team" : booking.agency.name;
+    return viewerIsAgency ? tr("Your team") : booking.agency.name;
   };
 
   /**
@@ -192,10 +200,10 @@ export function ChatPanel({ booking }: { booking: Booking }) {
     !viewerIsObserver && messages.some((m) => !isMine(m));
 
   const title = viewerIsObserver
-    ? "Booking chat (admin view)"
+    ? tr("Booking chat (admin view)")
     : viewerIsAgency
-      ? "Chat with the renter"
-      : "Chat with the agency";
+      ? tr("Chat with the renter")
+      : tr("Chat with the agency");
 
   return (
     <Card className="flex h-fit flex-col lg:sticky lg:top-20">
@@ -212,15 +220,15 @@ export function ChatPanel({ booking }: { booking: Booking }) {
           className="max-h-80 space-y-3 overflow-y-auto pr-1"
         >
           {query.isLoading ? (
-            <LoadingState label="Loading messages…" className="py-6" />
+            <LoadingState label={tr("Loading messages…")} className="py-6" />
           ) : query.isError ? (
             <p className="text-sm text-muted-foreground">
-              Messages could not be loaded.
+              {tr("Messages could not be loaded.")}
             </p>
           ) : messages.length === 0 ? (
             <EmptyState
-              title="No messages yet"
-              description="Coordinate pickup, timing and the meet-up here."
+              title={tr("No messages yet")}
+              description={tr("Coordinate pickup, timing and the meet-up here.")}
               className="py-6"
             />
           ) : (
@@ -268,9 +276,9 @@ export function ChatPanel({ booking }: { booking: Booking }) {
             which. It does not — and the composer is right below. */}
         {viewerIsAgency || viewerIsObserver ? (
           <p className="text-xs text-muted-foreground">
-            The thread records which side replied, not which teammate
+            {tr("The thread records which side replied, not which teammate")}
             {viewerIsAgency
-              ? " — “You” marks only the messages you sent from this tab."
+              ? " " + tr("— “You” marks only the messages you sent from this tab.")
               : "."}
           </p>
         ) : null}
@@ -284,19 +292,23 @@ export function ChatPanel({ booking }: { booking: Booking }) {
             messages. Hidden for the observer, who cannot report at all. */}
         {hasReportableMessage ? (
           <p className="text-xs text-muted-foreground">
-            Press and hold a message from {counterpartyName} to report it.
+            {tr("Press and hold a message from")}{" "}{counterpartyName}{" "}{tr("to report it.")}
           </p>
         ) : null}
 
-        {viewerIsObserver ? (
+        {readOnly ? (
+          <p className="rounded-xl bg-muted p-3 text-xs text-muted-foreground">
+            {tr("You can read this conversation. Replying requires message access.")}
+          </p>
+        ) : viewerIsObserver ? (
           <p className="rounded-[var(--radius-sm)] border border-dashed border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-            Read-only — you are viewing this conversation as an admin.
+            {tr("Read-only — you are viewing this conversation as an admin.")}
           </p>
         ) : (
           <form className="space-y-1.5" onSubmit={submit}>
             <div className="flex gap-2">
               <Input
-                placeholder="Write a message…"
+                placeholder={tr("Write a message…")}
                 value={body}
                 maxLength={MAX_LEN}
                 onChange={(e) => setBody(e.target.value)}
@@ -305,7 +317,7 @@ export function ChatPanel({ booking }: { booking: Booking }) {
                 type="submit"
                 size="icon"
                 disabled={!body.trim() || send.isPending}
-                aria-label="Send message"
+                aria-label={tr("Send message")}
               >
                 <Send className="h-4 w-4" />
               </Button>

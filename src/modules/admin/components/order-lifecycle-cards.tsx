@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import Link from "next/link";
 import {
   ClipboardCheck,
@@ -80,6 +81,7 @@ export function DepositCard({
   bookingDepositCents?: number;
   currency: string;
 }) {
+  const tr = useTranslate();
   if (!deposit && bookingDepositCents === undefined) return null;
   return (
     <Card>
@@ -87,7 +89,7 @@ export function DepositCard({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <ShieldCheck className="h-4 w-4 text-primary" />
-            Security deposit
+            {tr("Security deposit")}
           </CardTitle>
           {deposit ? <DepositStatusBadge status={deposit.status} /> : null}
         </div>
@@ -96,25 +98,25 @@ export function DepositCard({
         {!deposit ? (
           <p className="text-sm text-muted-foreground">
             {bookingDepositCents !== undefined && bookingDepositCents > 0
-              ? `${formatMoneyCents(bookingDepositCents, currency)} will be held on the customer's card at check-in.`
-              : "No deposit applies to this booking."}
+              ? tr("{0} will be held on the customer's card at check-in.", formatMoneyCents(bookingDepositCents, currency))
+              : tr("No deposit applies to this booking.")}
           </p>
         ) : (
           <div className="space-y-3 text-sm">
             <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-3">
-              <Row label="Amount" value={formatMoneyCents(deposit.amountCents, deposit.currency)} />
+              <Row label={tr("Amount")} value={formatMoneyCents(deposit.amountCents, deposit.currency)} />
               <Row
-                label="Captured"
+                label={tr("Captured")}
                 value={
                   deposit.capturedCents > 0
                     ? formatMoneyCents(deposit.capturedCents, deposit.currency)
                     : "—"
                 }
               />
-              <Row label="Hold valid until" value={formatDateTime(deposit.captureBefore)} />
+              <Row label={tr("Hold valid until")} value={formatDateTime(deposit.captureBefore, tr.language)} />
             </dl>
             <p className="text-muted-foreground">
-              {DEPOSIT_STATUS_COPY[deposit.status] ?? ""}
+              {tr(DEPOSIT_STATUS_COPY[deposit.status] ?? "")}
             </p>
           </div>
         )}
@@ -130,6 +132,7 @@ export function ClaimCard({
   claim?: ClaimDto | null;
   currency: string;
 }) {
+  const tr = useTranslate();
   if (claim === undefined) return null;
   return (
     <Card>
@@ -137,14 +140,14 @@ export function ClaimCard({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <Gavel className="h-4 w-4 text-primary" />
-            Damage claim
+            {tr("Damage claim")}
           </CardTitle>
           {claim ? <ClaimStatusBadge status={claim.status} /> : null}
         </div>
       </CardHeader>
       <CardContent>
         {!claim ? (
-          <p className="text-sm text-muted-foreground">No claim was filed.</p>
+          <p className="text-sm text-muted-foreground">{tr("No claim was filed.")}</p>
         ) : (
           <div className="space-y-3 text-sm">
             <ClaimAmounts claim={claim} currency={claim.currency ?? currency} />
@@ -153,7 +156,7 @@ export function ClaimCard({
               href={`/admin/claims/${claim.id}`}
               className="inline-flex items-center gap-1 text-primary hover:underline"
             >
-              Open claim
+              {tr("Open claim")}
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -170,11 +173,12 @@ export function ClaimAmounts({
   claim: ClaimDto;
   currency: string;
 }) {
+  const tr = useTranslate();
   return (
     <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-4">
-      <Row label="Requested" value={formatMoneyCents(claim.requestedCents, currency)} />
+      <Row label={tr("Requested")} value={formatMoneyCents(claim.requestedCents, currency)} />
       <Row
-        label="Approved"
+        label={tr("Approved")}
         value={
           claim.approvedCents !== null
             ? formatMoneyCents(claim.approvedCents, currency)
@@ -182,11 +186,11 @@ export function ClaimAmounts({
         }
       />
       <Row
-        label="Captured"
+        label={tr("Captured")}
         value={claim.capturedCents > 0 ? formatMoneyCents(claim.capturedCents, currency) : "—"}
       />
       <Row
-        label="Uncollected"
+        label={tr("Uncollected")}
         value={
           claim.uncollectedCents > 0
             ? formatMoneyCents(claim.uncollectedCents, currency)
@@ -210,34 +214,35 @@ export function InspectionsCard({
   bookingId: string;
   refs?: { type: string; status: string; id: string }[];
 }) {
+  const tr = useTranslate();
   const query = useBookingInspections(bookingId, refs.length > 0);
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <ClipboardCheck className="h-4 w-4 text-primary" />
-          Inspections
+          {tr("Inspections")}
         </CardTitle>
       </CardHeader>
       <CardContent>
         {refs.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No check-in or check-out inspection yet.
+            {tr("No check-in or check-out inspection yet.")}
           </p>
         ) : query.isLoading ? (
-          <LoadingState label="Loading inspections…" className="py-6" />
+          <LoadingState label={tr("Loading inspections…")} className="py-6" />
         ) : query.isError ? (
           <div className="space-y-3">
             <ul className="flex flex-wrap gap-2">
               {refs.map((r) => (
                 <li key={r.id} className="flex items-center gap-2 text-sm">
-                  <span>{inspectionTypeLabel(r.type)}</span>
+                  <span>{tr(inspectionTypeLabel(r.type))}</span>
                   <InspectionStatusBadge status={r.status} />
                 </li>
               ))}
             </ul>
             <ErrorState
-              title="Could not load the inspection media"
+              title={tr("Could not load the inspection media")}
               message={getErrorMessage(query.error, "Please try again.")}
               onRetry={() => query.refetch()}
               className="py-6"
@@ -262,6 +267,7 @@ export function SettlementCard({
   settlement?: SettlementDto | null;
   currency: string;
 }) {
+  const tr = useTranslate();
   const now = useNow();
   if (settlement === undefined) return null;
   const windowEnds = settlement?.disputeWindowEndsAt
@@ -273,11 +279,11 @@ export function SettlementCard({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <Receipt className="h-4 w-4 text-primary" />
-            Settlement
+            {tr("Settlement")}
           </CardTitle>
           {settlement ? (
             <Badge variant={settlement.status === "finalized" ? "success" : "warning"}>
-              {settlement.status === "finalized" ? "Finalized" : "Pending"}
+              {settlement.status === "finalized" ? tr("Finalized") : tr("Pending")}
             </Badge>
           ) : null}
         </div>
@@ -285,25 +291,23 @@ export function SettlementCard({
       <CardContent>
         {!settlement ? (
           <p className="text-sm text-muted-foreground">
-            Not settled yet. The settlement is computed by the server once the
-            booking is returned and the dispute window closes, or when it is
-            cancelled.
+            {tr("Not settled yet. The settlement is computed by the server once the booking is returned and the dispute window closes, or when it is cancelled.")}
           </p>
         ) : (
           <div className="space-y-4 text-sm">
             <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-3">
-              <Row label="Case" value={settlementCaseLabel(settlement.case)} />
+              <Row label={tr("Case")} value={settlementCaseLabel(settlement.case)} />
               <Row
-                label="Dispute window ends"
+                label={tr("Dispute window ends")}
                 value={
                   windowEnds === null
                     ? "—"
                     : windowEnds > now
-                      ? `${formatDateTime(settlement.disputeWindowEndsAt)} (in ${formatRemaining(windowEnds - now)})`
-                      : formatDateTime(settlement.disputeWindowEndsAt)
+                      ? `${formatDateTime(settlement.disputeWindowEndsAt, tr.language)} (in ${formatRemaining(windowEnds - now)})`
+                      : formatDateTime(settlement.disputeWindowEndsAt, tr.language)
                 }
               />
-              <Row label="Finalized" value={formatDateTime(settlement.finalizedAt)} />
+              <Row label={tr("Finalized")} value={formatDateTime(settlement.finalizedAt, tr.language)} />
             </dl>
             {settlement.breakdown.length > 0 ? (
               <dl className="divide-y divide-border rounded-[var(--radius-sm)] border border-border">
@@ -312,7 +316,7 @@ export function SettlementCard({
                     key={`${line.code}-${line.label}`}
                     className="flex items-center justify-between gap-3 px-3 py-2"
                   >
-                    <dt className="text-foreground">{line.label}</dt>
+                    <dt className="text-foreground">{tr(line.label)}</dt>
                     <dd className="tabular-nums text-foreground">
                       {formatMoneyCents(line.amountCents, currency)}
                     </dd>
@@ -321,21 +325,21 @@ export function SettlementCard({
               </dl>
             ) : null}
             <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-3">
-              <Row label="Customer refund" value={formatMoneyCents(settlement.refundCents, currency)} />
-              <Row label="Retention (host)" value={formatMoneyCents(settlement.retentionCents, currency)} />
+              <Row label={tr("Customer refund")} value={formatMoneyCents(settlement.refundCents, currency)} />
+              <Row label={tr("Retention (host)")} value={formatMoneyCents(settlement.retentionCents, currency)} />
               <Row
-                label="Early-return refund"
+                label={tr("Early-return refund")}
                 value={`${formatMoneyCents(settlement.earlyReturnRefundCents, currency)}${
                   settlement.unusedDays > 0
                     ? ` · ${settlement.unusedDays} unused day${settlement.unusedDays === 1 ? "" : "s"}`
                     : ""
                 }`}
               />
-              <Row label="Claim credited" value={formatMoneyCents(settlement.claimCents, currency)} />
-              <Row label="Advance already paid" value={formatMoneyCents(settlement.advanceCents, currency)} />
-              <Row label="Host net" value={formatMoneyCents(settlement.hostNetCents, currency)} strong />
-              <Row label="Platform net" value={formatMoneyCents(settlement.platformNetCents, currency)} strong />
-              <Row label="Tax allocated to the tax authority" value={formatMoneyCents(settlement.taxCents, currency)} />
+              <Row label={tr("Claim credited")} value={formatMoneyCents(settlement.claimCents, currency)} />
+              <Row label={tr("Advance already paid")} value={formatMoneyCents(settlement.advanceCents, currency)} />
+              <Row label={tr("Host net")} value={formatMoneyCents(settlement.hostNetCents, currency)} strong />
+              <Row label={tr("Platform net")} value={formatMoneyCents(settlement.platformNetCents, currency)} strong />
+              <Row label={tr("Tax allocated to the tax authority")} value={formatMoneyCents(settlement.taxCents, currency)} />
             </dl>
           </div>
         )}
@@ -352,6 +356,7 @@ export function ContractPdfButton({
   document: BookingAgreementDocumentDto;
   label?: string;
 }) {
+  const tr = useTranslate();
   const pdf = useOpenContractDocumentPdf(document.id);
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -363,7 +368,7 @@ export function ContractPdfButton({
         onClick={pdf.open}
       >
         <ExternalLink className="h-3.5 w-3.5" />
-        {pdf.isPending ? "Preparing PDF…" : label}
+        {pdf.isPending ? tr("Preparing PDF…") : label}
       </Button>
       {pdf.fallback ? (
         <a
@@ -372,7 +377,7 @@ export function ContractPdfButton({
           rel="noopener noreferrer"
           className="text-sm text-primary underline underline-offset-2"
         >
-          Your browser blocked the tab — open the PDF here
+          {tr("Your browser blocked the tab — open the PDF here")}
         </a>
       ) : null}
       {pdf.isError ? (

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 
 import { ExternalLink, IdCard, Mail, Phone, User } from "lucide-react";
@@ -49,6 +50,7 @@ function describeLicenseError(error: unknown): string {
  * renter's privacy record.
  */
 export function RenterIdentityCard({ booking }: { booking: BookingDetail }) {
+  const tr = useTranslate();
   const customer = booking.customer;
   const { can } = usePermission();
   const [open, setOpen] = useState(false);
@@ -65,7 +67,7 @@ export function RenterIdentityCard({ booking }: { booking: BookingDetail }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <User className="h-4 w-4 text-primary" />
-          Renter
+          {tr("Renter")}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -96,8 +98,8 @@ export function RenterIdentityCard({ booking }: { booking: BookingDetail }) {
           {!customer.email && !customer.phone ? (
             <li className="text-muted-foreground">
               {available
-                ? "No contact details on file."
-                : "Contact details are shared from acceptance until the car is returned."}
+                ? tr("No contact details on file.")
+                : tr("Contact details are shared from acceptance until the car is returned.")}
             </li>
           ) : null}
         </ul>
@@ -112,21 +114,20 @@ export function RenterIdentityCard({ booking }: { booking: BookingDetail }) {
               onClick={() => license.mutate(undefined, { onSuccess: () => setOpen(true) })}
             >
               <IdCard className="h-4 w-4" />
-              {license.isPending ? "Loading licence…" : "View driver's licence"}
+              {license.isPending ? tr("Loading licence…") : tr("View driver's licence")}
             </Button>
             {license.isError ? (
               <p className="text-sm text-destructive" role="alert">
-                {describeLicenseError(license.error)}
+                {tr(describeLicenseError(license.error))}
               </p>
             ) : null}
             <p className="text-xs text-muted-foreground">
-              Each view is logged for the renter&apos;s privacy record.
+              {tr("Each view is logged for the renter's privacy record.")}
             </p>
           </div>
         ) : !available ? (
           <p className="border-t border-border pt-3 text-xs text-muted-foreground">
-            The driver&apos;s licence becomes viewable once the booking is accepted, until it
-            settles.
+            {tr("The driver's licence becomes viewable once the booking is accepted, until it settles.")}
           </p>
         ) : null}
 
@@ -145,21 +146,20 @@ function LicenseDialog({
   license: RenterLicenseDto;
   onClose: () => void;
 }) {
+  const tr = useTranslate();
   const expiresAt = license.documents[0]?.expiresAt ?? null;
   return (
     <Dialog
       open
       onClose={onClose}
       title={license.fullName}
-      description={`Licence ${license.licenseNumber}${
-        license.licenseExpiry ? ` · expires ${formatIsoDate(license.licenseExpiry)}` : ""
-      }`}
+      description={tr("Licence {0}{1}", license.licenseNumber, license.licenseExpiry ? ` · expires ${formatIsoDate(license.licenseExpiry, tr.language)}` : "")}
       className="max-w-2xl"
     >
       <div className="space-y-4">
         {license.documents.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No licence images are on file for this renter.
+            {tr("No licence images are on file for this renter.")}
           </p>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2">
@@ -167,7 +167,7 @@ function LicenseDialog({
               <li key={`${doc.type}-${doc.url}`} className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-medium text-foreground">
-                    {documentTypeLabel(doc.type)}
+                    {tr(documentTypeLabel(doc.type))}
                   </p>
                   <a
                     href={doc.url}
@@ -176,18 +176,17 @@ function LicenseDialog({
                     className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
                   >
                     <ExternalLink className="h-3 w-3" />
-                    Open
+                    {tr("Open")}
                   </a>
                 </div>
-                <DocumentPreview url={doc.url} alt={documentTypeLabel(doc.type)} />
+                <DocumentPreview url={doc.url} alt={tr(documentTypeLabel(doc.type))} />
               </li>
             ))}
           </ul>
         )}
         {expiresAt ? (
           <p className="text-xs text-muted-foreground">
-            These links expire at {formatDateTime(expiresAt)}; open the licence again for fresh
-            ones.
+            {tr("These links expire at")}{" "}{formatDateTime(expiresAt, tr.language)}{tr("; open the licence again for fresh ones.")}
           </p>
         ) : null}
       </div>
@@ -197,6 +196,7 @@ function LicenseDialog({
 
 /** Image preview with a graceful fallback for non-image files (e.g. a PDF). */
 function DocumentPreview({ url, alt }: { url: string; alt: string }) {
+  const tr = useTranslate();
   const [broken, setBroken] = useState(false);
   if (broken) {
     return (
@@ -206,7 +206,7 @@ function DocumentPreview({ url, alt }: { url: string; alt: string }) {
         rel="noopener noreferrer"
         className="flex aspect-[4/3] items-center justify-center rounded-[var(--radius-sm)] border border-dashed border-border bg-muted/40 text-sm text-primary hover:underline"
       >
-        This document is a file — open it in a new tab
+        {tr("This document is a file — open it in a new tab")}
       </a>
     );
   }

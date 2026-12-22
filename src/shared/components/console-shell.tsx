@@ -1,5 +1,16 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { HelpCircle } from "lucide-react";
+import {
+  MobileDrawer,
+  NotificationMenuButton,
+  drawerTitle,
+} from "./mobile-drawer";
+import { SUPPORT_PATH } from "@/shared/config/support";
+import { useMenuText } from "@/shared/hooks/menu-preferences";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
@@ -9,6 +20,7 @@ export type ConsoleNavItem = {
   href: string;
   label: string;
   icon: LucideIcon;
+  mobileLabel?: string;
 };
 
 /** A labelled run of destinations. Omit the label for a single flat list. */
@@ -63,34 +75,62 @@ export function ConsoleShell({
   banner?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const tr = useTranslate();
   const pathname = usePathname();
   const flat = groups.flatMap((group) => group.items);
+  const t = useMenuText();
+  const [menuSlot, setMenuSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setMenuSlot(document.getElementById("workspace-menu-slot"));
+  }, []);
 
+  const navigation = (mobile = false) =>
+    groups.map((group, index) => {
+      const items = group.items.filter(
+        (item) => !mobile || item.href !== "/admin/profile",
+      );
+      if (!items.length) return null;
+      return (
+        <div key={group.label ?? index} className="mb-1">
+          {group.label ? (
+            <p
+              className={
+                mobile
+                  ? drawerTitle
+                  : "px-2 pb-1 pt-3 text-[0.65rem] font-bold uppercase tracking-wider text-muted-foreground/70"
+              }
+            >
+              {mobile ? t(group.label) : tr(group.label)}
+            </p>
+          ) : null}
+          <div className={cn("flex flex-col gap-0.5", !group.label && "pt-3")}>
+            {items.map((item) => (
+              <SidebarLink
+                key={item.href}
+                item={
+                  mobile
+                    ? { ...item, label: t(item.mobileLabel ?? item.label) }
+                    : item
+                }
+                active={isActive(item.href, pathname, flat)}
+              />
+            ))}
+          </div>
+        </div>
+      );
+    });
   return (
-    <div className="flex h-[calc(100vh-var(--header-h))] flex-col overflow-hidden md:flex-row">
+    <div className="flex h-[calc(100dvh-var(--header-h))] flex-col overflow-hidden md:flex-row">
       <aside className="flex w-56 flex-none flex-col bg-muted/50 max-md:hidden">
-        {header ? <div className="flex-none px-4 pb-2 pt-4">{header}</div> : null}
+        {header ? (
+          <div className="flex-none px-4 pb-2 pt-4">{header}</div>
+        ) : null}
 
-        {/* The nav scrolls; whatever sits above it does not. */}
-        <nav className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
-          {groups.map((group, index) => (
-            <div key={group.label ?? `group-${index}`} className="mb-1">
-              {group.label ? (
-                <p className="px-2 pb-1 pt-3 text-[0.65rem] font-bold uppercase tracking-wider text-muted-foreground/70">
-                  {group.label}
-                </p>
-              ) : null}
-              <div className={cn("flex flex-col gap-0.5", !group.label && "pt-3")}>
-                {group.items.map((item) => (
-                  <SidebarLink
-                    key={item.href}
-                    item={item}
-                    active={isActive(item.href, pathname, flat)}
-                  />
-                ))}
-              </div>
-            </div>
-          ))}
+        <nav
+          aria-label={tr("Workspace")}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4"
+        >
+          {navigation()}
         </nav>
       </aside>
 
@@ -104,28 +144,28 @@ export function ConsoleShell({
         className="w-px flex-none bg-gradient-to-b from-transparent via-border to-transparent max-md:hidden"
       />
 
-      {/* On phones the nav becomes a scrollable strip above the content. */}
-      <nav className="flex gap-1 overflow-x-auto border-b border-border px-3 py-2 md:hidden">
-        {flat.map((item) => {
-          const active = isActive(item.href, pathname, flat);
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "flex flex-none items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm transition-colors",
-                active
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-muted",
-              )}
-            >
-              <Icon className="h-4 w-4" />
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
+      {menuSlot &&
+        createPortal(
+          <MobileDrawer
+            workspace
+            identity={
+              header ?? <span className="font-bold">{t("Admin console")}</span>
+            }
+          >
+            {navigation(true)}
+            <p className={drawerTitle}>{t("Support")}</p>
+            <NotificationMenuButton />
+            <SidebarLink
+              item={{
+                href: SUPPORT_PATH,
+                label: t("Help & support"),
+                icon: HelpCircle,
+              }}
+              active={false}
+            />
+          </MobileDrawer>,
+          menuSlot,
+        )}
 
       <main className="min-w-0 flex-1 overflow-y-auto px-6 py-6">
         {banner}
@@ -142,19 +182,21 @@ function SidebarLink({
   item: ConsoleNavItem;
   active: boolean;
 }) {
+  const tr = useTranslate();
   const Icon = item.icon;
   return (
     <Link
       href={item.href}
+      aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-2 whitespace-nowrap rounded-md px-2 py-1.5 text-sm transition-colors",
+        "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors md:whitespace-nowrap max-md:min-h-12 max-md:gap-3 max-md:rounded-2xl max-md:px-3 max-md:text-[15px] max-md:font-medium max-md:[&_svg]:size-5",
         active
-          ? "bg-primary font-medium text-primary-foreground"
+          ? "bg-primary font-medium text-primary-foreground max-md:[&_svg]:text-neon"
           : "text-muted-foreground hover:bg-muted hover:text-foreground",
       )}
     >
       <Icon className="h-4 w-4 flex-none" />
-      {item.label}
+      {tr(item.label)}
     </Link>
   );
 }

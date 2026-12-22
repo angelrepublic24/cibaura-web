@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -37,13 +38,14 @@ const STATUS = {
   rejected: "Correction needed",
 };
 export function StatusBanner({ v }: { v: CustomerVerification }) {
+  const tr = useTranslate();
   return (
     <div className="mb-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           {v.status === "verified"
-            ? "Your driver's license has been verified."
-            : "Your driver's license is reviewed by Cibaura verification."}
+            ? tr("Your driver's license has been verified.")
+            : tr("Your driver's license is reviewed by Cibaura verification.")}
         </p>
         <Badge
           variant={
@@ -54,7 +56,7 @@ export function StatusBanner({ v }: { v: CustomerVerification }) {
                 : "secondary"
           }
         >
-          {STATUS[v.status]}
+          {tr(STATUS[v.status])}
         </Badge>
       </div>
       {v.rejectionReason && v.status === "rejected" && (
@@ -70,25 +72,25 @@ export function StatusBanner({ v }: { v: CustomerVerification }) {
           <AlertTriangle aria-hidden="true" />
           <span>
             {v.licenseExpired
-              ? "Your driver's license is expired."
-              : "Your driver's license expires soon."}
+              ? tr("Your driver's license is expired.")
+              : tr("Your driver's license expires soon.")}
             {v.licenseExpiry
-              ? ` Expiration: ${formatIsoDate(v.licenseExpiry)}.`
+              ? " " + tr("Expiration: {0}.", formatIsoDate(v.licenseExpiry, tr.language))
               : ""}{" "}
-            Your license must remain valid through the rental.
+            {tr("Your license must remain valid through the rental.")}
           </span>
         </div>
       )}
       {!v.dateOfBirth && (
         <p className="text-sm text-muted-foreground">
-          Add your date of birth in{" "}
+          {tr("Add your date of birth in")}{" "}
           <Link
             href="/account/settings/profile"
             className="font-medium text-primary underline"
           >
-            Profile
+            {tr("Profile")}
           </Link>{" "}
-          before submitting your license.
+          {tr("before submitting your license.")}
         </p>
       )}
     </div>
@@ -104,6 +106,7 @@ function LicenseUpload({
   label: string;
   document?: CustomerDocument;
 }) {
+  const tr = useTranslate();
   const upload = useUploadVerificationDocument();
   const [localError, setLocalError] = useState<string | null>(null);
   return (
@@ -113,19 +116,19 @@ function LicenseUpload({
           {label}
         </label>
         <Badge variant={document ? "success" : "secondary"}>
-          {document ? "Uploaded" : "Needed"}
+          {document ? tr("Uploaded") : tr("Needed")}
         </Badge>
       </div>
       <div className="settings-drop">
         <ImagePlus aria-hidden="true" />
-        <strong>{document ? "Photo uploaded" : label}</strong>
+        <strong>{document ? tr("Photo uploaded") : label}</strong>
         <span className="text-xs">
-          {document?.filename ?? "Choose a clear, uncropped image"}
+          {document?.filename ?? tr("Choose a clear, uncropped image")}
         </span>
-        <small>JPEG, PNG, WEBP or PDF · up to 10 MB</small>
+        <small>{tr("JPEG, PNG, WEBP or PDF · up to 10 MB")}</small>
         <input
           id={`doc-${type}`}
-          aria-label={`Upload ${label.toLowerCase()}`}
+          aria-label={tr("Upload {0}", label.toLowerCase())}
           type="file"
           accept="image/jpeg,image/png,image/webp,application/pdf"
           disabled={upload.isPending}
@@ -152,12 +155,12 @@ function LicenseUpload({
       </div>
       {upload.isPending && (
         <p className="text-xs" role="status">
-          Uploading…
+          {tr("Uploading…")}
         </p>
       )}
       {document && (
         <p className="text-xs text-muted-foreground">
-          Choose a new file to replace the current photo.
+          {tr("Choose a new file to replace the current photo.")}
         </p>
       )}
       {(localError || upload.isError) && (
@@ -177,6 +180,7 @@ function LicenseDetailsCard({
   verification: CustomerVerification;
   documents: CustomerDocument[];
 }) {
+  const tr = useTranslate();
   const form = useForm<z.infer<typeof detailsSchema>>({
     resolver: zodResolver(detailsSchema),
     defaultValues: {
@@ -190,9 +194,9 @@ function LicenseDetailsCard({
       <div className="settings-surface-head">
         <h3 className="flex items-center gap-2">
           <IdCard aria-hidden="true" className="h-5 w-5" />
-          Driver&apos;s license
+          {tr("Driver's license")}
         </h3>
-        <p>Use your current, valid driver&apos;s license.</p>
+        <p>{tr("Use your current, valid driver's license.")}</p>
       </div>
       <form
         noValidate
@@ -207,7 +211,7 @@ function LicenseDetailsCard({
         <div className="settings-surface-body">
           <div className="settings-fields">
             <label className="settings-field" htmlFor="license-number">
-              License number
+              {tr("License number")}
               <input
                 id="license-number"
                 autoComplete="off"
@@ -215,7 +219,7 @@ function LicenseDetailsCard({
                 aria-invalid={!!form.formState.errors.licenseNumber}
                 {...form.register("licenseNumber")}
               />
-              <small>As printed on your license.</small>
+              <small>{tr("As printed on your license.")}</small>
               {form.formState.errors.licenseNumber && (
                 <span className="text-destructive">
                   {form.formState.errors.licenseNumber.message}
@@ -223,7 +227,7 @@ function LicenseDetailsCard({
               )}
             </label>
             <label className="settings-field" htmlFor="license-expiry">
-              Expiration date
+              {tr("Expiration date")}
               <input
                 id="license-expiry"
                 type="date"
@@ -231,7 +235,7 @@ function LicenseDetailsCard({
                 aria-invalid={!!form.formState.errors.licenseExpiry}
                 {...form.register("licenseExpiry")}
               />
-              <small>Your license must remain valid through the rental.</small>
+              <small>{tr("Your license must remain valid through the rental.")}</small>
               {form.formState.errors.licenseExpiry && (
                 <span className="text-destructive">
                   {form.formState.errors.licenseExpiry.message}
@@ -240,25 +244,25 @@ function LicenseDetailsCard({
             </label>
           </div>
           <div className="mt-6 border-t border-border pt-6">
-            <h4 className="mb-1 font-medium">License photos</h4>
+            <h4 className="mb-1 font-medium">{tr("License photos")}</h4>
             <p className="mb-4 text-xs text-muted-foreground">
-              Upload both sides. Keep all four corners visible.
+              {tr("Upload both sides. Keep all four corners visible.")}
             </p>
             <div className="settings-upload-grid">
               <LicenseUpload
                 type="license_front"
-                label="Front of license"
+                label={tr("Front of license")}
                 document={documents.find((doc) => doc.type === "license_front")}
               />
               <LicenseUpload
                 type="license_back"
-                label="Back of license"
+                label={tr("Back of license")}
                 document={documents.find((doc) => doc.type === "license_back")}
               />
             </div>
             <p className="settings-note">
               <Sun aria-hidden="true" />
-              Use good lighting, avoid glare and make sure the text is readable.
+              {tr("Use good lighting, avoid glare and make sure the text is readable.")}
             </p>
           </div>
           {submit.isError && (
@@ -273,25 +277,25 @@ function LicenseDetailsCard({
             >
               {submit.data.status === "rejected"
                 ? (submit.data.rejectionReason ??
-                  "Your license could not be accepted.")
-                : "License details saved for review."}
+                  tr("Your license could not be accepted."))
+                : tr("License details saved for review.")}
             </p>
           )}
         </div>
         <div className="settings-action-bar">
           {!verification.dateOfBirth ? (
             <p id="license-submit-requirement" role="status">
-              Add your date of birth in{" "}
+              {tr("Add your date of birth in")}{" "}
               <Link
                 href="/account/settings/profile"
                 className="font-medium text-primary underline"
               >
-                Profile
+                {tr("Profile")}
               </Link>{" "}
-              to enable license submission. Save your profile, then return here.
+              {tr("to enable license submission. Save your profile, then return here.")}
             </p>
           ) : (
-            <p>We&apos;ll notify you when your license has been reviewed.</p>
+            <p>{tr("We'll notify you when your license has been reviewed.")}</p>
           )}
           <Button
             type="submit"
@@ -300,7 +304,7 @@ function LicenseDetailsCard({
               !verification.dateOfBirth ? "license-submit-requirement" : undefined
             }
           >
-            {submit.isPending ? "Submitting…" : "Submit license details"}
+            {submit.isPending ? tr("Submitting…") : tr("Submit license details")}
           </Button>
         </div>
       </form>
@@ -309,16 +313,17 @@ function LicenseDetailsCard({
 }
 
 export function VerificationPanel() {
+  const tr = useTranslate();
   const query = useMyVerification();
   if (query.isError)
     return (
       <ErrorState
-        title="Could not load your verification"
+        title={tr("Could not load your verification")}
         message={getErrorMessage(query.error, "Please try again.")}
         onRetry={() => query.refetch()}
       />
     );
-  if (!query.data) return <LoadingState label="Loading your verification…" />;
+  if (!query.data) return <LoadingState label={tr("Loading your verification…")} />;
   const { verification, documents } = query.data;
   const legacy = documents.filter(
     (doc) => doc.type === "id_front" || doc.type === "id_back",
@@ -331,17 +336,16 @@ export function VerificationPanel() {
       {legacy.length > 0 && (
         <details className="mt-6 rounded-lg border border-border p-4">
           <summary className="cursor-pointer text-sm font-medium">
-            Previously supplied identity documents
+            {tr("Previously supplied identity documents")}
           </summary>
           <p className="mt-2 text-xs text-muted-foreground">
-            These existing files remain on your record. Any new
-            additional-document request appears separately above.
+            {tr("These existing files remain on your record. Any new additional-document request appears separately above.")}
           </p>
           <ul className="mt-3 space-y-2 text-xs">
             {legacy.map((doc) => (
               <li key={doc.id}>
                 {doc.filename} ·{" "}
-                {doc.type === "id_front" ? "ID front" : "ID back"}
+                {doc.type === "id_front" ? tr("ID front") : tr("ID back")}
               </li>
             ))}
           </ul>

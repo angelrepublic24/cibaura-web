@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useState } from "react";
 import { Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -34,6 +35,7 @@ export function RequestDeadline({
 }: {
   expiresAt: string | null | undefined;
 }) {
+  const tr = useTranslate();
   // Tick so the countdown stays honest while the tab is open.
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -57,10 +59,10 @@ export function RequestDeadline({
         urgent && "border-warning/30 bg-warning-soft text-warning",
         !overdue && !urgent && "border-border bg-muted text-muted-foreground",
       )}
-      title={`Auto-expires ${new Date(expiresAt).toLocaleString()}`}
+      title={tr("Auto-expires {0}", new Date(expiresAt).toLocaleString())}
     >
       <Clock className="h-3 w-3" />
-      {overdue ? "Expiring soon" : `Expires in ${formatRemaining(remaining)}`}
+      {overdue ? tr("Expiring soon") : tr("Expires in {0}", formatRemaining(remaining))}
     </span>
   );
 }

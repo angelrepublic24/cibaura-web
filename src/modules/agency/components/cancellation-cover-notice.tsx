@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { AlertTriangle, CheckCircle2, Clock, Info } from "lucide-react";
 import type { AgencyCancellationCover } from "@/shared/types/domain";
 import { formatMoneyCents } from "@/shared/utils/money";
@@ -46,10 +47,11 @@ export function CancellationCoverNotice({
   isLoading: boolean;
   isError: boolean;
 }) {
+  const tr = useTranslate();
   if (isLoading) {
     return (
       <p className="text-sm text-muted-foreground">
-        Checking what this would cost…
+        {tr("Checking what this would cost…")}
       </p>
     );
   }
@@ -60,8 +62,7 @@ export function CancellationCoverNotice({
   if (isError || !cover) {
     return (
       <Panel tone="muted" icon={Info}>
-        We could not work out what this cancellation costs. You can still
-        cancel; the amount will appear in your wallet.
+        {tr("We could not work out what this cancellation costs. You can still cancel; the amount will appear in your wallet.")}
       </Panel>
     );
   }
@@ -75,21 +76,19 @@ export function CancellationCoverNotice({
 
 /** Nothing has been charged to the renter, so there is nothing to cover. */
 function FreeCover({ cover }: { cover: AgencyCancellationCover }) {
+  const tr = useTranslate();
   return (
     <div className="space-y-2">
       <Panel tone="success" icon={CheckCircle2}>
         <strong className="font-medium">
-          Right now there is nothing to cover.
+          {tr("Right now there is nothing to cover.")}
         </strong>{" "}
-        The renter&apos;s card has only been held, never charged, so the
-        processor keeps no fee — and they still have their whole window to
-        book something else.
+        {tr("The renter's card has only been held, never charged, so the processor keeps no fee — and they still have their whole window to book something else.")}
       </Panel>
       {cover.chargeableFrom ? (
         <Panel tone="warning" icon={Clock}>
-          Free until <strong>{formatDateTime(cover.chargeableFrom)}</strong>,
-          when their card is charged. After that, covering them comes to{" "}
-          <strong>{money(cover.lateCoverCents, cover)}</strong> at most.
+          {tr("Free until")}{" "}<strong>{formatDateTime(cover.chargeableFrom, tr.language)}</strong>{tr(", when their card is charged. After that, covering them comes to")}{" "}
+          <strong>{money(cover.lateCoverCents, cover)}</strong>{" "}{tr("at most.")}
         </Panel>
       ) : null}
     </div>
@@ -98,24 +97,25 @@ function FreeCover({ cover }: { cover: AgencyCancellationCover }) {
 
 /** The money moved, so the cover applies — with where every cent goes. */
 function ChargedCover({ cover }: { cover: AgencyCancellationCover }) {
+  const tr = useTranslate();
   return (
     <div className="space-y-2">
       <Panel tone={cover.tier === "late" ? "danger" : "warning"} icon={AlertTriangle}>
         <strong className="font-medium">
-          Covering the renter comes to {money(cover.coverCents, cover)}.
+          {tr("Covering the renter comes to")}{" "}{money(cover.coverCents, cover)}.
         </strong>{" "}
-        Their card was already charged, so refunding it is not free.
+        {tr("Their card was already charged, so refunding it is not free.")}
       </Panel>
 
       <dl className="rounded-[var(--radius)] border border-border text-sm">
         <Line
-          label="Processing fee"
-          hint="the card processor keeps this either way"
+          label={tr("Processing fee")}
+          hint={tr("the card processor keeps this either way")}
           value={money(cover.processingFeeCents, cover)}
         />
         <Line
-          label="Credit for the renter"
-          hint="so they can book again"
+          label={tr("Credit for the renter")}
+          hint={tr("so they can book again")}
           value={money(cover.renterCreditCents, cover)}
           last
         />
@@ -123,9 +123,7 @@ function ChargedCover({ cover }: { cover: AgencyCancellationCover }) {
 
       {cover.lateFrom ? (
         <Panel tone="danger" icon={Clock}>
-          From <strong>{formatDateTime(cover.lateFrom)}</strong> covering them
-          comes to <strong>{money(cover.lateCoverCents, cover)}</strong>,
-          because by then they are unlikely to find another car.
+          {tr("From")}{" "}<strong>{formatDateTime(cover.lateFrom, tr.language)}</strong>{" "}{tr("covering them comes to")}{" "}<strong>{money(cover.lateCoverCents, cover)}</strong>{tr(", because by then they are unlikely to find another car.")}
         </Panel>
       ) : null}
     </div>
@@ -143,6 +141,7 @@ function Line({
   value: string;
   last?: boolean;
 }) {
+  const tr = useTranslate();
   return (
     <div
       className={`flex items-baseline justify-between gap-3 px-3 py-2 ${
@@ -150,8 +149,8 @@ function Line({
       }`}
     >
       <dt className="text-muted-foreground">
-        {label}
-        <span className="block text-xs text-muted-foreground/80">{hint}</span>
+        {tr(label)}
+        <span className="block text-xs text-muted-foreground/80">{tr(hint)}</span>
       </dt>
       <dd className="font-medium tabular-nums text-foreground">{value}</dd>
     </div>

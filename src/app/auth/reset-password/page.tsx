@@ -1,3 +1,4 @@
+import { Localized } from "@/shared/i18n/localized";
 import Link from "next/link";
 import { ResetPasswordForm } from "@/modules/auth/components/reset-password-form";
 import { Logo } from "@/shared/components/logo";
@@ -32,7 +33,7 @@ export default async function ResetPasswordPage({ searchParams }: Props) {
           <Logo priority />
         </Link>
         <p className="mt-3 text-sm text-muted-foreground">
-          Reservations and rentals, all in one place.
+          <Localized text={"Reservations and rentals, all in one place."} />
         </p>
       </div>
       <ResetPasswordForm token={token} />

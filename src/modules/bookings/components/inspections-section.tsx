@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -47,6 +48,7 @@ const TYPE_ORDER: Record<string, number> = { checkin: 0, checkout: 1 };
  * the booking — check-in → `active`, check-out → `returned` — server-side.
  */
 export function InspectionsSection({ booking }: { booking: BookingDetail }) {
+  const tr = useTranslate();
   // `inspections` is required on the wire (spec §5) but absent from
   // pre-expansion backends — never let a missing array break the page.
   const hasAny = (booking.inspections ?? []).length > 0;
@@ -58,10 +60,10 @@ export function InspectionsSection({ booking }: { booking: BookingDetail }) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Vehicle inspections</CardTitle>
+          <CardTitle className="text-base">{tr("Vehicle inspections")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <LoadingState label="Loading inspections…" className="py-6" />
+          <LoadingState label={tr("Loading inspections…")} className="py-6" />
         </CardContent>
       </Card>
     );
@@ -70,11 +72,11 @@ export function InspectionsSection({ booking }: { booking: BookingDetail }) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Vehicle inspections</CardTitle>
+          <CardTitle className="text-base">{tr("Vehicle inspections")}</CardTitle>
         </CardHeader>
         <CardContent>
           <ErrorState
-            title="Could not load the inspections"
+            title={tr("Could not load the inspections")}
             message={getErrorMessage(query.error, "Please try again.")}
             onRetry={() => query.refetch()}
             className="py-8"
@@ -117,6 +119,7 @@ function InspectionCard({
   booking: BookingDetail;
   inspection: InspectionDto;
 }) {
+  const tr = useTranslate();
   const meta = inspectionStatusMeta(inspection.status);
   const typeLabel = inspectionTypeLabel(inspection.type);
   const isCheckin = inspection.type === "checkin";
@@ -156,41 +159,40 @@ function InspectionCard({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <ClipboardCheck className="h-4 w-4" />
-            {typeLabel} inspection
+            {tr("{0} inspection", tr(typeLabel))}
           </CardTitle>
-          <Badge variant={meta.tone}>{meta.label}</Badge>
+          <Badge variant={meta.tone}>{tr(meta.label)}</Badge>
         </div>
         <CardDescription>
           {isCheckin
-            ? `Recorded by ${booking.agency.name} when handing the car over.`
-            : `Recorded by ${booking.agency.name} when the car came back.`}
+            ? tr("Recorded by {0} when handing the car over.", booking.agency.name)
+            : tr("Recorded by {0} when the car came back.", booking.agency.name)}
           {inspection.submittedAt
-            ? ` Submitted ${formatDateTime(inspection.submittedAt)}.`
+            ? " " + tr("Submitted {0}.", formatDateTime(inspection.submittedAt, tr.language))
             : ""}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
         {inspection.status === "draft" ? (
           <p className="text-muted-foreground">
-            The host is still preparing this record. You will be asked to
-            confirm it once it is submitted.
+            {tr("The host is still preparing this record. You will be asked to confirm it once it is submitted.")}
           </p>
         ) : null}
 
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <div className="rounded-[var(--radius-sm)] bg-muted/60 p-3">
             <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-              Odometer
+              {tr("Odometer")}
             </dt>
             <dd className="mt-0.5 font-semibold text-foreground">
               {inspection.odometerKm !== null
                 ? `${inspection.odometerKm.toLocaleString("en-US")} km`
-                : "Not recorded"}
+                : tr("Not recorded")}
             </dd>
           </div>
           <div className="rounded-[var(--radius-sm)] bg-muted/60 p-3">
             <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-              Fuel level
+              {tr("Fuel level")}
             </dt>
             <dd className="mt-0.5 font-semibold text-foreground">
               {fuelLevelText(inspection.fuelLevelEighths)}
@@ -198,15 +200,15 @@ function InspectionCard({
           </div>
           <div className="rounded-[var(--radius-sm)] bg-muted/60 p-3">
             <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-              Damage
+              {tr("Damage")}
             </dt>
             <dd className="mt-0.5 font-semibold text-foreground">
               {inspection.damageFlagged ? (
                 <span className="inline-flex items-center gap-1 text-warning">
-                  <AlertTriangle className="h-3.5 w-3.5" /> Flagged by the host
+                  <AlertTriangle className="h-3.5 w-3.5" />{" "}{tr("Flagged by the host")}
                 </span>
               ) : (
-                "None flagged"
+                tr("None flagged")
               )}
             </dd>
           </div>
@@ -215,7 +217,7 @@ function InspectionCard({
         {inspection.damageNotes ? (
           <div>
             <p className="text-xs uppercase tracking-wide text-muted-foreground">
-              Host&apos;s notes
+              {tr("Host's notes")}
             </p>
             <p className="mt-1 whitespace-pre-line rounded-[var(--radius-sm)] bg-muted/60 p-3 leading-relaxed text-foreground">
               {inspection.damageNotes}
@@ -225,52 +227,50 @@ function InspectionCard({
 
         <div>
           <p className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">
-            Photos and videos
+            {tr("Photos and videos")}
           </p>
           <InspectionMediaGrid media={inspection.media} />
         </div>
 
         {inspection.status === "confirmed" ? (
           <p className="text-muted-foreground">
-            You confirmed this record on{" "}
-            {formatDateTime(inspection.customerConfirmedAt)}.
+            {tr("You confirmed this record on")}{" "}
+            {formatDateTime(inspection.customerConfirmedAt, tr.language)}.
           </p>
         ) : inspection.status === "confirmed_absent" ? (
           <p className="text-muted-foreground">
-            The host recorded this without you present
+            {tr("The host recorded this without you present")}
             {inspection.customerAbsentReason
               ? `: “${inspection.customerAbsentReason}”`
               : ""}
-            . If you disagree with it, contact us through the booking chat.
+            {tr(". If you disagree with it, contact us through the booking chat.")}
           </p>
         ) : inspection.status === "disputed" ? (
           <div className="rounded-[var(--radius-sm)] border border-red-200 bg-red-50 p-3 text-red-800">
-            <p className="font-medium">You disputed this record.</p>
+            <p className="font-medium">{tr("You disputed this record.")}</p>
             {inspection.customerDisputeNote ? (
               <p className="mt-1 whitespace-pre-line">
                 “{inspection.customerDisputeNote}”
               </p>
             ) : null}
             <p className="mt-1 text-xs text-red-700">
-              Our team has been alerted and will take your note into account
-              in any damage claim.
+              {tr("Our team has been alerted and will take your note into account in any damage claim.")}
             </p>
           </div>
         ) : inspection.status === "void" ? (
           <p className="text-muted-foreground">
-            This record was voided when the booking was cancelled.
+            {tr("This record was voided when the booking was cancelled.")}
           </p>
         ) : null}
 
         {inspection.status === "submitted" ? (
           <div className="space-y-3 rounded-[var(--radius-sm)] border border-amber-200 bg-amber-50 p-4">
             <p className="text-sm text-amber-900">
-              <span className="font-semibold">Please review this record.</span>{" "}
+              <span className="font-semibold">{tr("Please review this record.")}</span>{" "}
               {isCheckin
-                ? "Confirming means you agree with the car's condition at hand-over and starts your rental."
-                : "Confirming means you agree with the car's condition at return and closes the rental. Your deposit is released after the dispute window unless the host reports damage."}{" "}
-              If something is wrong, dispute it with a note — the rental
-              still proceeds, and our team reviews your note.
+                ? tr("Confirming means you agree with the car's condition at hand-over and starts your rental.")
+                : tr("Confirming means you agree with the car's condition at return and closes the rental. Your deposit is released after the dispute window unless the host reports damage.")}{" "}
+              {tr("If something is wrong, dispute it with a note — the rental still proceeds, and our team reviews your note.")}
             </p>
 
             {!disputing ? (
@@ -281,7 +281,7 @@ function InspectionCard({
                   disabled={busy}
                   onClick={() => confirm.mutate(inspection.id)}
                 >
-                  {confirm.isPending ? "Confirming…" : "Confirm the record"}
+                  {confirm.isPending ? tr("Confirming…") : tr("Confirm the record")}
                 </Button>
                 <Button
                   type="button"
@@ -290,7 +290,7 @@ function InspectionCard({
                   disabled={busy}
                   onClick={() => setDisputing(true)}
                 >
-                  Dispute
+                  {tr("Dispute")}
                 </Button>
               </div>
             ) : (
@@ -301,11 +301,11 @@ function InspectionCard({
               >
                 <div className="space-y-1.5">
                   <Label htmlFor={`dispute-${inspection.id}`}>
-                    What do you disagree with?
+                    {tr("What do you disagree with?")}
                   </Label>
                   <Textarea
                     id={`dispute-${inspection.id}`}
-                    placeholder="e.g. The scratch on the rear bumper was already there at pickup."
+                    placeholder={tr("e.g. The scratch on the rear bumper was already there at pickup.")}
                     maxLength={INSPECTION_DISPUTE_NOTE_MAX}
                     autoFocus
                     disabled={busy}
@@ -325,7 +325,7 @@ function InspectionCard({
                     variant="destructive"
                     disabled={busy}
                   >
-                    {dispute.isPending ? "Sending…" : "Send dispute"}
+                    {dispute.isPending ? tr("Sending…") : tr("Send dispute")}
                   </Button>
                   <Button
                     type="button"
@@ -337,7 +337,7 @@ function InspectionCard({
                       setDisputing(false);
                     }}
                   >
-                    Back
+                    {tr("Back")}
                   </Button>
                 </div>
               </form>
@@ -345,7 +345,7 @@ function InspectionCard({
 
             {actionError ? (
               <p className="text-sm text-destructive" role="alert">
-                {describeActionError(actionError)}
+                {tr(describeActionError(actionError))}
               </p>
             ) : null}
           </div>

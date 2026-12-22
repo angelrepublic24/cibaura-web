@@ -1,3 +1,4 @@
+import { translationHooks } from "./helpers/translation-fixture.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -34,6 +35,7 @@ function evaluate(file, dependencies, extra = "", globals = {}) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
   }).outputText;
   runInNewContext(output, { exports, Error, Date, ...globals, require(id) {
+    if (id === "@/shared/i18n/use-translate") return translationHooks;
     if (dependencies[id]) return dependencies[id];
     if (!id.startsWith("@/")) return require(id);
     return new Proxy({}, { get(_target, key) { return String(key); } });

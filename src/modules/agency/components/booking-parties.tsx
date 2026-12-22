@@ -1,9 +1,12 @@
+"use client";
+
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { FileSignature, Mail, Phone, User } from "lucide-react";
 import type {
   BookingAgreement,
   BookingCustomerDto,
 } from "@/shared/types/domain";
-import { formatIsoDate } from "@/shared/utils/dates";
+import { formatDateTime, formatIsoDate } from "@/shared/utils/dates";
 import {
   Card,
   CardContent,
@@ -17,12 +20,13 @@ import {
  * salesperson can call about a pickup in one tap.
  */
 export function CustomerCard({ customer }: { customer: BookingCustomerDto }) {
+  const tr = useTranslate();
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <User className="h-4 w-4 text-primary" />
-          Customer
+          {tr("Customer")}
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -39,7 +43,7 @@ export function CustomerCard({ customer }: { customer: BookingCustomerDto }) {
               </a>
             </li>
           ) : (
-            <li className="text-muted-foreground">Email not shared</li>
+            <li className="text-muted-foreground">{tr("Email not shared")}</li>
           )}
           {customer.phone ? (
             <li>
@@ -52,7 +56,7 @@ export function CustomerCard({ customer }: { customer: BookingCustomerDto }) {
               </a>
             </li>
           ) : (
-            <li className="text-muted-foreground">No phone on file</li>
+            <li className="text-muted-foreground">{tr("No phone on file")}</li>
           )}
         </ul>
       </CardContent>
@@ -60,17 +64,6 @@ export function CustomerCard({ customer }: { customer: BookingCustomerDto }) {
   );
 }
 
-function fmtDateTime(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
 
 /**
  * The frozen rental agreement (ADR-0007): what the renter accepted, when,
@@ -83,56 +76,56 @@ export function AgreementCard({
 }: {
   agreement: BookingAgreement | null;
 }) {
+  const tr = useTranslate();
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <FileSignature className="h-4 w-4 text-primary" />
-          Rental agreement
+          {tr("Rental agreement")}
         </CardTitle>
       </CardHeader>
       <CardContent>
         {!agreement ? (
           <p className="text-sm text-muted-foreground">
-            No agreement snapshot for this booking (counter sales and older
-            bookings have none).
+            {tr("No agreement snapshot for this booking (counter sales and older bookings have none).")}
           </p>
         ) : (
           <div className="space-y-4 text-sm">
             <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-              <Row label="Terms version" value={agreement.termsVersion} />
-              <Row label="Accepted" value={fmtDateTime(agreement.acceptedAt)} />
-              <Row label="Renter" value={agreement.renter.fullName} />
+              <Row label={tr("Terms version")} value={agreement.termsVersion} />
+              <Row label={tr("Accepted")} value={formatDateTime(agreement.acceptedAt, tr.language)} />
+              <Row label={tr("Renter")} value={agreement.renter.fullName} />
               {/* Licence + expiry are withheld together for an agency viewer
                   outside the ADR-0011 window (accepted | active | returned). */}
               {agreement.renter.licenseMasked ? (
                 <>
                   <Row
-                    label="Driver's license"
+                    label={tr("Driver's license")}
                     value={agreement.renter.licenseMasked}
                   />
                   <Row
-                    label="License expiry"
+                    label={tr("License expiry")}
                     value={
                       agreement.renter.licenseExpiry
-                        ? formatIsoDate(agreement.renter.licenseExpiry)
-                        : "Not recorded"
+                        ? formatIsoDate(agreement.renter.licenseExpiry, tr.language)
+                        : tr("Not recorded")
                     }
                     muted={!agreement.renter.licenseExpiry}
                   />
                 </>
               ) : (
                 <Row
-                  label="Driver's license"
-                  value="Shared from acceptance until the car is returned"
+                  label={tr("Driver's license")}
+                  value={tr("Shared from acceptance until the car is returned")}
                   muted
                 />
               )}
-              <Row label="Plate" value={agreement.car.plate ?? "—"} />
+              <Row label={tr("Plate")} value={agreement.car.plate ?? "—"} />
             </dl>
             <div>
               <p className="text-xs text-muted-foreground">
-                Agency conditions at request time
+                {tr("Agency conditions at request time")}
               </p>
               {agreement.agencyConditions ? (
                 <p className="mt-1 whitespace-pre-line rounded-[var(--radius-sm)] border border-border bg-muted/40 p-3 text-foreground">
@@ -140,7 +133,7 @@ export function AgreementCard({
                 </p>
               ) : (
                 <p className="mt-1 text-muted-foreground">
-                  The agency had no written conditions when this was requested.
+                  {tr("The agency had no written conditions when this was requested.")}
                 </p>
               )}
             </div>

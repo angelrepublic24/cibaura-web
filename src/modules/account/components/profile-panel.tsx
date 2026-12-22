@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, IdCard, LockKeyhole } from "lucide-react";
@@ -38,6 +39,7 @@ const defaults = (user: User): Values => ({
 });
 
 export function ProfilePanel() {
+  const tr = useTranslate();
   const profile = useMe();
   const user = profile.data;
   const setUser = useAuthStore((state) => state.setUser);
@@ -66,12 +68,12 @@ export function ProfilePanel() {
   if (profile.isError)
     return (
       <ErrorState
-        title="Could not load your profile"
+        title={tr("Could not load your profile")}
         message={getErrorMessage(profile.error, "Please try again.")}
         onRetry={() => profile.refetch()}
       />
     );
-  if (!user) return <LoadingState label="Loading your profile…" />;
+  if (!user) return <LoadingState label={tr("Loading your profile…")} />;
   const onFile = Boolean(user.dateOfBirth);
   function save(values: Values) {
     mutation.mutate(
@@ -98,8 +100,8 @@ export function ProfilePanel() {
   return (
     <div className="w-full">
       <SettingsPageTitle
-        title="Personal profile"
-        description="The essentials for your next rental."
+        title={tr("Personal profile")}
+        description={tr("The essentials for your next rental.")}
       />
       <form onSubmit={form.handleSubmit(save)} noValidate>
         <section className="settings-profile-intro">
@@ -113,27 +115,27 @@ export function ProfilePanel() {
         </section>
         <SettingsEditorRow
           number="01"
-          title="Personal details"
-          description="Your identity and driver age."
+          title={tr("Personal details")}
+          description={tr("Your identity and driver age.")}
         >
           <div className="settings-fields">
             <label className="settings-field" htmlFor="profile-name">
-              Full name
+              {tr("Full name")}
               <input
                 id="profile-name"
                 autoComplete="name"
                 aria-invalid={!!errors.fullName}
                 {...form.register("fullName")}
               />
-              <small>Match the name on your driver&apos;s license.</small>
+              <small>{tr("Match the name on your driver's license.")}</small>
               {errors.fullName && (
                 <span className="text-destructive">
-                  {errors.fullName.message}
+                  {tr(errors.fullName.message)}
                 </span>
               )}
             </label>
             <label className="settings-field" htmlFor="profile-dob">
-              Date of birth
+              {tr("Date of birth")}
               <input
                 id="profile-dob"
                 type="date"
@@ -146,19 +148,19 @@ export function ProfilePanel() {
               <small>
                 {onFile ? (
                   <>
-                    On file.{" "}
+                    {tr("On file.")}{" "}
                     <Link href="/support" className="underline">
-                      Contact support
+                      {tr("Contact support")}
                     </Link>{" "}
-                    to correct it.
+                    {tr("to correct it.")}
                   </>
                 ) : (
-                  "Add your date of birth before submitting your license. Once saved, corrections require support."
+                  tr("Add your date of birth before submitting your license. Once saved, corrections require support.")
                 )}
               </small>
               {errors.dateOfBirth && (
                 <span className="text-destructive">
-                  {errors.dateOfBirth.message}
+                  {tr(errors.dateOfBirth.message)}
                 </span>
               )}
             </label>
@@ -166,12 +168,12 @@ export function ProfilePanel() {
         </SettingsEditorRow>
         <SettingsEditorRow
           number="02"
-          title="Contact information"
-          description="For your account and rental updates."
+          title={tr("Contact information")}
+          description={tr("For your account and rental updates.")}
         >
           <div className="settings-fields">
             <label className="settings-field" htmlFor="profile-email">
-              Email address
+              {tr("Email address")}
               <input
                 id="profile-email"
                 type="email"
@@ -180,13 +182,13 @@ export function ProfilePanel() {
               />
               <small>
                 <Link href="/support" className="underline">
-                  Contact support
+                  {tr("Contact support")}
                 </Link>{" "}
-                to update your login email.
+                {tr("to update your login email.")}
               </small>
             </label>
             <label className="settings-field" htmlFor="profile-phone">
-              Phone number
+              {tr("Phone number")}
               <input
                 id="profile-phone"
                 type="tel"
@@ -194,21 +196,21 @@ export function ProfilePanel() {
                 aria-invalid={!!errors.phone}
                 {...form.register("phone")}
               />
-              <small>Include your country code.</small>
+              <small>{tr("Include your country code.")}</small>
               {errors.phone && (
-                <span className="text-destructive">{errors.phone.message}</span>
+                <span className="text-destructive">{tr(errors.phone.message)}</span>
               )}
             </label>
           </div>
         </SettingsEditorRow>
         <SettingsEditorRow
           number="03"
-          title="Where you live"
-          description="Optional. No street address needed."
+          title={tr("Where you live")}
+          description={tr("Optional. No street address needed.")}
         >
           <div className="settings-fields">
             <label className="settings-field" htmlFor="profile-country">
-              Country of residence
+              {tr("Country of residence")}
               <select
                 id="profile-country"
                 {...form.register("residenceCountryCode", {
@@ -217,38 +219,38 @@ export function ProfilePanel() {
                 })}
                 disabled={countries.isPending || countries.isError}
               >
-                <option value="">Not specified</option>
+                <option value="">{tr("Not specified")}</option>
                 {countries.data?.map((country) => (
                   <option key={country.code} value={country.code}>
                     {country.name}
                   </option>
                 ))}
               </select>
-              <small>Choose the country where you live, even if you rent somewhere else.</small>
+              <small>{tr("Choose the country where you live, even if you rent somewhere else.")}</small>
               {countries.isError && (
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => countries.refetch()}
                 >
-                  Retry countries
+                  {tr("Retry countries")}
                 </Button>
               )}
             </label>
             <label className="settings-field" htmlFor="profile-city">
-              City
+              {tr("City")}
               <input
                 id="profile-city"
                 autoComplete="address-level2"
-                placeholder="Your city or town"
+                placeholder={tr("Your city or town")}
                 maxLength={160}
                 {...form.register("residenceCity")}
                 disabled={!residenceCountryCode}
                 aria-invalid={!!errors.residenceCity}
               />
-              <small>Optional. Enter your city or town in the selected country.</small>
+              <small>{tr("Optional. Enter your city or town in the selected country.")}</small>
               {errors.residenceCity && (
-                <span className="text-destructive">{errors.residenceCity.message}</span>
+                <span className="text-destructive">{tr(errors.residenceCity.message)}</span>
               )}
             </label>
           </div>
@@ -263,13 +265,13 @@ export function ProfilePanel() {
         )}
         {mutation.isSuccess && !form.formState.isDirty && (
           <p className="mt-4 text-sm text-success" role="status">
-            Profile saved.
+            {tr("Profile saved.")}
           </p>
         )}
         <div className="settings-editor-actions">
           <p>
             <LockKeyhole aria-hidden="true" />
-            Your personal details are private.
+            {tr("Your personal details are private.")}
           </p>
           <div className="settings-action-buttons">
             <Button
@@ -281,10 +283,10 @@ export function ProfilePanel() {
                 mutation.reset();
               }}
             >
-              Discard
+              {tr("Discard")}
             </Button>
             <Button type="submit" disabled={mutation.isPending}>
-              {mutation.isPending ? "Saving…" : "Save changes"}
+              {mutation.isPending ? tr("Saving…") : tr("Save changes")}
             </Button>
           </div>
         </div>
@@ -292,14 +294,13 @@ export function ProfilePanel() {
       <section className="settings-next-step">
         <IdCard aria-hidden="true" />
         <div>
-          <h3>Ready to verify your license?</h3>
+          <h3>{tr("Ready to verify your license?")}</h3>
           <p>
-            Your license number, expiration date and photos live together in
-            Documents.
+            {tr("Your license number, expiration date and photos live together in Documents.")}
           </p>
         </div>
         <Link href="/account/settings/documents">
-          Open documents <ArrowRight aria-hidden="true" />
+          {tr("Open documents")}{" "}<ArrowRight aria-hidden="true" />
         </Link>
       </section>
     </div>

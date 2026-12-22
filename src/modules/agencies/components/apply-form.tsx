@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
@@ -78,10 +79,11 @@ const REQUIRED_DOCS: RequiredAgencyDocument[] = [
 ];
 
 function StatusBadge({ status }: { status: AgencyVerificationStatus }) {
-  if (status === "verified") return <Badge variant="success">Verified</Badge>;
+  const tr = useTranslate();
+  if (status === "verified") return <Badge variant="success">{tr("Verified")}</Badge>;
   if (status === "rejected")
-    return <Badge variant="destructive">Rejected</Badge>;
-  return <Badge variant="warning">Pending review</Badge>;
+    return <Badge variant="destructive">{tr("Rejected")}</Badge>;
+  return <Badge variant="warning">{tr("Pending review")}</Badge>;
 }
 
 export function ApplyForm({
@@ -96,6 +98,7 @@ export function ApplyForm({
   alreadyApplied?: boolean;
   status?: AgencyVerificationStatus;
 } = {}) {
+  const tr = useTranslate();
   const qc = useQueryClient();
 
   const [step, setStep] = useState<Step>(alreadyApplied ? "documents" : "form");
@@ -190,9 +193,9 @@ export function ApplyForm({
 
   // ── Step indicator ─────────────────────────────────────────────────────
   const steps: { key: Step; label: string }[] = [
-    { key: "form", label: "Your details" },
-    { key: "documents", label: "Documents" },
-    { key: "agreement", label: "Host agreement" },
+    { key: "form", label: tr("Your details") },
+    { key: "documents", label: tr("Documents") },
+    { key: "agreement", label: tr("Host agreement") },
   ];
   const stepIndex = steps.findIndex((s) => s.key === step);
 
@@ -225,7 +228,7 @@ export function ApplyForm({
                       : "text-muted-foreground"
                   }
                 >
-                  {s.label}
+                  {tr(s.label)}
                 </span>
               </span>
               {i < steps.length - 1 ? (
@@ -240,11 +243,10 @@ export function ApplyForm({
         <Card>
           <CardHeader>
             <CardTitle className="font-display text-base">
-              Agency application
+              {tr("Agency application")}
             </CardTitle>
             <p className="text-sm text-muted-foreground">
-              These details are used to verify your business. Fields are
-              required unless marked optional.
+              {tr("These details are used to verify your business. Fields are required unless marked optional.")}
             </p>
           </CardHeader>
           <CardContent>
@@ -252,30 +254,30 @@ export function ApplyForm({
               {/* About the agency (public-facing) */}
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="apply-name">Agency name</Label>
+                  <Label htmlFor="apply-name">{tr("Agency name")}</Label>
                   <Input
                     id="apply-name"
                     required
                     minLength={2}
                     maxLength={160}
-                    placeholder="e.g. Cibao Rentals"
+                    placeholder={tr("e.g. Cibao Rentals")}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     autoComplete="organization"
                   />
                   <p className="text-xs text-muted-foreground">
-                    Shown to renters on your storefront.
+                    {tr("Shown to renters on your storefront.")}
                   </p>
                 </div>
 
                 <div className="space-y-1.5">
                   <Label htmlFor="apply-description">
-                    Short description (optional)
+                    {tr("Short description (optional)")}
                   </Label>
                   <Textarea
                     id="apply-description"
                     maxLength={2000}
-                    placeholder="A sentence or two about your agency and where you operate."
+                    placeholder={tr("A sentence or two about your agency and where you operate.")}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                   />
@@ -287,39 +289,39 @@ export function ApplyForm({
               {/* Legal & owner details (private KYC) */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="apply-legal-name">Legal name</Label>
+                  <Label htmlFor="apply-legal-name">{tr("Legal name")}</Label>
                   <Input
                     id="apply-legal-name"
                     required
                     minLength={2}
                     maxLength={200}
-                    placeholder="Registered company name"
+                    placeholder={tr("Registered company name")}
                     value={legalName}
                     onChange={(e) => setLegalName(e.target.value)}
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="apply-tax-id">Tax ID (RNC / NIT)</Label>
+                  <Label htmlFor="apply-tax-id">{tr("Tax ID (RNC / NIT)")}</Label>
                   <Input
                     id="apply-tax-id"
                     required
                     minLength={3}
                     maxLength={40}
-                    placeholder="e.g. 1-01-12345-6"
+                    placeholder={tr("e.g. 1-01-12345-6")}
                     value={taxId}
                     onChange={(e) => setTaxId(e.target.value)}
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="apply-owner-name">Owner name</Label>
+                  <Label htmlFor="apply-owner-name">{tr("Owner name")}</Label>
                   <Input
                     id="apply-owner-name"
                     required
                     minLength={2}
                     maxLength={200}
-                    placeholder="Full legal name of the owner"
+                    placeholder={tr("Full legal name of the owner")}
                     value={ownerName}
                     onChange={(e) => setOwnerName(e.target.value)}
                     autoComplete="name"
@@ -327,27 +329,27 @@ export function ApplyForm({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="apply-owner-id">Owner ID number</Label>
+                  <Label htmlFor="apply-owner-id">{tr("Owner ID number")}</Label>
                   <Input
                     id="apply-owner-id"
                     required
                     minLength={3}
                     maxLength={40}
-                    placeholder="Cédula / passport number"
+                    placeholder={tr("Cédula / passport number")}
                     value={ownerIdNumber}
                     onChange={(e) => setOwnerIdNumber(e.target.value)}
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="apply-phone">Phone</Label>
+                  <Label htmlFor="apply-phone">{tr("Phone")}</Label>
                   <Input
                     id="apply-phone"
                     required
                     minLength={5}
                     maxLength={32}
                     type="tel"
-                    placeholder="e.g. +1 809 555 0100"
+                    placeholder={tr("e.g. +1 809 555 0100")}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     autoComplete="tel"
@@ -355,7 +357,7 @@ export function ApplyForm({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="apply-country">Country</Label>
+                  <Label htmlFor="apply-country">{tr("Country")}</Label>
                   <Select
                     id="apply-country"
                     value={countryCode}
@@ -364,7 +366,7 @@ export function ApplyForm({
                       setCityId("");
                     }}
                   >
-                    <option value="DO">Dominican Republic</option>
+                    <option value="DO">{tr("Dominican Republic")}</option>
                     {(countriesQuery.data ?? [])
                       .filter((country) => country.code !== "DO")
                       .map((country) => (
@@ -379,12 +381,12 @@ export function ApplyForm({
                       className="text-sm text-primary underline"
                       onClick={() => countriesQuery.refetch()}
                     >
-                      Could not load other countries. Try again
+                      {tr("Could not load other countries. Try again")}
                     </button>
                   ) : null}
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="apply-city">City</Label>
+                  <Label htmlFor="apply-city">{tr("City")}</Label>
                   <Select
                     id="apply-city"
                     value={cityId}
@@ -394,10 +396,10 @@ export function ApplyForm({
                   >
                     <option value="">
                       {citiesQuery.isLoading
-                        ? "Loading cities..."
+                        ? tr("Loading cities...")
                         : citiesQuery.isError
-                          ? "Cities unavailable"
-                          : "Select your city"}
+                          ? tr("Cities unavailable")
+                          : tr("Select your city")}
                     </option>
                     {(citiesQuery.data ?? []).map((city) => (
                       <option key={city.id} value={city.id}>
@@ -411,33 +413,33 @@ export function ApplyForm({
                       className="text-sm text-primary underline"
                       onClick={() => citiesQuery.refetch()}
                     >
-                      Could not load cities. Try again
+                      {tr("Could not load cities. Try again")}
                     </button>
                   ) : null}
                   {citiesQuery.isSuccess && citiesQuery.data.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                      No cities available in this country yet.
+                      {tr("No cities available in this country yet.")}
                     </p>
                   ) : null}
                   <p className="text-xs text-muted-foreground">
-                    Can&apos;t find your city? Write to{" "}
+                    {tr("Can't find your city? Write to")}{" "}
                     <a
                       className="text-primary underline"
                       href={`mailto:${SUPPORT_EMAIL}`}
                     >
                       {SUPPORT_EMAIL}
                     </a>{" "}
-                    with your city and country so we can help.
+                    {tr("with your city and country so we can help.")}
                   </p>
                 </div>
                 <div className="space-y-1.5 sm:col-span-2">
-                  <Label htmlFor="apply-address">Business address</Label>
+                  <Label htmlFor="apply-address">{tr("Business address")}</Label>
                   <Input
                     id="apply-address"
                     required
                     minLength={5}
                     maxLength={300}
-                    placeholder="Street and building number"
+                    placeholder={tr("Street and building number")}
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     autoComplete="street-address"
@@ -446,15 +448,12 @@ export function ApplyForm({
               </div>
 
               <p className="text-sm text-muted-foreground">
-                We will create your main pickup branch at this address. You can
-                edit it in Branches.
+                {tr("We will create your main pickup branch at this address. You can edit it in Branches.")}
               </p>
 
               {submitted && !parsedApplication.success ? (
                 <p role="alert" className="text-sm text-destructive">
-                  Check the required details and select your city. Names need at
-                  least 2 characters; tax and ID numbers 3; phone and address 5.
-                  Phone numbers can have up to 32 characters.
+                  {tr("Check the required details and select your city. Names need at least 2 characters; tax and ID numbers 3; phone and address 5. Phone numbers can have up to 32 characters.")}
                 </p>
               ) : null}
               {apply.isError ? (
@@ -465,10 +464,10 @@ export function ApplyForm({
 
               <div className="flex items-center gap-3">
                 <Button type="submit" disabled={apply.isPending}>
-                  {apply.isPending ? "Submitting…" : "Submit application"}
+                  {apply.isPending ? tr("Submitting…") : tr("Submit application")}
                 </Button>
                 <p className="text-xs text-muted-foreground">
-                  Next: upload your documents.
+                  {tr("Next: upload your documents.")}
                 </p>
               </div>
             </form>
@@ -482,12 +481,10 @@ export function ApplyForm({
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="font-display text-lg text-accent-soft-foreground">
-                    Application submitted — pending review
+                    {tr("Application submitted — pending review")}
                   </h2>
                   <p className="mt-1 text-sm text-accent-soft-foreground/80">
-                    Upload the documents below to help us verify your agency
-                    faster. You can add them now or come back to this page any
-                    time — your progress is saved.
+                    {tr("Upload the documents below to help us verify your agency faster. You can add them now or come back to this page any time — your progress is saved.")}
                   </p>
                 </div>
                 <StatusBadge status={effectiveStatus} />
@@ -499,10 +496,10 @@ export function ApplyForm({
           <Card>
             <CardHeader>
               <CardTitle className="font-display text-base">
-                Required documents
+                {tr("Required documents")}
               </CardTitle>
               <p className="text-sm text-muted-foreground">
-                Upload a clear photo or PDF of each.
+                {tr("Upload a clear photo or PDF of each.")}
               </p>
             </CardHeader>
             <CardContent>
@@ -517,22 +514,22 @@ export function ApplyForm({
           <Card>
             <CardHeader>
               <CardTitle className="font-display text-base">
-                Your documents
+                {tr("Your documents")}
               </CardTitle>
             </CardHeader>
             <CardContent>
               {documentsQuery.isLoading ? (
-                <LoadingState label="Loading documents…" className="py-8" />
+                <LoadingState label={tr("Loading documents…")} className="py-8" />
               ) : documentsQuery.isError ? (
                 <ErrorState
-                  title="Could not load documents"
+                  title={tr("Could not load documents")}
                   message={(documentsQuery.error as Error).message}
                   onRetry={() => documentsQuery.refetch()}
                 />
               ) : docs.length === 0 ? (
                 <EmptyState
-                  title="No documents uploaded yet"
-                  description="Add your business registration and owner ID above."
+                  title={tr("No documents uploaded yet")}
+                  description={tr("Add your business registration and owner ID above.")}
                   className="py-10"
                 />
               ) : (
@@ -565,28 +562,26 @@ export function ApplyForm({
               <div className="min-w-0">
                 <p className="flex items-center gap-2 font-medium text-foreground">
                   <FilePenLine className="h-4 w-4 text-primary" />
-                  Host agreement
+                  {tr("Host agreement")}
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {agreementSigned
-                    ? "Signed — nothing else to do here."
-                    : "Sign the platform's host agreement now. Once verified, you can finish preparing and activate each eligible car."}
+                    ? tr("Signed — nothing else to do here.")
+                    : tr("Sign the platform's host agreement now. Once verified, you can finish preparing and activate each eligible car.")}
                 </p>
               </div>
               {agreementSigned ? (
-                <Badge variant="success">Signed</Badge>
+                <Badge variant="success">{tr("Signed")}</Badge>
               ) : (
                 <Button onClick={() => setStep("agreement")}>
-                  {requiredUploaded ? "Continue" : "Sign now"}
+                  {requiredUploaded ? tr("Continue") : tr("Sign now")}
                 </Button>
               )}
             </CardContent>
           </Card>
 
           <p className="text-sm text-muted-foreground">
-            We&apos;ll notify you once your agency has been reviewed. Once
-            verified, you&apos;ll get access to the agency dashboard to add your
-            cars.
+            {tr("We'll notify you once your agency has been reviewed. Once verified, you'll get access to the agency dashboard to add your cars.")}
           </p>
         </div>
       ) : (
@@ -594,12 +589,10 @@ export function ApplyForm({
           <Card>
             <CardHeader>
               <CardTitle className="font-display text-base">
-                Host agreement
+                {tr("Host agreement")}
               </CardTitle>
               <p className="text-sm text-muted-foreground">
-                The association agreement between you and the platform: what you
-                commit to as a host, how bookings, deposits, cancellations and
-                payouts work. Read it, type your name and sign.
+                {tr("The association agreement between you and the platform: what you commit to as a host, how bookings, deposits, cancellations and payouts work. Read it, type your name and sign.")}
               </p>
             </CardHeader>
             <CardContent>
@@ -615,14 +608,13 @@ export function ApplyForm({
 
           <div className="flex flex-wrap items-center gap-3">
             <Button variant="outline" onClick={() => setStep("documents")}>
-              Back to documents
+              {tr("Back to documents")}
             </Button>
             {agreementSigned ? (
               <p className="text-sm text-muted-foreground">
-                You&apos;re all set. We&apos;ll email you once your agency is
-                verified — you can also check the{" "}
+                {tr("You're all set. We'll email you once your agency is verified — you can also check the")}{" "}
                 <Link href="/agency" className="text-primary underline">
-                  dashboard
+                  {tr("dashboard")}
                 </Link>
                 .
               </p>

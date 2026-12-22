@@ -1,3 +1,4 @@
+import { translationHooks } from "./helpers/translation-fixture.mjs";
 // Destination interactions with catalog fixtures and the actual shared date picker.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -50,6 +51,7 @@ const react = {
     ];
   },
   useMemo: (factory) => factory(),
+  useCallback: (fn) => fn,
   useRef: (value) => ({ current: value }),
   useEffect: () => {},
 };
@@ -73,6 +75,7 @@ function load(file, modules = {}) {
         }),
       },
       require: (name) =>
+        name === "@/shared/i18n/use-translate" ? translationHooks :
         name in modules
           ? modules[name]
           : name === "react"
@@ -222,11 +225,26 @@ const picker = load("src/shared/components/date-range-picker.tsx", {
 });
 const filters = carsHelper;
 let navigation;
+const marketplace = load("src/modules/cars/helpers/marketplace-destinations.ts", {
+  "./cars.helper": carsHelper,
+});
+const { HomeDestination } = load("src/modules/cars/components/home-destination.tsx", {
+  "../helpers/marketplace-destinations": marketplace,
+  "@/modules/catalog/hooks/catalog.hook": {
+    useCountries: () => ({data: countryData}),
+    useCities: () => ({data: cities}),
+    useRegions: () => ({data: regions}),
+  },
+});
 const { HeroSearch } = load("src/modules/cars/components/hero-search.tsx", {
+  zustand: { create(init) {
+    const store = require("zustand/vanilla").createStore(init);
+    return Object.assign(() => store.getState(), store);
+  } },
   "@/modules/catalog/hooks/catalog.hook": {
     useCountries: () => ({ data: countryData }),
   },
-  "./destination-fields": { DestinationFields },
+  "./home-destination": { HomeDestination },
   "next/navigation": {
     useRouter: () => ({
       push: (url) => {
@@ -257,11 +275,12 @@ assert.equal(
   find(tree, (node) => node.props?.type === "submit").props["aria-label"],
   "Choose a country",
 );
-states[6] = "DO";
+function locationField(){return find(tree, node => node.type === HomeDestination).props;}
+locationField().onSelect({country:"DO",region:"",city:""});
 tree = home();
 tree.props.onSubmit({ preventDefault() {} });
 assert.equal(navigation, "/cars/all?country=DO");
-states[1] = "santo-domingo";
+locationField().onSelect({country:"DO",region:"",city:"santo-domingo"});
 tree = home();
 tree.props.onSubmit({ preventDefault() {} });
 assert.equal(navigation, "/cars/santo-domingo?country=DO");
@@ -282,6 +301,8 @@ calendar = find(tree, (node) => node.type === picker.DateRangePicker);
 assert.equal(calendar.props.editing, "to");
 calendar.props.onChange({ from: "2026-10-03", to: "2026-10-05" });
 assert.equal(focusedTrigger, "hero-to");
+// Unmount the form for sign-in. Only the public search fields should survive.
+states = [];
 tree = home();
 assert(
   find(tree, (node) => node.props?.["aria-label"] === "Return: 05/10/2026"),
@@ -292,21 +313,39 @@ assert.equal(
   "/cars/santo-domingo?country=DO&from=2026-10-03&to=2026-10-05",
 );
 // The actual parent owns cascades; country and region survive search navigation.
-states[7] = "santo-domingo";
+locationField().onSelect({country:"DO",region:"santo-domingo",city:""});
 tree = home();
-find(tree, (node) => node.type === DestinationFields).props.onRegionChange(
-  "another-region",
-);
-assert.equal(states[1], "");
-assert.equal(states[7], "another-region");
-tree = home();
-tree.props.onSubmit({ preventDefault() {} });
-assert(navigation.startsWith("/cars/all?country=DO&region=another-region&"));
-find(tree, (node) => node.type === DestinationFields).props.onCountryChange(
-  "US",
-);
-assert.equal(states[1], "");
-assert.equal(states[7], "");
+function choosePlace(query, key) {
+  const control = find(tree, node => node.type === HomeDestination);
+  const show = () => {index = 8; return HomeDestination(control.props)};
+  const trigger = find(show(), node => node.props?.["aria-controls"] === "pickup-places");
+  if(!trigger.props["aria-expanded"]) trigger.props.onClick();
+  find(show(), node => node.props?.type === "search").props.onChange({target:{value:query}});
+  const options = nodes(show()).filter(n => n.props?.["data-location"]);
+  if(key === null) {assert.equal(options.length,0); return}
+  const choice = options.find(n=>n.key===key);
+  assert.ok(choice, "Destination not offered: " + query);
+  choice.props.onClick();
+}
+choosePlace("Madrid", null);
+choosePlace("Santo Domingo","santo");
+tree=home();
+assert.equal(locationField().city,"");
+assert.equal(locationField().region,"santo-domingo");
+tree.props.onSubmit({preventDefault() {}});
+assert(navigation.startsWith("/cars/all?country=DO&region=santo-domingo&"));
+choosePlace("sdq","sd");
+tree=home();
+assert.equal(locationField().city,"santo-domingo");
+assert.equal(locationField().region,"");
+choosePlace("United States","us");
+tree=home();
+assert.equal(locationField().city,"");
+assert.equal(locationField().region,"");
+assert.equal(locationField().country,"US");
+assert.equal(marketplace.places([{...cities[0],countryId:"us"}],countries)[0].airport, undefined);
+assert.equal(marketplace.places([...cities,{...cities[0],id:"duplicate"}],countries).length,1);
+assert.equal(marketplace.matchesMarket(countries[0],marketplace.foldPlace("República Dominicana")),true);
 assert.equal(
   params.carCatalogParams("all", { country: "DO", region: "santo-domingo" })
     .country,
@@ -406,23 +445,17 @@ assert.equal(result.changed.from, "");
 assert.equal(result.changed.to, "2026-09-28");
 result = edit("to", { from: "2026-10-31", to: "" }, "2026-11-01");
 assert.equal(result.changed.to, "2026-11-01");
-states = [
-  "from",
-  "santo-domingo",
-  "2026-10-03",
-  "2026-10-05",
-  undefined,
-  "",
-  "DO",
-  "",
-];
+states = [];
+tree=home();
+locationField().onSelect({country:"DO",region:"",city:"santo-domingo"});
+find(tree, node=>node.props?.id==="hero-from").props.onClick();
 tree = home();
 find(tree, (node) => node.type === picker.DateRangePicker).props.onChange({
   from: "2026-10-06",
   to: "",
 });
 tree = home();
-assert.equal(states[2], "2026-10-06");
+assert(find(tree, (node) => node.props?.["aria-label"] === "Pickup: 06/10/2026"));
 assert(
   find(tree, (node) => node.props?.role === "status").props.children.includes(
     "Choose a new return",
@@ -433,8 +466,8 @@ find(tree, (node) => node.props?.id === "hero-to").props.onClick();
 tree = home();
 find(tree, (node) => node.props?.children === "Any dates").props.onClick();
 tree = home();
-assert.equal(states[2], "");
-assert.equal(states[3], "");
+assert(find(tree, (node) => node.props?.["aria-label"] === "Pickup: Any date"));
+assert(find(tree, (node) => node.props?.["aria-label"] === "Return: Any date"));
 assert(!find(tree, (node) => node.props?.type === "submit").props.disabled);
 assert.equal(focusedTrigger, "hero-to");
 // Keep car-detail half-open occupied boundaries unchanged.
@@ -647,6 +680,11 @@ assert.equal(
   agencyFilters.parseAgencyCarFilters({ sort: "YEAR_DESC" }).sort,
   undefined,
 );
+const directory = agencyFilters.parseAgencyDirectoryFilters({q:"  Palma & Co. ",city:"punta-cana",sort:"name",page:"2"});
+assert.equal(directory.q,"Palma & Co.");
+assert.equal(agencyFilters.agencyDirectoryFiltersToSearchParams(directory).toString(),"q=Palma+%26+Co.&city=punta-cana&sort=name&page=2");
+assert.equal(agencyFilters.parseAgencyDirectoryFilters({q:"  "}).q,undefined);
+assert.equal(agencyFilters.parseAgencyDirectoryFilters({q:"a".repeat(128)}).q.length,80);
 assert.equal(
   agencyFilters.parseAgencyDirectoryFilters({ sort: ["top_rated", "x"] }).sort,
   "top_rated",

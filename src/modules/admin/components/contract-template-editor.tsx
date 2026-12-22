@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useId, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -112,6 +113,7 @@ export function ContractTemplateEditor({
   template: ContractTemplateAdminDto;
   kind: ContractKind;
 }) {
+  const tr = useTranslate();
   const isDraft = template.status === "draft";
   const [publishOpen, setPublishOpen] = useState(false);
   const [savedAt, setSavedAt] = useState<number | null>(null);
@@ -200,23 +202,23 @@ export function ContractTemplateEditor({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle className="text-base">
                 {template.version === null
-                  ? "Draft"
-                  : `Version ${template.version}`}
+                  ? tr("Draft")
+                  : tr("Version {0}", template.version)}
               </CardTitle>
               <TemplateStatusBadge status={template.status} />
             </div>
             <CardDescription>
               {isDraft
-                ? "Edit the Markdown body, insert variables from the palette, save, then publish. Publishing assigns the next version number and archives the current published one."
+                ? tr("Edit the Markdown body, insert variables from the palette, save, then publish. Publishing assigns the next version number and archives the current published one.")
                 : template.status === "published"
-                  ? `Published ${formatDateTime(template.publishedAt)}. Published versions are immutable — create a new draft to change the text.`
-                  : `Archived. Signed documents keep the exact text of the version they were signed under.`}
+                  ? tr("Published {0}. Published versions are immutable — create a new draft to change the text.", formatDateTime(template.publishedAt, tr.language))
+                  : tr("Archived. Signed documents keep the exact text of the version they were signed under.")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor={titleId}>Title</Label>
+                <Label htmlFor={titleId}>{tr("Title")}</Label>
                 <Input
                   id={titleId}
                   maxLength={TEMPLATE_TITLE_MAX}
@@ -225,22 +227,22 @@ export function ContractTemplateEditor({
                   {...form.register("title")}
                 />
                 {errors.title ? (
-                  <p className="text-sm text-destructive">{errors.title.message}</p>
+                  <p className="text-sm text-destructive">{tr(errors.title.message)}</p>
                 ) : null}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor={noteId}>Change note (optional)</Label>
+                <Label htmlFor={noteId}>{tr("Change note (optional)")}</Label>
                 <Input
                   id={noteId}
                   maxLength={TEMPLATE_CHANGE_NOTE_MAX}
-                  placeholder="What changed in this version"
+                  placeholder={tr("What changed in this version")}
                   readOnly={!isDraft}
                   aria-invalid={!!errors.changeNote}
                   {...form.register("changeNote")}
                 />
                 {errors.changeNote ? (
                   <p className="text-sm text-destructive">
-                    {errors.changeNote.message}
+                    {tr(errors.changeNote.message)}
                   </p>
                 ) : null}
               </div>
@@ -248,7 +250,7 @@ export function ContractTemplateEditor({
 
             <div className="grid gap-4 lg:grid-cols-[1fr_260px]">
               <div className="space-y-1.5">
-                <Label htmlFor={bodyId}>Body (Markdown)</Label>
+                <Label htmlFor={bodyId}>{tr("Body (Markdown)")}</Label>
                 <Textarea
                   id={bodyId}
                   className="min-h-[28rem] font-mono text-xs leading-relaxed"
@@ -260,14 +262,12 @@ export function ContractTemplateEditor({
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                   <span>
                     {body.length.toLocaleString("en-US")} /{" "}
-                    {TEMPLATE_BODY_MAX.toLocaleString("en-US")} characters ·
-                    headings, lists, bold/italic and simple tables are
-                    rendered; raw HTML is dropped.
+                    {TEMPLATE_BODY_MAX.toLocaleString("en-US")}{" "}{tr("characters · headings, lists, bold/italic and simple tables are rendered; raw HTML is dropped.")}
                   </span>
                 </div>
                 {errors.bodyMarkdown ? (
                   <p className="text-sm text-destructive">
-                    {errors.bodyMarkdown.message}
+                    {tr(errors.bodyMarkdown.message)}
                   </p>
                 ) : null}
               </div>
@@ -286,12 +286,11 @@ export function ContractTemplateEditor({
                 className="rounded-[var(--radius-sm)] border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-800"
                 role="alert"
               >
-                Unknown variable{unknownVariables.length === 1 ? "" : "s"}:{" "}
+                {tr("Unknown variable")}{unknownVariables.length === 1 ? "" : "s"}:{" "}
                 <span className="font-mono">
                   {unknownVariables.map(variableToken).join(", ")}
                 </span>
-                . Publishing will be rejected until they are removed or
-                corrected.
+                {tr(". Publishing will be rejected until they are removed or corrected.")}
               </p>
             ) : null}
 
@@ -299,7 +298,7 @@ export function ContractTemplateEditor({
               <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
                 <Button type="submit" disabled={!dirty || save.isPending}>
                   <Save className="h-4 w-4" />
-                  {save.isPending ? "Saving…" : "Save draft"}
+                  {save.isPending ? tr("Saving…") : tr("Save draft")}
                 </Button>
                 <Button
                   type="button"
@@ -308,18 +307,18 @@ export function ContractTemplateEditor({
                   onClick={() => setPublishOpen(true)}
                 >
                   <Upload className="h-4 w-4" />
-                  Publish…
+                  {tr("Publish…")}
                 </Button>
                 {dirty ? (
                   <span className="text-xs text-muted-foreground">
-                    Save the draft before publishing or previewing.
+                    {tr("Save the draft before publishing or previewing.")}
                   </span>
                 ) : savedAt ? (
-                  <span className="text-xs text-success">Draft saved.</span>
+                  <span className="text-xs text-success">{tr("Draft saved.")}</span>
                 ) : null}
                 {save.error ? (
                   <p className="basis-full text-sm text-destructive" role="alert">
-                    {describeSaveError(save.error)}
+                    {tr(describeSaveError(save.error))}
                   </p>
                 ) : null}
               </div>
@@ -341,9 +340,10 @@ export function ContractTemplateEditor({
 }
 
 export function TemplateStatusBadge({ status }: { status: string }) {
-  if (status === "published") return <Badge variant="success">Published</Badge>;
-  if (status === "draft") return <Badge variant="warning">Draft</Badge>;
-  if (status === "archived") return <Badge variant="secondary">Archived</Badge>;
+  const tr = useTranslate();
+  if (status === "published") return <Badge variant="success">{tr("Published")}</Badge>;
+  if (status === "draft") return <Badge variant="warning">{tr("Draft")}</Badge>;
+  if (status === "archived") return <Badge variant="secondary">{tr("Archived")}</Badge>;
   return <Badge variant="secondary">{status}</Badge>;
 }
 
@@ -360,6 +360,7 @@ function VariablePalette({
   disabled: boolean;
   onInsert: (name: string) => void;
 }) {
+  const tr = useTranslate();
   const usedSet = new Set(used);
   return (
     <aside className="rounded-[var(--radius-sm)] border border-border bg-muted/30 p-3">
@@ -368,8 +369,7 @@ function VariablePalette({
         Variables
       </p>
       <p className="mt-1 text-xs text-muted-foreground">
-        Click to insert at the caret. Values are filled in by the server when
-        a document is rendered.
+        {tr("Click to insert at the caret. Values are filled in by the server when a document is rendered.")}
       </p>
       <div className="mt-3 max-h-[24rem] space-y-3 overflow-y-auto pr-1">
         {contractVariableGroups(kind).map((group) => (
@@ -399,7 +399,7 @@ function VariablePalette({
         ))}
         {unknown.length > 0 ? (
           <div>
-            <p className="text-xs font-medium text-destructive">Unknown</p>
+            <p className="text-xs font-medium text-destructive">{tr("Unknown")}</p>
             <ul className="mt-1 space-y-0.5">
               {unknown.map((name) => (
                 <li
@@ -425,6 +425,7 @@ function PreviewPanel({
   templateId: string;
   stale: boolean;
 }) {
+  const tr = useTranslate();
   const preview = useContractPreview(templateId);
   return (
     <Card>
@@ -432,7 +433,7 @@ function PreviewPanel({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <Eye className="h-4 w-4 text-primary" />
-            Preview
+            {tr("Preview")}
           </CardTitle>
           <Button
             type="button"
@@ -441,21 +442,20 @@ function PreviewPanel({
             disabled={preview.isFetching}
             onClick={() => preview.refetch()}
           >
-            {preview.isFetching ? "Rendering…" : "Refresh"}
+            {preview.isFetching ? tr("Rendering…") : tr("Refresh")}
           </Button>
         </div>
         <CardDescription>
-          Rendered by the server from the last saved body with sample values
-          for every variable
-          {stale ? " — you have unsaved changes that are not reflected yet." : "."}
+          {tr("Rendered by the server from the last saved body with sample values for every variable")}
+          {stale ? " " + tr("— you have unsaved changes that are not reflected yet.") : "."}
         </CardDescription>
       </CardHeader>
       <CardContent>
         {preview.isLoading ? (
-          <LoadingState label="Rendering preview…" className="py-8" />
+          <LoadingState label={tr("Rendering preview…")} className="py-8" />
         ) : preview.isError ? (
           <ErrorState
-            title="Could not render the preview"
+            title={tr("Could not render the preview")}
             message={getErrorMessage(preview.error, "Please try again.")}
             onRetry={() => preview.refetch()}
             className="py-8"
@@ -497,6 +497,7 @@ function PublishDialog({
   template: ContractTemplateAdminDto;
   kind: ContractKind;
 }) {
+  const tr = useTranslate();
   const isHost = kind === "host_agreement";
   const form = useForm<PublishFormValues>({
     resolver: zodResolver(publishSchema),
@@ -536,11 +537,11 @@ function PublishDialog({
       onClose={() => {
         if (!busy) onClose();
       }}
-      title={`Publish "${template.title}"?`}
+      title={tr("Publish \"{0}\"?", template.title)}
       description={
         isHost
-          ? "The current published host agreement is archived and this text becomes the version new hosts sign."
-          : "The current published rental agreement is archived; every NEW booking request is signed under this text. Existing bookings keep the version they signed."
+          ? tr("The current published host agreement is archived and this text becomes the version new hosts sign.")
+          : tr("The current published rental agreement is archived; every NEW booking request is signed under this text. Existing bookings keep the version they signed.")
       }
     >
       <form
@@ -562,11 +563,10 @@ function PublishDialog({
             />
             <span>
               <span className="font-medium text-foreground">
-                Require every signed host to sign again
+                {tr("Require every signed host to sign again")}
               </span>
               <span className="mt-0.5 block text-xs text-muted-foreground">
-                Hosts see a banner and receive an email. Their listings stay
-                live meanwhile; only NEW signatures use this version.
+                {tr("Hosts see a banner and receive an email. Their listings stay live meanwhile; only NEW signatures use this version.")}
               </span>
             </span>
           </label>
@@ -582,7 +582,7 @@ function PublishDialog({
             {...form.register("confirm")}
           />
           <span className="text-foreground">
-            I reviewed the preview and want to publish this version.
+            {tr("I reviewed the preview and want to publish this version.")}
           </span>
         </label>
         {form.formState.errors.confirm ? (
@@ -593,16 +593,16 @@ function PublishDialog({
 
         {mutation.error ? (
           <p className="text-sm text-destructive" role="alert">
-            {describePublishError(mutation.error)}
+            {tr(describePublishError(mutation.error))}
           </p>
         ) : null}
 
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            Keep as draft
+            {tr("Keep as draft")}
           </Button>
           <Button type="submit" disabled={busy}>
-            {busy ? "Publishing…" : "Publish version"}
+            {busy ? tr("Publishing…") : tr("Publish version")}
           </Button>
         </div>
       </form>

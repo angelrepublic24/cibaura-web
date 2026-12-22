@@ -1,5 +1,9 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
+import { SearchFilters } from "@/shared/components/search-filters";
+import { matchesSearch } from "@/shared/utils/search-filters";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import {
@@ -18,17 +22,13 @@ import { PermissionGate } from "@/modules/agency/components/permission-gate";
 import { useAllFleet } from "@/modules/agency/hooks/agency.hook";
 import { useAgencySession } from "@/modules/agency/hooks/agency.hook";
 import { occupancyForScope } from "@/modules/agency/helpers/agency.helper";
-import {
-  getApiErrorStatus,
-  getErrorMessage,
-} from "@/shared/api/errors";
+import { getApiErrorStatus, getErrorMessage } from "@/shared/api/errors";
 import type { AgencyCar, OccupancyEntry } from "@/shared/types/domain";
 import {
   businessTodayIso,
-  currentMonth,
   isoMonthParts,
   toIsoDate,
-  todayIso,
+  formatIsoDate,
 } from "@/shared/utils/dates";
 import {
   EmptyState,
@@ -118,13 +118,15 @@ export default function AgencyCalendarPage() {
 }
 
 function OccupancyCalendar() {
-  const [month, setMonth] = useState<string>(currentMonth());
+  const tr = useTranslate();
+  const [month, setMonth] = useState<string>(businessTodayIso().slice(0, 7));
   const [carId, setCarId] = useState<string>("");
   const [view, setView] = useState<View>("month");
   // BUG-005: buscador del calendario — filtra las entradas visibles por
   // auto (make/model/año/placa) o nota del bloqueo. Declarado aquí (después de
   // view) a propósito: el branch-scope smoke stubea useState por índice.
   const [search, setSearch] = useState<string>("");
+  const [source, setSource] = useState("");
   const [showBlockForm, setShowBlockForm] = useState(false);
 
   // Every car (all pages) — a <select> cannot paginate.
@@ -136,6 +138,12 @@ function OccupancyCalendar() {
   // A selection may become invalid after a reassignment or a shorter API response.
   const selectedCarId = fleet.cars.some((car) => car.id === carId) ? carId : "";
 
+  // Occupancy excludes the end day. A return on the first belongs to the previous month's response.
+  const previous = useAgencyCalendar(
+    selectedCarId || null,
+    shiftMonth(month, -1),
+    view === "month" && !fleet.isLoading && !fleet.isError,
+  );
   const calendarQuery = useAgencyCalendar(
     selectedCarId || null,
     month,
@@ -152,7 +160,7 @@ function OccupancyCalendar() {
         )
       ) {
         throw new Error(
-          "This block is no longer available within your access.",
+          tr("This block is no longer available within your access."),
         );
       }
     },
@@ -165,38 +173,45 @@ function OccupancyCalendar() {
     return map;
   }, [fleet.cars]);
 
-  const query = search.trim().toLowerCase();
   const entries =
     fleet.isLoading || fleet.isError
       ? []
-      : occupancyForScope(calendarQuery.data ?? [], fleet.cars, scope)
+      : occupancyForScope(
+          [
+            ...(calendarQuery.data ?? []),
+            ...(view === "month" && !previous.isError
+              ? (previous.data ?? []).filter(
+                  (e) => e.source === "booking" && e.endDate === month + "-01",
+                )
+              : []),
+          ],
+          fleet.cars,
+          scope,
+        )
           .filter((entry) => !selectedCarId || entry.carId === selectedCarId)
           .filter((entry) => {
-            if (!query) return true;
             const car = carsById.get(entry.carId);
-            const haystack = [
-              carLabel(car),
-              car?.plate ?? "",
-              String(car?.year ?? ""),
-              entry.note ?? "",
-            ]
-              .join(" ")
-              .toLowerCase();
-            return haystack.includes(query);
+            return (
+              (!source || entry.source === source) &&
+              matchesSearch(search, [
+                carLabel(car),
+                car?.plate,
+                car?.plate?.replace(/[^a-zA-Z0-9]/g, ""),
+                car?.year,
+                entry.note,
+              ])
+            );
           });
-  const isCurrentMonth = month === currentMonth();
+  const isCurrentMonth = month === businessTodayIso().slice(0, 7);
 
-  const invalidate = useInvalidateAgencyCalendar(
-    selectedCarId || null,
-    month,
-  );
+  const invalidate = useInvalidateAgencyCalendar(selectedCarId || null, month);
 
   return (
     <div>
       {/* Header: title + view toggle + Add block. */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl text-foreground">Calendar</h1>
-        <div className="flex items-center gap-2">
+        <h1 className="text-3xl">{tr("Calendar")}</h1>
+        <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex overflow-hidden rounded-md border border-border">
             <button
               type="button"
@@ -208,7 +223,7 @@ function OccupancyCalendar() {
                   : "text-muted-foreground hover:bg-muted",
               )}
             >
-              <CalendarDays className="h-4 w-4" /> Month
+              <CalendarDays className="h-4 w-4" />{" "}{tr("Month")}
             </button>
             <button
               type="button"
@@ -220,11 +235,11 @@ function OccupancyCalendar() {
                   : "text-muted-foreground hover:bg-muted",
               )}
             >
-              <ListIcon className="h-4 w-4" /> List
+              <ListIcon className="h-4 w-4" />{" "}{tr("List")}
             </button>
           </div>
           <Button variant="outline" onClick={() => setShowBlockForm((v) => !v)}>
-            {showBlockForm ? "Close" : "Add manual block"}
+            {showBlockForm ? tr("Close") : tr("Add manual block")}
           </Button>
         </div>
       </div>
@@ -235,18 +250,18 @@ function OccupancyCalendar() {
           <Button
             variant="outline"
             size="icon"
-            aria-label="Previous month"
+            aria-label={tr("Previous month")}
             onClick={() => setMonth((m) => shiftMonth(m, -1))}
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <div className="min-w-40 text-center text-base font-semibold text-foreground">
+          <div className="min-w-32 text-center text-base font-semibold text-foreground">
             {monthLabel(month)}
           </div>
           <Button
             variant="outline"
             size="icon"
-            aria-label="Next month"
+            aria-label={tr("Next month")}
             onClick={() => setMonth((m) => shiftMonth(m, 1))}
           >
             <ChevronRight className="h-4 w-4" />
@@ -255,45 +270,46 @@ function OccupancyCalendar() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setMonth(currentMonth())}
+              onClick={() => setMonth(businessTodayIso().slice(0, 7))}
             >
-              Today
+              {tr("Today")}
             </Button>
           ) : null}
         </div>
 
-        <div className="flex items-end gap-4">
-          <div className="w-56 space-y-1.5">
-            <Label htmlFor="cal-car">Car</Label>
-            <Select
-              id="cal-car"
-              value={selectedCarId}
-              disabled={fleet.isLoading || fleet.isError}
-              onChange={(e) => setCarId(e.target.value)}
-            >
-              <option value="">
-                {fleet.isLoading ? "Loading cars…" : "All cars"}
-              </option>
-              {fleet.cars.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {carLabel(c)} · {c.year}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="w-56 space-y-1.5">
-            <Label htmlFor="cal-search">Search</Label>
-            <Input
-              id="cal-search"
-              type="search"
-              placeholder="Car, plate or note…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              disabled={fleet.isLoading || fleet.isError}
-            />
-          </div>
-          <Legend />
-        </div>
+        <Legend />
+      </div>
+      <div className="mt-4">
+        <SearchFilters
+          title={tr("Calendar filters")}
+          label={tr("Search calendar")}
+          placeholder={tr("Car, plate or note")}
+          search={search}
+          onSearch={setSearch}
+          filters={{ car: selectedCarId, source }}
+          onApply={(values) => {
+            setCarId(values.car ?? "");
+            setSource(values.source ?? "");
+          }}
+          fields={[
+            {
+              key: "source",
+              label: tr("Type"),
+              options: [
+                { value: "booking", label: tr("Bookings") },
+                { value: "manual_block", label: tr("Manual blocks") },
+              ],
+            },
+            {
+              key: "car",
+              label: tr("Car"),
+              options: fleet.cars.map((c) => ({
+                value: c.id,
+                label: carLabel(c) + " · " + c.year,
+              })),
+            },
+          ]}
+        />
       </div>
 
       {showBlockForm ? (
@@ -310,19 +326,24 @@ function OccupancyCalendar() {
       <div className="mt-6">
         {fleet.isError ? (
           <ErrorState
-            title="Could not load accessible cars"
+            title={tr("Could not load accessible cars")}
             onRetry={() => fleet.refetch()}
           />
         ) : fleet.isLoading || calendarQuery.isLoading ? (
-          <LoadingState label="Loading occupancy…" />
+          <LoadingState label={tr("Loading occupancy…")} />
         ) : calendarQuery.isError ? (
           <ErrorState
-            title="Could not load the calendar"
+            title={tr("Could not load the calendar")}
             message={calendarQuery.error.message}
             onRetry={() => calendarQuery.refetch()}
           />
         ) : view === "month" ? (
           <MonthGrid
+            key={month}
+            mayRead={
+              !!session.data?.membership.permissions?.includes("bookings:read")
+            }
+            previousUnavailable={previous.isError || previous.isLoading}
             month={month}
             entries={entries}
             carsById={carsById}
@@ -330,8 +351,8 @@ function OccupancyCalendar() {
           />
         ) : entries.length === 0 ? (
           <EmptyState
-            title="Nothing on the calendar this month"
-            description="Accepted bookings and manual blocks will show up here."
+            title={tr("Nothing on the calendar this month")}
+            description={tr("Accepted bookings and manual blocks will show up here.")}
           />
         ) : (
           <OccupancyList
@@ -346,8 +367,7 @@ function OccupancyCalendar() {
       </div>
 
       <p className="mt-6 text-xs text-muted-foreground">
-        Accepted requests appear here automatically. Conflicts are always
-        enforced by the database, never by this screen.
+        {tr("Accepted requests appear here automatically. Conflicts are always enforced by the database, never by this screen.")}
       </p>
     </div>
   );
@@ -356,13 +376,18 @@ function OccupancyCalendar() {
 // ── legend ──────────────────────────────────────────────────────────────────
 
 function Legend() {
+  const tr = useTranslate();
   return (
-    <div className="flex items-center gap-3 pb-2 text-xs text-muted-foreground">
+    <div className="flex w-full flex-wrap items-center gap-3 pb-2 text-xs text-muted-foreground lg:w-auto">
       <span className="inline-flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-sm bg-primary" /> Booking
+        <span className="h-2.5 w-2.5 rounded-sm bg-primary" />{" "}{tr("Booking")}
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-sm bg-amber-500" /> Manual block
+        <span className="h-2.5 w-2.5 rounded-sm bg-amber-500" />{" "}{tr("Manual block")}
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="size-2.5 rounded-full bg-emerald-600" />
+        {tr("Return")}
       </span>
     </div>
   );
@@ -371,90 +396,186 @@ function Legend() {
 // ── month grid ───────────────────────────────────────────────────────────────
 
 function MonthGrid({
+  mayRead,
+  previousUnavailable,
   month,
   entries,
   carsById,
   singleCar,
 }: {
   month: string;
+  mayRead: boolean;
+  previousUnavailable: boolean;
   entries: OccupancyEntry[];
   carsById: Map<string, AgencyCar>;
   singleCar: boolean;
 }) {
+  const tr = useTranslate();
   const weeks = useMemo(() => monthWeeks(month), [month]);
   const monthIndex = Number(month.split("-")[1]) - 1;
-  const today = todayIso();
+  const today = businessTodayIso();
+  const [day, setDay] = useState(
+    today.startsWith(month) ? today : month + "-01",
+  );
+  const agenda = entries.filter(
+    (e) =>
+      e.startDate <= day &&
+      (e.endDate > day || (e.source === "booking" && e.endDate === day)),
+  );
 
   return (
-    <div className="overflow-hidden rounded-[var(--radius)] border border-border bg-surface shadow-sm">
-      {/* Weekday header */}
-      <div className="grid grid-cols-7 border-b border-border bg-muted/40">
-        {WEEKDAYS.map((d) => (
-          <div
-            key={d}
-            className="px-2 py-2 text-center text-xs font-medium uppercase tracking-wide text-muted-foreground"
-          >
-            {d}
-          </div>
-        ))}
-      </div>
-
-      {/* Weeks */}
-      <div className="grid grid-cols-7">
-        {weeks.flat().map((date, i) => {
-          const iso = toIsoDate(date);
-          const inMonth = date.getMonth() === monthIndex;
-          const isToday = iso === today;
-          const dayEntries = entriesForDay(entries, iso);
-          const shown = dayEntries.slice(0, 3);
-          const extra = dayEntries.length - shown.length;
-          return (
+    <>
+      <div className="overflow-hidden rounded-[var(--radius)] border border-border bg-surface shadow-sm">
+        {/* Weekday header */}
+        <div className="grid grid-cols-7 border-b border-border bg-muted/40">
+          {WEEKDAYS.map((d) => (
             <div
-              key={iso}
-              className={cn(
-                "min-h-24 border-b border-r border-border p-1.5",
-                i % 7 === 6 && "border-r-0",
-                !inMonth && "bg-muted/30 text-muted-foreground",
-              )}
+              key={d}
+              className="px-2 py-2 text-center text-xs font-medium uppercase tracking-wide text-muted-foreground"
             >
-              <div className="flex justify-end">
+              {d}
+            </div>
+          ))}
+        </div>
+
+        {/* Weeks */}
+        <div className="grid grid-cols-7">
+          {weeks.flat().map((date, i) => {
+            const iso = toIsoDate(date);
+            const inMonth = date.getMonth() === monthIndex;
+            const isToday = iso === today;
+            const dayEntries = inMonth ? entriesForDay(entries, iso) : [];
+            const returns =
+              inMonth &&
+              entries.some((e) => e.source === "booking" && e.endDate === iso);
+            const shown = dayEntries.slice(0, 3);
+            const extra = dayEntries.length - shown.length;
+            return (
+              <div
+                key={iso}
+                className={cn(
+                  "relative min-w-0 min-h-16 border-b border-r border-border p-1 md:min-h-24 md:p-1.5",
+                  iso === day && "bg-accent-soft",
+                  i % 7 === 6 && "border-r-0",
+                  !inMonth && "bg-muted/30 text-muted-foreground",
+                )}
+              >
+                {inMonth && (
+                  <button
+                    type="button"
+                    aria-label={"Schedule for " + formatIsoDate(iso, tr.language)}
+                    aria-pressed={day === iso}
+                    onClick={() => setDay(iso)}
+                    className="absolute inset-0 z-10 cursor-pointer rounded-lg hover:ring-1 hover:ring-inset hover:ring-primary/40 focus-visible:outline-offset-[-3px]"
+                  />
+                )}
+                <div className="flex items-center justify-between">
+                  <span
+                    className={cn(
+                      "size-2 rounded-full",
+                      returns && "bg-emerald-600",
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      "inline-flex h-6 w-6 items-center justify-center rounded-full text-xs",
+                      isToday
+                        ? "bg-primary font-semibold text-primary-foreground"
+                        : inMonth
+                          ? "text-foreground"
+                          : "text-muted-foreground",
+                    )}
+                  >
+                    {date.getDate()}
+                  </span>
+                </div>
+                <div className="mt-0.5 hidden space-y-1 md:block">
+                  {shown.map((e) => (
+                    <DayBar
+                      key={e.id}
+                      entry={e}
+                      label={
+                        singleCar
+                          ? (e.note ??
+                            (e.source === "booking" ? tr("Booked") : tr("Blocked")))
+                          : carLabel(carsById.get(e.carId))
+                      }
+                    />
+                  ))}
+                  {extra > 0 ? (
+                    <div className="px-1 text-[11px] text-muted-foreground">
+                      +{extra}{" "}{tr("more")}
+                    </div>
+                  ) : null}
+                </div>
+                {dayEntries.length > 0 && (
+                  <span
+                    className={cn(
+                      "mx-auto block size-1.5 rounded-full md:hidden",
+                      dayEntries.some((e) => e.source === "booking")
+                        ? "bg-primary"
+                        : "bg-amber-500",
+                    )}
+                  />
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <section className="mt-4 rounded-2xl border border-border bg-surface p-5">
+        <h2 className="font-bold">{formatIsoDate(day, tr.language)}</h2>
+        {previousUnavailable && day === month + "-01" && (
+          <p className="text-sm text-muted-foreground">
+            {tr("Returns from last month are unavailable.")}
+          </p>
+        )}
+        {!agenda.length && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            {tr("No entries for this day.")}
+          </p>
+        )}
+        <ul className="divide-y divide-border">
+          {agenda.map((entry) => {
+            const isReturn = entry.endDate === day;
+            const label =
+              entry.source === "manual_block"
+                ? tr("Blocked")
+                : isReturn
+                  ? tr("Return")
+                  : entry.startDate === day
+                    ? tr("Pickup")
+                    : tr("On the road");
+            return (
+              <li
+                key={entry.id}
+                className="flex flex-wrap items-center gap-3 py-3 text-sm"
+              >
                 <span
                   className={cn(
-                    "inline-flex h-6 w-6 items-center justify-center rounded-full text-xs",
-                    isToday
-                      ? "bg-primary font-semibold text-primary-foreground"
-                      : inMonth
-                        ? "text-foreground"
-                        : "text-muted-foreground",
+                    "rounded-full px-3 py-1 text-xs font-semibold",
+                    isReturn
+                      ? "bg-success-soft text-success"
+                      : "bg-muted text-primary",
                   )}
                 >
-                  {date.getDate()}
+                  {label}
                 </span>
-              </div>
-              <div className="mt-0.5 space-y-1">
-                {shown.map((e) => (
-                  <DayBar
-                    key={e.id}
-                    entry={e}
-                    label={
-                      singleCar
-                        ? (e.note ??
-                          (e.source === "booking" ? "Booked" : "Blocked"))
-                        : carLabel(carsById.get(e.carId))
-                    }
-                  />
-                ))}
-                {extra > 0 ? (
-                  <div className="px-1 text-[11px] text-muted-foreground">
-                    +{extra} more
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+                <span>{carLabel(carsById.get(entry.carId))}</span>
+                {mayRead && entry.bookingId && (
+                  <Link
+                    className="ml-auto font-semibold text-primary hover:underline"
+                    href={"/agency/requests/" + entry.bookingId}
+                  >
+                    {tr("View booking →")}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </>
   );
 }
 
@@ -492,6 +613,7 @@ function OccupancyList({
   removing: boolean;
   removeError: unknown;
 }) {
+  const tr = useTranslate();
   return (
     <div className="space-y-2">
       {removeError ? (
@@ -500,7 +622,7 @@ function OccupancyList({
               occupancy changed under us; anything else (the client-side access
               guard throw, a network/5xx failure) falls back to its message. */}
           {getApiErrorStatus(removeError) === 409
-            ? "This block was just changed elsewhere. Refresh the calendar and try again."
+            ? tr("This block was just changed elsewhere. Refresh the calendar and try again.")
             : getErrorMessage(
                 removeError,
                 "Could not remove this block. Try again.",
@@ -514,7 +636,7 @@ function OccupancyList({
         >
           <div className="flex flex-wrap items-center gap-3">
             <Badge variant={o.source === "booking" ? "success" : "warning"}>
-              {o.source === "booking" ? "Booking" : "Manual block"}
+              {o.source === "booking" ? tr("Booking") : tr("Manual block")}
             </Badge>
             {!singleCar ? (
               <span className="font-medium text-foreground">
@@ -535,7 +657,7 @@ function OccupancyList({
               disabled={removing}
               onClick={() => onRemove(o.id)}
             >
-              Remove
+              {tr("Remove")}
             </Button>
           ) : null}
         </div>
@@ -555,6 +677,7 @@ function ManualBlockForm({
   carsLoading: boolean;
   onDone: () => void;
 }) {
+  const tr = useTranslate();
   const [blockCarId, setBlockCarId] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -564,7 +687,7 @@ function ManualBlockForm({
   // which month and car the calendar is showing.
   const create = useCreateManualBlock((input) => {
     if (carsLoading || !cars.some((car) => car.id === input.carId)) {
-      throw new Error("Select an available car within your access.");
+      throw new Error(tr("Select an available car within your access."));
     }
   });
   const mutation = {
@@ -592,16 +715,15 @@ function ManualBlockForm({
   return (
     <Card className="mt-4">
       <CardHeader>
-        <CardTitle className="text-base">New manual block</CardTitle>
+        <CardTitle className="text-base">{tr("New manual block")}</CardTitle>
       </CardHeader>
       <CardContent>
         <p className="mb-3 text-sm text-muted-foreground">
-          Rented the car by phone or WhatsApp? Block the dates here so the app
-          can never double-book it.
+          {tr("Rented the car by phone or WhatsApp? Block the dates here so the app can never double-book it.")}
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="mb-car">Car</Label>
+            <Label htmlFor="mb-car">{tr("Car")}</Label>
             <Select
               id="mb-car"
               value={selectedCarId}
@@ -609,7 +731,7 @@ function ManualBlockForm({
               onChange={(e) => setBlockCarId(e.target.value)}
             >
               <option value="">
-                {carsLoading ? "Loading cars…" : "Select a car"}
+                {carsLoading ? tr("Loading cars…") : tr("Select a car")}
               </option>
               {cars.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -619,7 +741,7 @@ function ManualBlockForm({
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="mb-from">From</Label>
+            <Label htmlFor="mb-from">{tr("From")}</Label>
             <Input
               id="mb-from"
               type="date"
@@ -629,7 +751,7 @@ function ManualBlockForm({
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="mb-to">To (exclusive)</Label>
+            <Label htmlFor="mb-to">{tr("To (exclusive)")}</Label>
             <Input
               id="mb-to"
               type="date"
@@ -639,10 +761,10 @@ function ManualBlockForm({
             />
           </div>
           <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="mb-note">Note (optional)</Label>
+            <Label htmlFor="mb-note">{tr("Note (optional)")}</Label>
             <Textarea
               id="mb-note"
-              placeholder="e.g. WhatsApp rental — Juan P."
+              placeholder={tr("e.g. WhatsApp rental — Juan P.")}
               value={note}
               onChange={(e) => setNote(e.target.value)}
             />
@@ -657,7 +779,7 @@ function ManualBlockForm({
                 hacía creer que la validación era global en vez de por auto
                 (BUG-003). */}
             {getApiErrorStatus(mutation.error) === 409
-              ? "Those dates overlap an existing booking or block for this car. Pick a free range."
+              ? tr("Those dates overlap an existing booking or block for this car. Pick a free range.")
               : getErrorMessage(mutation.error, "Could not save. Try again.")}
           </p>
         ) : null}
@@ -667,7 +789,7 @@ function ManualBlockForm({
           disabled={!ready || mutation.isPending}
           onClick={() => mutation.mutate()}
         >
-          {mutation.isPending ? "Blocking…" : "Block dates"}
+          {mutation.isPending ? tr("Blocking…") : tr("Block dates")}
         </Button>
       </CardContent>
     </Card>

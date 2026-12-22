@@ -1,3 +1,4 @@
+import { Localized } from "@/shared/i18n/localized";
 import Link from "next/link";
 import { ForgotPasswordForm } from "@/modules/auth/components/forgot-password-form";
 import { Logo } from "@/shared/components/logo";
@@ -19,7 +20,7 @@ export default function ForgotPasswordPage() {
           <Logo priority />
         </Link>
         <p className="mt-3 text-sm text-muted-foreground">
-          We will email you a link to choose a new password.
+          <Localized text={"We will email you a link to choose a new password."} />
         </p>
       </div>
       <ForgotPasswordForm />

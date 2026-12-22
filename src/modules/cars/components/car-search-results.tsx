@@ -1,19 +1,22 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
+import { CalendarDays, ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  hasSearchDates,
-  useCarListing,
-} from "@/modules/cars/hooks/cars.hook";
+import { hasSearchDates, useCarListing } from "@/modules/cars/hooks/cars.hook";
 import {
   carSearchRangeProblem,
   type CarSearchRangeProblem,
 } from "@/modules/cars/helpers/cars.helper";
 import { filtersToSearchParams } from "@/modules/cars/helpers/cars.helper";
 import type { CarSearchFilters } from "@/modules/cars/types/cars.types";
-import { CarFiltersPanel } from "@/modules/cars/components/car-filters-panel";
+import {
+  CarFiltersPanel,
+  countCarFilters,
+} from "@/modules/cars/components/car-filters-panel";
 import { CarCard } from "@/modules/cars/components/car-card";
+import { MarketplaceFilters } from "@/shared/components/marketplace-filters";
 import { SearchModeToggle } from "@/shared/components/search-mode-toggle";
 import { useCities, useCountries } from "@/modules/catalog/hooks/catalog.hook";
 import type { Car } from "@/shared/types/domain";
@@ -44,6 +47,7 @@ export function CarSearchResults({
   cityName?: string;
   filters: CarSearchFilters;
 }) {
+  const tr = useTranslate();
   const router = useRouter();
 
   // Availability is a server-side anti-join, so the backend REQUIRES a date
@@ -61,6 +65,7 @@ export function CarSearchResults({
    */
   const rangeProblem = carSearchRangeProblem(filters);
   const query = useCarListing(city, filters);
+  const [editingTrip, setEditingTrip] = useState(!!rangeProblem);
 
   function applyFilters(next: CarSearchFilters) {
     const sp = filtersToSearchParams({
@@ -104,35 +109,35 @@ export function CarSearchResults({
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             {rangeProblem
-              ? "Check your dates"
+              ? tr("Check your dates")
               : hasDates
-                ? "Available cars"
-                : "Car catalog"}
+                ? tr("Available cars")
+                : tr("Car catalog")}
           </p>
           <h1 className="font-display mt-1 text-3xl capitalize text-foreground">
-            {cityName ?? (city === "all" ? "All cities" : city)}
+            {cityName ?? (city === "all" ? tr("All cities") : city)}
           </h1>
         </div>
-        <div className="text-right">
+        <div className="sm:text-right">
           {rangeProblem ? (
             <p className="text-sm font-medium text-foreground">
-              {formatIsoDate(filters.from) || "—"} →{" "}
-              {formatIsoDate(filters.to) || "—"}
+              {formatIsoDate(filters.from, tr.language) || "—"} →{" "}
+              {formatIsoDate(filters.to, tr.language) || "—"}
             </p>
           ) : hasDates ? (
             <>
               <p className="text-sm font-medium text-foreground">
-                {formatIsoDate(filters.from)} → {formatIsoDate(filters.to)}
+                {formatIsoDate(filters.from, tr.language)} → {formatIsoDate(filters.to, tr.language)}
               </p>
               {query.data ? (
                 <p className="text-sm text-muted-foreground">
-                  {total} car{total === 1 ? "" : "s"} found
+                  {total}{" "}{tr("car")}{total === 1 ? "" : "s"}{" "}{tr("found")}
                 </p>
               ) : null}
             </>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Browse cars now. Choose dates to check availability.
+              {tr("Browse cars now. Choose dates to check availability.")}
             </p>
           )}
         </div>
@@ -140,13 +145,49 @@ export function CarSearchResults({
 
       {/* Date range is first-class: the server only returns cars free for the
           whole window, so we ask for dates up front. */}
-      <DateRangeBar filters={filters} onApply={applyTrip} city={city} />
+      <button
+        type="button"
+        aria-controls="trip-fields"
+        aria-expanded={editingTrip}
+        onClick={() => setEditingTrip((open) => !open)}
+        className="mt-4 flex min-h-12 w-full items-center gap-2 rounded-2xl border border-border bg-surface px-4 text-sm font-semibold text-primary shadow-sm lg:hidden"
+      >
+        <CalendarDays className="size-5" />
+        {rangeProblem
+          ? tr("Correct dates")
+          : hasDates
+            ? tr("Edit destination and dates")
+            : tr("Choose destination and dates")}
+        <ChevronDown
+          className={cn("ml-auto size-4 shrink-0", editingTrip && "rotate-180")}
+        />
+      </button>
+      <div id="trip-fields" className={editingTrip ? "" : "hidden lg:block"}>
+        <DateRangeBar
+          filters={filters}
+          onApply={(nextCity, next) => {
+            applyTrip(nextCity, next);
+            setEditingTrip(false);
+          }}
+          city={city}
+        />
+      </div>
 
       <div className="marketplace-sidebar-layout mt-6">
         <aside className="space-y-4">
           {/* Search agencies instead — reachable from the filter, not the nav. */}
           <SearchModeToggle mode="cars" city={city} />
-          <CarFiltersPanel filters={filters} onApply={applyFilters} />
+          <MarketplaceFilters count={countCarFilters(filters)}>
+            {(close) => (
+              <CarFiltersPanel
+                filters={filters}
+                onApply={(next) => {
+                  applyFilters(next);
+                  close();
+                }}
+              />
+            )}
+          </MarketplaceFilters>
         </aside>
 
         <section>
@@ -155,7 +196,7 @@ export function CarSearchResults({
               waiting for "Apply filters". */}
           <div className="mb-4 flex items-center justify-end gap-2">
             <Label htmlFor="sort" className="text-sm text-muted-foreground">
-              Sort by
+              {tr("Sort by")}
             </Label>
             <Select
               id="sort"
@@ -167,7 +208,7 @@ export function CarSearchResults({
             >
               {CAR_SORTS.map((s) => (
                 <option key={s.value} value={s.value}>
-                  {s.label}
+                  {tr(s.label)}
                 </option>
               ))}
             </Select>
@@ -192,14 +233,14 @@ export function CarSearchResults({
             </div>
           ) : query.isError ? (
             <ErrorState
-              title="Search failed"
+              title={tr("Search failed")}
               message={query.error.message}
               onRetry={() => query.refetch()}
             />
           ) : (query.data?.items.length ?? 0) === 0 ? (
             <EmptyState
-              title="No cars match your search"
-              description="Try widening the dates or clearing some filters."
+              title={tr("No cars match your search")}
+              description={tr("Try widening the dates or clearing some filters.")}
               action={
                 <Button
                   variant="outline"
@@ -215,7 +256,7 @@ export function CarSearchResults({
                     })
                   }
                 >
-                  Clear filters
+                  {tr("Clear filters")}
                 </Button>
               }
             />
@@ -252,10 +293,10 @@ export function CarSearchResults({
                     disabled={page <= 1 || query.isPlaceholderData}
                     onClick={() => goToPage(page - 1)}
                   >
-                    Previous
+                    {tr("Previous")}
                   </Button>
                   <span className="text-sm text-muted-foreground">
-                    Page {page}
+                    {tr("Page")}{" "}{page}
                   </span>
                   <Button
                     variant="outline"
@@ -263,7 +304,7 @@ export function CarSearchResults({
                     disabled={!hasNext || query.isPlaceholderData}
                     onClick={() => goToPage(page + 1)}
                   >
-                    Next
+                    {tr("Next")}
                   </Button>
                 </div>
               )}
@@ -309,21 +350,25 @@ function RangeProblemNotice({
   problem: CarSearchRangeProblem;
   onBrowseUndated: () => void;
 }) {
-  const copy: Record<CarSearchRangeProblem, { title: string; description: string }> = {
+  const tr = useTranslate();
+  const copy: Record<
+    CarSearchRangeProblem,
+    { title: string; description: string }
+  > = {
     past: {
-      title: "Those dates have already passed",
+      title: tr("Those dates have already passed"),
       description:
-        "A car can only be picked up today or later, so there is nothing to show for that range. Choose new dates above.",
+        tr("A car can only be picked up today or later, so there is nothing to show for that range. Choose new dates above."),
     },
     backwards: {
-      title: "The return date is not after the pickup date",
+      title: tr("The return date is not after the pickup date"),
       description:
-        "A rental needs at least one day. Set a return date later than the pickup and search again.",
+        tr("A rental needs at least one day. Set a return date later than the pickup and search again."),
     },
     incomplete: {
-      title: "That link is missing one of the dates",
+      title: tr("That link is missing one of the dates"),
       description:
-        "Availability is checked for a whole range, so both the pickup and the return are needed. Add the missing one above.",
+        tr("Availability is checked for a whole range, so both the pickup and the return are needed. Add the missing one above."),
     },
   };
   const { title, description } = copy[problem];
@@ -335,7 +380,7 @@ function RangeProblemNotice({
       <h2 className="font-medium text-amber-900">{title}</h2>
       <p className="mt-1 text-sm text-amber-900/80">{description}</p>
       <Button variant="outline" className="mt-4" onClick={onBrowseUndated}>
-        Browse this city without dates
+        {tr("Browse this city without dates")}
       </Button>
     </div>
   );
@@ -355,6 +400,7 @@ function DateRangeBar({
   onApply: (city: string, next: CarSearchFilters) => void;
   city: string;
 }) {
+  const tr = useTranslate();
   const countriesQuery = useCountries();
   const citiesQuery = useCities();
   // Legacy city URLs have no country parameter. Resolve it from API data, never the slug.
@@ -401,8 +447,8 @@ function DateRangeBar({
 
   return (
     <form
-      aria-label="Edit destination and dates"
-      className="mt-5 grid grid-cols-1 items-end gap-3 rounded-[var(--radius)] border border-border bg-surface p-4 shadow-sm sm:grid-cols-2 xl:grid-cols-[repeat(5,minmax(0,1fr))_auto]"
+      aria-label={tr("Edit destination and dates")}
+      className="mt-4 grid grid-cols-1 max-lg:[&_input]:min-h-11 max-lg:[&_select]:min-h-11 max-lg:[&_input]:text-base max-lg:[&_select]:text-base items-end gap-3 rounded-[var(--radius)] border border-border bg-surface p-4 shadow-sm sm:grid-cols-2 xl:grid-cols-[repeat(5,minmax(0,1fr))_auto]"
       onSubmit={(event) => {
         event.preventDefault();
         if (ready)
@@ -423,7 +469,7 @@ function DateRangeBar({
         onDestinationChange={setDestination}
       />
       <div className="min-w-0 space-y-1.5">
-        <Label htmlFor="sr-from">Pickup date (optional)</Label>
+        <Label htmlFor="sr-from">{tr("Pickup date (optional)")}</Label>
         <Input
           id="sr-from"
           type="date"
@@ -433,7 +479,7 @@ function DateRangeBar({
         />
       </div>
       <div className="min-w-0 space-y-1.5">
-        <Label htmlFor="sr-to">Return date (optional)</Label>
+        <Label htmlFor="sr-to">{tr("Return date (optional)")}</Label>
         <Input
           id="sr-to"
           type="date"

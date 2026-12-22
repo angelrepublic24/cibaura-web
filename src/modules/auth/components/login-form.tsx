@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -26,6 +27,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 
 export function LoginForm({ next, passwordChanged = false }: { next?: string; passwordChanged?: boolean }) {
+  const tr = useTranslate();
   const router = useRouter();
   const signIn = useAuthStore((s) => s.signIn);
   const mutation = useLogin();
@@ -37,18 +39,18 @@ export function LoginForm({ next, passwordChanged = false }: { next?: string; pa
 
   const errorMessage = mutation.isError
     ? isApiErrorCode(mutation.error, API_ERROR_CODES.USER_SUSPENDED)
-      ? "This account has been suspended. Contact support if you believe this is a mistake."
+      ? tr("This account has been suspended. Contact support if you believe this is a mistake.")
       : getErrorMessage(mutation.error, "Could not log in. Please try again.")
     : null;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Welcome back</CardTitle>
-        <CardDescription>Log in to manage your bookings.</CardDescription>
+        <CardTitle>{tr("Welcome back")}</CardTitle>
+        <CardDescription>{tr("Log in to manage your bookings.")}</CardDescription>
       </CardHeader>
       <CardContent>
-        {passwordChanged ? <p role="status" className="mb-4 text-sm text-success">Your password was changed. Log in with your new password.</p> : null}
+        {passwordChanged ? <p role="status" className="mb-4 text-sm text-success">{tr("Your password was changed. Log in with your new password.")}</p> : null}
         <form
           className="space-y-4"
           onSubmit={form.handleSubmit((values) =>
@@ -80,7 +82,7 @@ export function LoginForm({ next, passwordChanged = false }: { next?: string; pa
           noValidate
         >
           <div className="space-y-1.5">
-            <Label htmlFor="login-email">Email</Label>
+            <Label htmlFor="login-email">{tr("Email")}</Label>
             <Input
               id="login-email"
               type="email"
@@ -100,12 +102,12 @@ export function LoginForm({ next, passwordChanged = false }: { next?: string; pa
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label htmlFor="login-password">Password</Label>
+              <Label htmlFor="login-password">{tr("Password")}</Label>
               <Link
                 href="/auth/forgot-password"
                 className="text-xs text-primary underline-offset-2 hover:underline"
               >
-                Forgot password?
+                {tr("Forgot password?")}
               </Link>
             </div>
             <Input
@@ -129,17 +131,17 @@ export function LoginForm({ next, passwordChanged = false }: { next?: string; pa
 
           {errorMessage ? (
             <p className="text-sm text-red-600" role="alert">
-              {errorMessage}
+              {tr(errorMessage)}
             </p>
           ) : null}
 
           <Button type="submit" className="w-full" disabled={mutation.isPending}>
-            {mutation.isPending ? "Logging in…" : "Log in"}
+            {mutation.isPending ? tr("Logging in…") : tr("Log in")}
           </Button>
         </form>
 
         <p className="mt-4 text-center text-sm text-muted-foreground">
-          No account yet?{" "}
+          {tr("No account yet?")}{" "}
           <Link
             href={
               next
@@ -148,7 +150,7 @@ export function LoginForm({ next, passwordChanged = false }: { next?: string; pa
             }
             className="text-primary underline"
           >
-            Create one
+            {tr("Create one")}
           </Link>
         </p>
       </CardContent>

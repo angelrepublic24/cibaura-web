@@ -1,3 +1,4 @@
+import { Localized } from "@/shared/i18n/localized";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { CarPhotosManager } from "@/modules/agency/components/car-photos-manager";
@@ -20,12 +21,11 @@ export default async function CarPhotosPage({ params }: Props) {
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="h-4 w-4" />
-        Back to fleet
+        <Localized text={"Back to fleet"} />
       </Link>
-      <h1 className="mt-2 text-2xl font-bold">Car photos</h1>
+      <h1 className="mt-2 text-2xl font-bold"><Localized text={"Car photos"} /></h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Real photos of this exact car. The first photo is the cover shown on
-        search results.
+        <Localized text={"Real photos of this exact car. The first photo is the cover shown on search results."} />
       </p>
       <div className="mt-6">
         <CarPhotosManager carId={carId} />

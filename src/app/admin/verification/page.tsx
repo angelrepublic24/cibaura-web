@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { AdditionalDocumentsAdmin } from "@/modules/verification/components/additional-documents-admin";
 
 import { Suspense, useState } from "react";
@@ -73,17 +74,19 @@ function fmtDate(iso: string | null): string {
 }
 
 function StatusBadge({ status }: { status: CustomerVerificationStatus }) {
-  if (status === "verified") return <Badge variant="success">Verified</Badge>;
+  const tr = useTranslate();
+  if (status === "verified") return <Badge variant="success">{tr("Verified")}</Badge>;
   if (status === "rejected")
-    return <Badge variant="destructive">Rejected</Badge>;
-  if (status === "pending") return <Badge variant="warning">Pending</Badge>;
-  return <Badge variant="secondary">Unverified</Badge>;
+    return <Badge variant="destructive">{tr("Rejected")}</Badge>;
+  if (status === "pending") return <Badge variant="warning">{tr("Pending")}</Badge>;
+  return <Badge variant="secondary">{tr("Unverified")}</Badge>;
 }
 
 export default function AdminVerificationPage() {
+  const tr = useTranslate();
   return (
     <Suspense
-      fallback={<LoadingState label="Loading customer verification…" />}
+      fallback={<LoadingState label={tr("Loading customer verification…")} />}
     >
       <AdminVerificationLink />
     </Suspense>
@@ -113,6 +116,7 @@ function AdminVerificationWorkspace({
 }: {
   initialSelectedId: string | null;
 }) {
+  const tr = useTranslate();
   const [status, setStatus] = useState<StatusFilter>("pending");
   const [selectedId, setSelectedId] = useState<string | null>(
     initialSelectedId,
@@ -128,16 +132,15 @@ function AdminVerificationWorkspace({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="font-display text-2xl text-foreground">
-              Customer verification
+              {tr("Customer verification")}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Review customer identity + driver&apos;s license submissions,
-              inspect their photos, then verify or reject each one.
+              {tr("Review customer identity + driver's license submissions, inspect their photos, then verify or reject each one.")}
             </p>
           </div>
           <div className="w-44 space-y-1.5">
             <Label htmlFor="status-filter" className="text-xs">
-              Status
+              {tr("Status")}
             </Label>
             <Select
               id="status-filter"
@@ -149,7 +152,7 @@ function AdminVerificationWorkspace({
             >
               {STATUS_FILTERS.map((s) => (
                 <option key={s.value} value={s.value}>
-                  {s.label}
+                  {tr(s.label)}
                 </option>
               ))}
             </Select>
@@ -167,14 +170,14 @@ function AdminVerificationWorkspace({
               </div>
             ) : listQuery.isError ? (
               <ErrorState
-                title="Could not load customers"
+                title={tr("Could not load customers")}
                 message={(listQuery.error as Error).message}
                 onRetry={() => listQuery.refetch()}
               />
             ) : customers.length === 0 ? (
               <EmptyState
-                title={`No ${status} customers`}
-                description="Nothing to review here right now."
+                title={tr("No {0} customers", status)}
+                description={tr("Nothing to review here right now.")}
                 className="py-12"
               />
             ) : (
@@ -206,10 +209,10 @@ function AdminVerificationWorkspace({
                         <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
                           <span className="flex items-center gap-1.5">
                             {c.documentCount}{" "}
-                            {c.documentCount === 1 ? "photo" : "photos"}
+                            {c.documentCount === 1 ? tr("photo") : tr("photos")}
                             {c.licenseExpired ? (
                               <Badge variant="destructive">
-                                License expired
+                                {tr("License expired")}
                               </Badge>
                             ) : null}
                           </span>
@@ -231,7 +234,7 @@ function AdminVerificationWorkspace({
                 <Card>
                   <CardContent className="p-5">
                     <p className="mb-4 break-all text-xs text-muted-foreground">
-                      Customer {selectedId}
+                      {tr("Customer")}{" "}{selectedId}
                     </p>
                     <AdditionalDocumentsAdmin customerId={selectedId} />
                   </CardContent>
@@ -241,7 +244,7 @@ function AdminVerificationWorkspace({
               <Card>
                 <CardContent className="py-16">
                   <p className="text-center text-sm text-muted-foreground">
-                    Select a customer to review their license and photos.
+                    {tr("Select a customer to review their license and photos.")}
                   </p>
                 </CardContent>
               </Card>
@@ -254,6 +257,7 @@ function AdminVerificationWorkspace({
 }
 
 function CustomerDetail({ userId }: { userId: string }) {
+  const tr = useTranslate();
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
 
@@ -270,7 +274,7 @@ function CustomerDetail({ userId }: { userId: string }) {
     return (
       <Card>
         <CardContent className="p-5">
-          <LoadingState label="Loading customer…" />
+          <LoadingState label={tr("Loading customer…")} />
         </CardContent>
       </Card>
     );
@@ -280,10 +284,9 @@ function CustomerDetail({ userId }: { userId: string }) {
       return (
         <Card>
           <CardContent className="p-5">
-            <h2 className="font-medium">No license submission yet</h2>
+            <h2 className="font-medium">{tr("No license submission yet")}</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              This customer has not submitted a driver&apos;s license.
-              Additional document requests below are managed independently.
+              {tr("This customer has not submitted a driver's license. Additional document requests below are managed independently.")}
             </p>
           </CardContent>
         </Card>
@@ -291,7 +294,7 @@ function CustomerDetail({ userId }: { userId: string }) {
     }
     return (
       <ErrorState
-        title="Could not load customer"
+        title={tr("Could not load customer")}
         message={(detailQuery.error as Error).message}
         onRetry={() => detailQuery.refetch()}
       />
@@ -305,12 +308,12 @@ function CustomerDetail({ userId }: { userId: string }) {
     !c.licenseExpired;
 
   const rows: { label: string; value: string | null; alert?: boolean }[] = [
-    { label: "Name", value: c.name },
-    { label: "Email", value: c.email },
-    { label: "Date of birth", value: fmtDate(c.dateOfBirth) },
-    { label: "License number", value: c.licenseNumber },
+    { label: tr("Name"), value: c.name },
+    { label: tr("Email"), value: c.email },
+    { label: tr("Date of birth"), value: fmtDate(c.dateOfBirth) },
+    { label: tr("License number"), value: c.licenseNumber },
     {
-      label: "License expiry",
+      label: tr("License expiry"),
       value: fmtDate(c.licenseExpiry),
       alert: c.licenseExpired,
     },
@@ -329,27 +332,26 @@ function CustomerDetail({ userId }: { userId: string }) {
             <p className="mt-0.5 text-sm text-muted-foreground">{c.email}</p>
           </div>
           <span className="text-xs text-muted-foreground">
-            Submitted {fmtDate(c.createdAt)}
+            {tr("Submitted")}{" "}{fmtDate(c.createdAt)}
           </span>
         </div>
 
         {/* Expired-license warning */}
         {c.licenseExpired ? (
           <div className="rounded-[var(--radius-sm)] border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700">
-            This driver&apos;s license is expired — it cannot be verified. Ask
-            the customer to submit a valid license.
+            {tr("This driver's license is expired — it cannot be verified. Ask the customer to submit a valid license.")}
           </div>
         ) : null}
 
         {/* Details */}
         <section>
           <h3 className="text-sm font-semibold text-foreground">
-            Identity &amp; license
+            {tr("Identity & license")}
           </h3>
           <dl className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2">
             {rows.map((row) => (
               <div key={row.label} className="space-y-0.5">
-                <dt className="text-xs text-muted-foreground">{row.label}</dt>
+                <dt className="text-xs text-muted-foreground">{tr(row.label)}</dt>
                 <dd
                   className={cn(
                     "text-sm",
@@ -366,7 +368,7 @@ function CustomerDetail({ userId }: { userId: string }) {
         {/* Documents */}
         <section>
           <h3 className="text-sm font-semibold text-foreground">
-            Photos{" "}
+            {tr("Photos")}{" "}
             <span className="font-normal text-muted-foreground">
               ({c.documents.length})
             </span>
@@ -374,7 +376,7 @@ function CustomerDetail({ userId }: { userId: string }) {
           <div className="mt-3">
             {c.documents.length === 0 ? (
               <p className="rounded-[var(--radius-sm)] border border-dashed border-border bg-muted/40 px-3 py-4 text-sm text-muted-foreground">
-                No photos were uploaded yet.
+                {tr("No photos were uploaded yet.")}
               </p>
             ) : (
               <ul className="divide-y divide-border rounded-[var(--radius-sm)] border border-border">
@@ -391,7 +393,7 @@ function CustomerDetail({ userId }: { userId: string }) {
                           {doc.filename}
                         </p>
                         <p className="mt-0.5 text-xs text-muted-foreground">
-                          {DOC_TYPE_LABELS[doc.type] ?? doc.type} ·{" "}
+                          {tr(DOC_TYPE_LABELS[doc.type] ?? doc.type)} ·{" "}
                           {fmtDate(doc.uploadedAt)}
                         </p>
                       </div>
@@ -412,7 +414,7 @@ function CustomerDetail({ userId }: { userId: string }) {
                           })
                         }
                       >
-                        {loading ? "Opening…" : "View"}
+                        {loading ? tr("Opening…") : tr("View")}
                       </Button>
                     </li>
                   );
@@ -430,7 +432,7 @@ function CustomerDetail({ userId }: { userId: string }) {
         {/* Prior rejection reason */}
         {c.status === "rejected" && c.rejectionReason ? (
           <div className="rounded-[var(--radius-sm)] border border-red-200 bg-red-50 px-3.5 py-3">
-            <p className="text-xs font-medium text-red-800">Rejection reason</p>
+            <p className="text-xs font-medium text-red-800">{tr("Rejection reason")}</p>
             <p className="mt-0.5 text-sm text-red-700">{c.rejectionReason}</p>
           </div>
         ) : null}
@@ -445,7 +447,7 @@ function CustomerDetail({ userId }: { userId: string }) {
                     onClick={() => verify.mutate()}
                     disabled={busy || !licenseReady}
                   >
-                    {verify.isPending ? "Verifying…" : "Verify customer"}
+                    {verify.isPending ? tr("Verifying…") : tr("Verify customer")}
                   </Button>
                   <Button
                     variant="outline"
@@ -455,22 +457,21 @@ function CustomerDetail({ userId }: { userId: string }) {
                     }}
                     disabled={busy}
                   >
-                    Reject…
+                    {tr("Reject…")}
                   </Button>
                 </div>
               ) : (
                 <div className="space-y-2 rounded-[var(--radius-sm)] border border-border bg-muted/40 p-3.5">
                   <div className="space-y-1.5">
-                    <Label htmlFor="reject-reason">Reason for rejection</Label>
+                    <Label htmlFor="reject-reason">{tr("Reason for rejection")}</Label>
                     <Textarea
                       id="reject-reason"
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
-                      placeholder="Explain what is missing or invalid (blurry photo, name mismatch, expired license…) so the customer can fix and re-submit."
+                      placeholder={tr("Explain what is missing or invalid (blurry photo, name mismatch, expired license…) so the customer can fix and re-submit.")}
                     />
                     <p className="text-xs text-muted-foreground">
-                      This reason is shown to the customer. A reason is
-                      required.
+                      {tr("This reason is shown to the customer. A reason is required.")}
                     </p>
                   </div>
                   <div className="flex gap-2">
@@ -486,7 +487,7 @@ function CustomerDetail({ userId }: { userId: string }) {
                         })
                       }
                     >
-                      {reject.isPending ? "Rejecting…" : "Confirm rejection"}
+                      {reject.isPending ? tr("Rejecting…") : tr("Confirm rejection")}
                     </Button>
                     <Button
                       variant="ghost"
@@ -497,7 +498,7 @@ function CustomerDetail({ userId }: { userId: string }) {
                         reject.reset();
                       }}
                     >
-                      Cancel
+                      {tr("Cancel")}
                     </Button>
                   </div>
                 </div>
@@ -510,8 +511,7 @@ function CustomerDetail({ userId }: { userId: string }) {
               ) : null}
               {!licenseReady && (
                 <p className="text-xs text-muted-foreground">
-                  The customer must supply a valid license number, expiration
-                  date and date of birth before license verification.
+                  {tr("The customer must supply a valid license number, expiration date and date of birth before license verification.")}
                 </p>
               )}
               {reject.isError ? (
@@ -522,10 +522,10 @@ function CustomerDetail({ userId }: { userId: string }) {
             </div>
           ) : (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>This customer is</span>
+              <span>{tr("This customer is")}</span>
               <StatusBadge status={c.status} />
               <span>
-                — rental eligibility is checked again for each booking.
+                {tr("— rental eligibility is checked again for each booking.")}
               </span>
             </div>
           )}

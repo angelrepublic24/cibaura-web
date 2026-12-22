@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useUploadAgencyDocument } from "@/modules/agencies/hooks/agencies.hook";
 import type { AgencyDocument, AgencyDocumentType } from "@/modules/agencies/types/agencies.types";
 import { getErrorMessage } from "@/shared/api/errors";
@@ -56,6 +57,7 @@ export function AgencyDocumentUploader({
   existing: AgencyDocument[];
   idPrefix?: string;
 }) {
+  const tr = useTranslate();
   // The hook refreshes the document list it writes to.
   const upload = useUploadAgencyDocument();
 
@@ -82,9 +84,9 @@ export function AgencyDocumentUploader({
             <div className="flex items-center justify-between gap-2">
               <Label htmlFor={`${idPrefix}-${type}`}>{label}</Label>
               {current ? (
-                <Badge variant="success">Uploaded</Badge>
+                <Badge variant="success">{tr("Uploaded")}</Badge>
               ) : (
-                <Badge variant="secondary">Required</Badge>
+                <Badge variant="secondary">{tr("Required")}</Badge>
               )}
             </div>
             <p className="text-xs text-muted-foreground">{hint}</p>
@@ -97,10 +99,10 @@ export function AgencyDocumentUploader({
               className={FILE_INPUT_CLASS}
             />
             {uploadingThis ? (
-              <p className="text-xs text-muted-foreground">Uploading…</p>
+              <p className="text-xs text-muted-foreground">{tr("Uploading…")}</p>
             ) : current ? (
               <p className="text-xs text-muted-foreground">
-                Current: {current.filename}. Pick a new file to replace it.
+                {tr("Current:")}{" "}{current.filename}{tr(". Pick a new file to replace it.")}
               </p>
             ) : null}
             {errorThis ? (

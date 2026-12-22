@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -39,6 +40,7 @@ function filterLabel(status: StatusFilter): string {
 }
 
 export default function AdminClaimsPage() {
+  const tr = useTranslate();
   const [status, setStatus] = useState<StatusFilter>("under_review");
   const [page, setPage] = useState(1);
 
@@ -52,18 +54,15 @@ export default function AdminClaimsPage() {
     <RoleGuard allow={["platform_admin"]}>
       <div>
         <div>
-          <h1 className="font-display text-2xl text-foreground">Damage claims</h1>
+          <h1 className="font-display text-2xl text-foreground">{tr("Damage claims")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Hosts file claims against the security deposit after a return.
-            When the customer rejects or does not answer, the claim lands
-            here for a decision: approve an amount (captured from the held
-            deposit) or reject it.
+            {tr("Hosts file claims against the security deposit after a return. When the customer rejects or does not answer, the claim lands here for a decision: approve an amount (captured from the held deposit) or reject it.")}
           </p>
         </div>
 
         <div
           role="tablist"
-          aria-label="Claim status"
+          aria-label={tr("Claim status")}
           className="mt-6 inline-flex flex-wrap overflow-hidden rounded-md border border-border"
         >
           {FILTERS.map((s, i) => (
@@ -98,24 +97,24 @@ export default function AdminClaimsPage() {
             </div>
           ) : list.isError ? (
             <ErrorState
-              title="Could not load claims"
+              title={tr("Could not load claims")}
               message={getErrorMessage(list.error, "Please try again.")}
               onRetry={() => list.refetch()}
             />
           ) : rows.length === 0 ? (
             <EmptyState
-              title={status ? `No ${filterLabel(status).toLowerCase()} claims` : "No claims"}
+              title={status ? tr("No {0} claims", filterLabel(status).toLowerCase()) : tr("No claims")}
               description={
                 status === "under_review"
-                  ? "Nothing waits for a decision right now."
-                  : "Nothing to show for this status."
+                  ? tr("Nothing waits for a decision right now.")
+                  : tr("Nothing to show for this status.")
               }
               className="py-12"
             />
           ) : (
             <>
               <p className="mb-3 text-sm text-muted-foreground">
-                {total} claim{total === 1 ? "" : "s"}
+                {total}{" "}{tr("claim")}{total === 1 ? "" : "s"}
               </p>
               <Card className="overflow-hidden">
                 <div className="overflow-x-auto">
@@ -127,15 +126,15 @@ export default function AdminClaimsPage() {
                   >
                     <thead>
                       <tr className="border-b border-border text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                        <th className="px-4 py-3 font-medium">Host</th>
-                        <th className="px-4 py-3 font-medium">Customer</th>
-                        <th className="px-4 py-3 text-right font-medium">Requested</th>
-                        <th className="px-4 py-3 font-medium">Deposit</th>
-                        <th className="px-4 py-3 font-medium">Status</th>
-                        <th className="px-4 py-3 font-medium">Respond by</th>
-                        <th className="px-4 py-3 font-medium">Filed</th>
+                        <th className="px-4 py-3 font-medium">{tr("Host")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Customer")}</th>
+                        <th className="px-4 py-3 text-right font-medium">{tr("Requested")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Deposit")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Status")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Respond by")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Filed")}</th>
                         <th className="px-4 py-3 font-medium">
-                          <span className="sr-only">Open</span>
+                          <span className="sr-only">{tr("Open")}</span>
                         </th>
                       </tr>
                     </thead>
@@ -151,7 +150,7 @@ export default function AdminClaimsPage() {
               {pageCount > 1 ? (
                 <div className="mt-6 flex items-center justify-between">
                   <p className="text-sm text-muted-foreground">
-                    Page {page} of {pageCount}
+                    {tr("Page")}{" "}{page}{" "}{tr("of")}{" "}{pageCount}
                   </p>
                   <div className="flex gap-2">
                     <Button
@@ -160,7 +159,7 @@ export default function AdminClaimsPage() {
                       disabled={page <= 1 || list.isFetching}
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                     >
-                      Previous
+                      {tr("Previous")}
                     </Button>
                     <Button
                       variant="outline"
@@ -168,7 +167,7 @@ export default function AdminClaimsPage() {
                       disabled={page >= pageCount || list.isFetching}
                       onClick={() => setPage((p) => p + 1)}
                     >
-                      Next
+                      {tr("Next")}
                     </Button>
                   </div>
                 </div>
@@ -182,6 +181,7 @@ export default function AdminClaimsPage() {
 }
 
 function ClaimRow({ claim: c }: { claim: ClaimAdminDto }) {
+  const tr = useTranslate();
   const currency = claimCurrency(c.deposit);
   return (
     <tr className="align-top transition-colors hover:bg-muted/40">
@@ -199,24 +199,24 @@ function ClaimRow({ claim: c }: { claim: ClaimAdminDto }) {
             </p>
           </div>
         ) : (
-          <span className="text-xs text-muted-foreground">No deposit</span>
+          <span className="text-xs text-muted-foreground">{tr("No deposit")}</span>
         )}
       </td>
       <td className="px-4 py-3">
         <ClaimStatusBadge status={c.status} />
       </td>
       <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
-        {formatDateTime(c.respondBy)}
+        {formatDateTime(c.respondBy, tr.language)}
       </td>
       <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
-        {formatDateTime(c.createdAt)}
+        {formatDateTime(c.createdAt, tr.language)}
       </td>
       <td className="whitespace-nowrap px-4 py-3 text-right">
         <Link
           href={`/admin/claims/${c.id}`}
           className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
         >
-          Review
+          {tr("Review")}
           <ChevronRight className="h-4 w-4" />
         </Link>
       </td>

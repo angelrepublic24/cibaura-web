@@ -1,3 +1,4 @@
+import { translationHooks } from "./helpers/translation-fixture.mjs";
 /** Agency status gate: what each verification state actually renders.
  * Transpile the real components; isolate their UI, data and router deps.
  * Run: node scripts/agency-status-smoke.mjs
@@ -45,7 +46,11 @@ const mocks = {
   default: (props) => React.createElement("a", props), // next/link
   usePathname: () => "/agency",
   // data
+  useRouter: () => ({ push() {} }),
+  useMenuText: () => (label) => label,
   useMe: () => ({}),
+  useLogout: () => () => undefined,
+  ACCOUNT_SETTINGS_PATH: "/account/settings/profile",
   useAuthStore: (select) => select(authState),
   useAgencySession: () => session,
   useQuery: ({ queryKey }) => queryResult(queryKey),
@@ -70,6 +75,7 @@ const mocks = {
   },
   AGENCY_SIGNUP_PATH: "/become-agency",
   HOST_SIGNUP_PATH: "/become-host",
+  HOST_SIGNUP_LABEL: "Become a host",
   agencyDocumentTypeLabel: (type) => type,
   formatUploadedDate: () => "12 Mar 2026",
   formatDateTime: () => "12 Mar 2026, 10:00",
@@ -106,8 +112,10 @@ function load(file, extraExport = "") {
   runInNewContext(outputText, {
     exports,
     require: (name) => {
+      if (name === "@/shared/i18n/use-translate") return translationHooks;
       if (name === "react" || name === "react/jsx-runtime")
         return require(name);
+      if (name === "next/image") return { default: () => null };
       return new Proxy({}, { get: (_t, key) => mocks[key] ?? stub });
     },
   });
@@ -258,6 +266,58 @@ for (const roles of [["customer"], ["agency_owner"], ["agency_staff"]]) {
     `the logo must reach the storefront for ${roles.join("+")}`,
   );
 }
+
+// ── Public applications: both paths stay discoverable and return after auth.
+const { SiteFooterNav } = load("src/shared/components/site-footer-nav.tsx");
+const { SignupLanding, SignupApplication } = load(
+  "src/modules/agencies/components/signup-page.tsx",
+);
+Object.assign(mocks, {
+  SignupLanding,
+  SignupApplication,
+  HostWizard: marker("HOST-WIZARD"),
+  ApplyForm: marker("AGENCY-FORM:", (p) => (p.alreadyApplied ? "resume" : "start")),
+});
+const HostPage = load("src/app/become-host/page.tsx").default;
+const AgencyPage = load("src/app/become-agency/page.tsx").default;
+const originalPathname = mocks.usePathname;
+for (const [path, Page, form] of [
+  ["/become-host", HostPage, "HOST-WIZARD"],
+  ["/become-agency", AgencyPage, "AGENCY-FORM:start"],
+]) {
+  mocks.usePathname = () => path;
+  authState = { status: "guest", user: null, hasRole: () => false };
+  const header = render(SiteHeader, {});
+  const footer = render(SiteFooterNav, {});
+  const landing = render(Page, {});
+  for (const markup of [header, footer, landing]) {
+    assert.match(markup, /href="\/become-host"/);
+    assert.match(markup, /href="\/become-agency"/);
+  }
+  for (const markup of [header, landing]) {
+    assert.ok(markup.includes(`href="/auth/register?next=${path}"`));
+    assert.ok(markup.includes(`href="/auth/login?next=${path}"`));
+  }
+  assert.match(footer, /href="\/cars\/all"/);
+  assert.match(footer, /href="\/agencies"/);
+  assert.doesNotMatch(footer, /Cars in /);
+  authState = { status: "authenticated", user: { id: "customer" }, hasRole: () => false };
+  assert.ok(render(Page, {}).includes(form));
+}
+authState = { status: "authenticated", user: { id: "owner" }, hasRole: () => true };
+assert.doesNotMatch(render(SiteHeader, {}), /href="\/become-/);
+assert.doesNotMatch(render(SiteFooterNav, {}), /href="\/become-/);
+session = { data: { agency: agency("pending") } };
+assert.match(render(AgencyPage, {}), /AGENCY-FORM:resume/);
+session = { data: { agency: agency("pending", { kind: "individual" }) } };
+assert.match(render(AgencyPage, {}), /Continue as a host/);
+assert.doesNotMatch(render(AgencyPage, {}), /AGENCY-FORM/);
+assert.match(render(HostPage, {}), /HOST-WIZARD/);
+session = { data: { agency: agency("suspended") } };
+for (const Page of [HostPage, AgencyPage]) {
+  assert.match(render(Page, {}), /REVOKED:suspended/);
+}
+mocks.usePathname = originalPathname;
 
 // ── Host wizard: the first-car step waits for verification ──────────────────
 

@@ -1,10 +1,12 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import Link from "next/link";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import { Search, UserCircle } from "lucide-react";
+import { SearchFilters } from "@/shared/components/search-filters";
+import { UserCircle } from "lucide-react";
 import {
   useAdminUsers,
   useSetUserStatus,
@@ -17,9 +19,6 @@ import { EmptyState, ErrorState } from "@/shared/components/states";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
-import { Select } from "@/shared/components/ui/select";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 /**
@@ -64,20 +63,29 @@ function fmtDate(iso: string): string {
 }
 
 function UserStatusBadge({ status }: { status: string }) {
-  if (status === "active") return <Badge variant="success">Active</Badge>;
+  const tr = useTranslate();
+  if (status === "active") return <Badge variant="success">{tr("Active")}</Badge>;
   if (status === "suspended")
-    return <Badge variant="destructive">Suspended</Badge>;
-  if (status === "deleted") return <Badge variant="secondary">Deleted</Badge>;
+    return <Badge variant="destructive">{tr("Suspended")}</Badge>;
+  if (status === "deleted") return <Badge variant="secondary">{tr("Deleted")}</Badge>;
   return <Badge variant="secondary">{status}</Badge>;
 }
 
 export default function AdminUsersPage() {
+  const tr = useTranslate();
   const [search, setSearch] = useState("");
   const [q, setQ] = useState("");
   const [role, setRole] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
 
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setQ(search.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(id);
+  }, [search]);
   const query = { q, role, status, page, pageSize: PAGE_SIZE };
   const listQuery = useAdminUsers(query);
 
@@ -89,79 +97,35 @@ export default function AdminUsersPage() {
     <RoleGuard allow={["platform_admin"]}>
       <div>
         <div>
-          <h1 className="font-display text-2xl text-foreground">Users</h1>
+          <h1 className="font-display text-2xl text-foreground">{tr("Users")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Every account on the platform. Suspending signs the person out
-            everywhere and blocks new logins until reactivated.
+            {tr("Every account on the platform. Suspending signs the person out everywhere and blocks new logins until reactivated.")}
           </p>
         </div>
 
-        {/* Filters */}
-        <form
-          className="mt-6 flex flex-wrap items-end gap-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setQ(search.trim());
-            setPage(1);
-          }}
-        >
-          <div className="w-72 space-y-1.5">
-            <Label htmlFor="user-search" className="text-xs">
-              Search
-            </Label>
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                id="user-search"
-                className="pl-9"
-                placeholder="Email or name"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-          </div>
-          <div className="w-44 space-y-1.5">
-            <Label htmlFor="user-role" className="text-xs">
-              Role
-            </Label>
-            <Select
-              id="user-role"
-              value={role}
-              onChange={(e) => {
-                setRole(e.target.value);
-                setPage(1);
-              }}
-            >
-              {ROLE_FILTERS.map((r) => (
-                <option key={r.value || "all"} value={r.value}>
-                  {r.label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="w-44 space-y-1.5">
-            <Label htmlFor="user-status" className="text-xs">
-              Status
-            </Label>
-            <Select
-              id="user-status"
-              value={status}
-              onChange={(e) => {
-                setStatus(e.target.value);
-                setPage(1);
-              }}
-            >
-              {STATUS_FILTERS.map((s) => (
-                <option key={s.value || "all"} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <Button type="submit" variant="outline">
-            Search
-          </Button>
-        </form>
+        <div className="mt-6">
+          <SearchFilters
+            label={tr("Search users")}
+            title={tr("User filters")}
+            search={search}
+            onSearch={setSearch}
+            placeholder={tr("Search name or email")}
+            filters={{ role, status }}
+            fields={[
+              { key: "role", label: tr("Role"), options: ROLE_FILTERS.slice(1) },
+              {
+                key: "status",
+                label: tr("Status"),
+                options: STATUS_FILTERS.slice(1),
+              },
+            ]}
+            onApply={(values) => {
+              setRole(values.role ?? "");
+              setStatus(values.status ?? "");
+              setPage(1);
+            }}
+          />
+        </div>
 
         <div className="mt-6">
           {listQuery.isLoading ? (
@@ -172,20 +136,20 @@ export default function AdminUsersPage() {
             </div>
           ) : listQuery.isError ? (
             <ErrorState
-              title="Could not load users"
+              title={tr("Could not load users")}
               message={listQuery.error.message}
               onRetry={() => listQuery.refetch()}
             />
           ) : rows.length === 0 ? (
             <EmptyState
-              title="No users match"
-              description="Try a different search or clear the filters."
+              title={tr("No users match")}
+              description={tr("Try a different search or clear the filters.")}
               className="py-12"
             />
           ) : (
             <>
               <p className="mb-3 text-sm text-muted-foreground">
-                {total} user{total === 1 ? "" : "s"}
+                {total}{" "}{tr("user")}{total === 1 ? "" : "s"}
               </p>
               <Card className="overflow-hidden">
                 <div className="overflow-x-auto">
@@ -197,12 +161,12 @@ export default function AdminUsersPage() {
                   >
                     <thead>
                       <tr className="border-b border-border text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                        <th className="px-4 py-3 font-medium">User</th>
+                        <th className="px-4 py-3 font-medium">{tr("User")}</th>
                         <th className="px-4 py-3 font-medium">Roles</th>
-                        <th className="px-4 py-3 font-medium">Status</th>
-                        <th className="px-4 py-3 font-medium">Joined</th>
+                        <th className="px-4 py-3 font-medium">{tr("Status")}</th>
+                        <th className="px-4 py-3 font-medium">{tr("Joined")}</th>
                         <th className="px-4 py-3 font-medium">
-                          <span className="sr-only">Actions</span>
+                          <span className="sr-only">{tr("Actions")}</span>
                         </th>
                       </tr>
                     </thead>
@@ -218,7 +182,7 @@ export default function AdminUsersPage() {
               {pageCount > 1 ? (
                 <div className="mt-6 flex items-center justify-between">
                   <p className="text-sm text-muted-foreground">
-                    Page {page} of {pageCount}
+                    {tr("Page")}{" "}{page}{" "}{tr("of")}{" "}{pageCount}
                   </p>
                   <div className="flex gap-2">
                     <Button
@@ -227,7 +191,7 @@ export default function AdminUsersPage() {
                       disabled={page <= 1 || listQuery.isFetching}
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                     >
-                      Previous
+                      {tr("Previous")}
                     </Button>
                     <Button
                       variant="outline"
@@ -235,7 +199,7 @@ export default function AdminUsersPage() {
                       disabled={page >= pageCount || listQuery.isFetching}
                       onClick={() => setPage((p) => p + 1)}
                     >
-                      Next
+                      {tr("Next")}
                     </Button>
                   </div>
                 </div>
@@ -249,6 +213,7 @@ export default function AdminUsersPage() {
 }
 
 function UserRow({ user: u }: { user: AdminUser }) {
+  const tr = useTranslate();
   const me = useAuthStore((s) => s.user);
   // The hook refreshes the directory; suspending also revokes every session
   // the user holds, which the server does.
@@ -271,11 +236,13 @@ function UserRow({ user: u }: { user: AdminUser }) {
             <p className="truncate font-medium text-foreground">
               {u.name}
               {isSelf ? (
-                <span className="ml-1.5 text-xs text-muted-foreground">(you)</span>
+                <span className="ml-1.5 text-xs text-muted-foreground">
+                  {tr("(you)")}
+                </span>
               ) : null}
               {u.isGuest ? (
                 <span className="ml-1.5 text-xs text-muted-foreground">
-                  · guest
+                  {tr("· guest")}
                 </span>
               ) : null}
             </p>
@@ -290,7 +257,7 @@ function UserRow({ user: u }: { user: AdminUser }) {
         <div className="flex flex-wrap gap-1">
           {u.roles.map((r) => (
             <Badge key={r} variant="secondary">
-              {ROLE_LABELS[r] ?? r}
+              {tr(ROLE_LABELS[r] ?? r)}
             </Badge>
           ))}
         </div>
@@ -302,7 +269,14 @@ function UserRow({ user: u }: { user: AdminUser }) {
         {fmtDate(u.createdAt)}
       </td>
       <td className="whitespace-nowrap px-4 py-3 text-right">
-        {u.roles.includes("customer") && <Link className="mr-3 inline-flex min-h-10 items-center text-sm text-primary underline" href={`/admin/verification?customerId=${encodeURIComponent(u.id)}`}>Review documents</Link>}
+        {u.roles.includes("customer") && (
+          <Link
+            className="mr-3 inline-flex min-h-10 items-center text-sm text-primary underline"
+            href={`/admin/verification?customerId=${encodeURIComponent(u.id)}`}
+          >
+            {tr("Review documents")}
+          </Link>
+        )}
         {canSuspend ? (
           <Button
             size="sm"
@@ -310,28 +284,32 @@ function UserRow({ user: u }: { user: AdminUser }) {
             className="text-destructive hover:text-destructive"
             onClick={() => setAction("suspend")}
           >
-            Suspend
+            {tr("Suspend")}
           </Button>
         ) : canReactivate ? (
-          <Button size="sm" variant="outline" onClick={() => setAction("reactivate")}>
-            Reactivate
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setAction("reactivate")}
+          >
+            {tr("Reactivate")}
           </Button>
         ) : null}
 
         <ReasonDialog
           open={action === "suspend"}
           onClose={() => setAction(null)}
-          title={`Suspend ${u.name}?`}
-          description="They are signed out everywhere immediately and cannot sign in again until reactivated. Their bookings are not changed."
+          title={tr("Suspend {0}?", u.name)}
+          description={tr("They are signed out everywhere immediately and cannot sign in again until reactivated. Their bookings are not changed.")}
           field={{
-            label: "Reason",
-            placeholder: "Internal note, e.g. chargeback fraud under review",
-            hint: "Kept for the audit trail.",
+            label: tr("Reason"),
+            placeholder: tr("Internal note, e.g. chargeback fraud under review"),
+            hint: tr("Kept for the audit trail."),
             minLength: 2,
             maxLength: 300,
             optional: true,
           }}
-          confirmLabel="Suspend account"
+          confirmLabel={tr("Suspend account")}
           destructive
           onConfirm={async (value) => {
             await setStatus.mutateAsync({ status: "suspended", reason: value });
@@ -340,16 +318,16 @@ function UserRow({ user: u }: { user: AdminUser }) {
         <ReasonDialog
           open={action === "reactivate"}
           onClose={() => setAction(null)}
-          title={`Reactivate ${u.name}?`}
-          description="They can sign in again right away."
+          title={tr("Reactivate {0}?", u.name)}
+          description={tr("They can sign in again right away.")}
           field={{
-            label: "Note",
-            placeholder: "e.g. Dispute resolved",
+            label: tr("Note"),
+            placeholder: tr("e.g. Dispute resolved"),
             minLength: 2,
             maxLength: 300,
             optional: true,
           }}
-          confirmLabel="Reactivate account"
+          confirmLabel={tr("Reactivate account")}
           onConfirm={async (value) => {
             await setStatus.mutateAsync({ status: "active", reason: value });
           }}

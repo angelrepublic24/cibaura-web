@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 
 import {
@@ -37,6 +38,7 @@ import { formatPct } from "@/shared/utils/money";
  * were quoted at, so editing here never re-prices an existing one.
  */
 export default function AdminGeoPage() {
+  const tr = useTranslate();
   const countriesQuery = useAdminCountries();
   const citiesQuery = useAdminCities();
   // Only to name the fallback a country with no rate of its own inherits.
@@ -64,27 +66,26 @@ export default function AdminGeoPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Geo</h1>
+      <h1 className="text-2xl font-bold">{tr("Geo")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        The country → city hierarchy that scopes search. Add the cities your
-        agencies operate in; the URL slug is generated from the name.
+        {tr("The country → city hierarchy that scopes search. Add the cities your agencies operate in; the URL slug is generated from the name.")}
       </p>
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         <Card>
           <CardContent className="p-4">
-            <h2 className="font-semibold">Countries</h2>
+            <h2 className="font-semibold">{tr("Countries")}</h2>
             <div className="mt-3">
               {countriesQuery.isLoading ? (
-                <LoadingState label="Loading countries…" className="py-6" />
+                <LoadingState label={tr("Loading countries…")} className="py-6" />
               ) : countriesQuery.isError ? (
                 <ErrorState
-                  title="Could not load countries"
+                  title={tr("Could not load countries")}
                   message={countriesQuery.error.message}
                   onRetry={() => countriesQuery.refetch()}
                 />
               ) : countries.length === 0 ? (
-                <EmptyState title="No countries seeded" className="py-6" />
+                <EmptyState title={tr("No countries seeded")} className="py-6" />
               ) : (
                 <ul className="divide-y divide-border rounded-lg border border-border">
                   {countries.map((c) => (
@@ -102,7 +103,7 @@ export default function AdminGeoPage() {
 
         <Card>
           <CardContent className="p-4">
-            <h2 className="font-semibold">Cities</h2>
+            <h2 className="font-semibold">{tr("Cities")}</h2>
 
             {/* Add-city form */}
             <form
@@ -115,7 +116,7 @@ export default function AdminGeoPage() {
               <div className="grid gap-2 sm:grid-cols-[1fr_1.4fr_auto] sm:items-end">
                 <div className="space-y-1">
                   <Label htmlFor="new-city-country" className="text-xs">
-                    Country
+                    {tr("Country")}
                   </Label>
                   <Select
                     id="new-city-country"
@@ -132,17 +133,17 @@ export default function AdminGeoPage() {
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="new-city-name" className="text-xs">
-                    City name
+                    {tr("City name")}
                   </Label>
                   <Input
                     id="new-city-name"
-                    placeholder="e.g. Mao"
+                    placeholder={tr("e.g. Mao")}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                   />
                 </div>
                 <Button type="submit" disabled={!canCreate || createCity.isPending}>
-                  {createCity.isPending ? "Adding…" : "Add city"}
+                  {createCity.isPending ? tr("Adding…") : tr("Add city")}
                 </Button>
               </div>
               {createCity.error ? (
@@ -154,15 +155,15 @@ export default function AdminGeoPage() {
 
             <div className="mt-3">
               {citiesQuery.isLoading ? (
-                <LoadingState label="Loading cities…" className="py-6" />
+                <LoadingState label={tr("Loading cities…")} className="py-6" />
               ) : citiesQuery.isError ? (
                 <ErrorState
-                  title="Could not load cities"
+                  title={tr("Could not load cities")}
                   message={citiesQuery.error.message}
                   onRetry={() => citiesQuery.refetch()}
                 />
               ) : (citiesQuery.data?.length ?? 0) === 0 ? (
-                <EmptyState title="No cities yet — add one above" className="py-6" />
+                <EmptyState title={tr("No cities yet — add one above")} className="py-6" />
               ) : (
                 <ul className="divide-y divide-border rounded-lg border border-border">
                   {(citiesQuery.data ?? []).map((c) => (
@@ -201,6 +202,7 @@ function CountryTaxRow({
   country: Country;
   platformRatePct: number | undefined;
 }) {
+  const tr = useTranslate();
   const stored = country.taxRatePct === null ? "" : String(country.taxRatePct);
   // The box is the admin's DRAFT, seeded once and re-seeded only from a save
   // — a background refetch must not overwrite a rate being typed.
@@ -257,13 +259,13 @@ function CountryTaxRow({
         </span>
         <div className="flex items-center gap-1.5">
           <Label htmlFor={`tax-${country.id}`} className="sr-only">
-            {country.name} tax rate
+            {country.name}{" "}{tr("tax rate")}
           </Label>
           <Input
             id={`tax-${country.id}`}
             className="h-8 w-24"
             inputMode="decimal"
-            placeholder="Platform"
+            placeholder={tr("Platform")}
             aria-invalid={!!invalid}
             value={rate}
             onChange={(e) => setRate(e.target.value)}
@@ -276,7 +278,7 @@ function CountryTaxRow({
             disabled={!dirty || save.isPending}
             onClick={submit}
           >
-            {save.isPending ? "Saving…" : "Save"}
+            {save.isPending ? tr("Saving…") : tr("Save")}
           </Button>
         </div>
       </div>
@@ -289,8 +291,8 @@ function CountryTaxRow({
       ) : (
         <p className="text-xs text-muted-foreground">
           {country.taxRatePct === null
-            ? `No rate of its own — charging the platform rate${fallback}.`
-            : `Clear the box to go back to the platform rate${fallback}.`}
+            ? tr("No rate of its own — charging the platform rate{0}.", fallback)
+            : tr("Clear the box to go back to the platform rate{0}.", fallback)}
         </p>
       )}
     </li>

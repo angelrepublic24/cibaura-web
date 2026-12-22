@@ -1,3 +1,4 @@
+import { Localized } from "@/shared/i18n/localized";
 import type { Metadata } from "next";
 import {
   carSearchRangeProblem,
@@ -129,12 +130,10 @@ export default async function CarsByCityPage({ params, searchParams }: Props) {
       {!datesRequested && (
         <section className="mt-10 space-y-4">
           <h2 className="font-display text-2xl">
-            Rent a car in {location.name}
+            <Localized text={"Rent a car in"} />{" "}{location.name}
           </h2>
           <p className="text-muted-foreground">
-            Explore local agencies and private hosts, compare their cars and
-            rental conditions, then choose your dates to check availability and
-            request a booking.
+            <Localized text={"Explore local agencies and private hosts, compare their cars and rental conditions, then choose your dates to check availability and request a booking."} />
           </p>
           <ul className="grid gap-3 sm:grid-cols-2">
             {directory?.items.map((agency) => (
@@ -157,7 +156,7 @@ export default async function CarsByCityPage({ params, searchParams }: Props) {
                   : `/agencies?city=${encodeURIComponent(city)}`
               }
             >
-              Browse rental agencies in {location.name}
+              <Localized text={"Browse rental agencies in"} />{" "}{location.name}
             </Link>
           )}
         </section>

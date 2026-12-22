@@ -1,3 +1,5 @@
+import { DisplayPreferences } from "@/shared/hooks/menu-preferences";
+import { Localized } from "@/shared/i18n/localized";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -55,6 +57,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <DisplayPreferences>
         <QueryProvider>
           <SiteHeader />
           <main className="min-h-[calc(100vh-var(--header-h))]">{children}</main>
@@ -68,9 +71,7 @@ export default function RootLayout({
                 <div className="max-w-sm space-y-3">
                   <Logo onDark />
                   <p className="text-xs leading-relaxed text-cream/70">
-                    Mobility · Reservations · Rental marketplace. Rent a car
-                    from verified local agencies — prices are always computed by
-                    the server.
+                    <Localized text="Find a car for your next trip or list your own." />
                   </p>
                 </div>
                 <div className="flex flex-col gap-8 sm:flex-row sm:gap-16">
@@ -84,26 +85,26 @@ export default function RootLayout({
                   */}
                   <nav className="flex flex-col gap-2 text-sm text-cream/80">
                     <span className="text-xs font-semibold uppercase tracking-wide text-cream/50">
-                      Help &amp; legal
+                      <Localized text="Help & legal" />
                     </span>
                     <Link href={SUPPORT_PATH} className="hover:text-cream">
-                      Support
+                      <Localized text="Support" />
                     </Link>
                     <Link href="/legal/terms" className="hover:text-cream">
-                      Terms of Service
+                      <Localized text="Terms of Service" />
                     </Link>
                     <Link href="/legal/privacy" className="hover:text-cream">
-                      Privacy Policy
+                      <Localized text="Privacy Policy" />
                     </Link>
                   </nav>
                 </div>
               </div>
               <div className="mt-10 flex flex-col items-center gap-2 border-t border-cream/10 pt-6 text-xs text-cream/60 sm:flex-row sm:justify-between">
                 <span>
-                  © {new Date().getFullYear()} Cibaura. All rights reserved.
+                  © {new Date().getFullYear()} Cibaura. <Localized text="All rights reserved." />
                 </span>
                 <span>
-                  Built by{" "}
+                  <Localized text="Built by" />{" "}
                   <a
                     href="https://drts.us"
                     target="_blank"
@@ -118,6 +119,7 @@ export default function RootLayout({
           </footer>
           </MarketplaceOnly>
         </QueryProvider>
+        </DisplayPreferences>
       </body>
     </html>
   );

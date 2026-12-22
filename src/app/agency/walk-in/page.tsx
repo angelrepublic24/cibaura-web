@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useWalkInBooking } from "@/modules/agency/hooks/agency.hook";
@@ -42,6 +43,7 @@ export default function WalkInBookingPage() {
 }
 
 function WalkInForm() {
+  const tr = useTranslate();
   const router = useRouter();
 
   // Every ACTIVE car (all pages) — the picker is a plain <select>.
@@ -100,23 +102,18 @@ function WalkInForm() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="font-display text-2xl text-foreground">Walk-in sale</h1>
+      <h1 className="font-display text-2xl text-foreground">{tr("Walk-in sale")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Book a car at the counter for a customer who doesn&apos;t have a Cibaura
-        account — enter their email and details to register them on the spot. (If
-        the email already belongs to a registered account, that customer books
-        from their own account instead.) This is an offline sale — you collect
-        payment and check the license yourself; the car is reserved so the app
-        can&apos;t double-book it.
+        {tr("Book a car at the counter for a customer who doesn't have a Cibaura account — enter their email and details to register them on the spot. (If the email already belongs to a registered account, that customer books from their own account instead.) This is an offline sale — you collect payment and check the license yourself; the car is reserved so the app can't double-book it.")}
       </p>
 
       <Card className="mt-5">
         <CardHeader>
-          <CardTitle className="text-base">Customer</CardTitle>
+          <CardTitle className="text-base">{tr("Customer")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="wi-email">Email</Label>
+            <Label htmlFor="wi-email">{tr("Email")}</Label>
             <Input
               id="wi-email"
               type="email"
@@ -125,16 +122,13 @@ function WalkInForm() {
               onChange={(e) => setCustomerEmail(e.target.value)}
             />
             <p className="text-xs text-muted-foreground">
-              Not a login. If this email already belongs to a registered
-              account, that customer books from their own account; a previous
-              counter guest is reused, otherwise a new one is created from the
-              name &amp; phone below.
+              {tr("Not a login. If this email already belongs to a registered account, that customer books from their own account; a previous counter guest is reused, otherwise a new one is created from the name & phone below.")}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="wi-name">Full name</Label>
+              <Label htmlFor="wi-name">{tr("Full name")}</Label>
               <Input
                 id="wi-name"
                 placeholder="Juan Pérez"
@@ -144,7 +138,7 @@ function WalkInForm() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="wi-phone">Phone</Label>
+              <Label htmlFor="wi-phone">{tr("Phone")}</Label>
               <Input
                 id="wi-phone"
                 type="tel"
@@ -160,11 +154,11 @@ function WalkInForm() {
 
       <Card className="mt-4">
         <CardHeader>
-          <CardTitle className="text-base">Reservation details</CardTitle>
+          <CardTitle className="text-base">{tr("Reservation details")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="wi-car">Car</Label>
+            <Label htmlFor="wi-car">{tr("Car")}</Label>
             <Select
               id="wi-car"
               value={carId}
@@ -173,12 +167,12 @@ function WalkInForm() {
             >
               <option value="">
                 {fleet.isLoading
-                  ? "Loading cars…"
+                  ? tr("Loading cars…")
                   : fleet.isError
-                    ? "Could not load your fleet"
+                    ? tr("Could not load your fleet")
                     : cars.length === 0
-                      ? "No active cars"
-                      : "Select a car"}
+                      ? tr("No active cars")
+                      : tr("Select a car")}
               </option>
               {cars.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -191,7 +185,7 @@ function WalkInForm() {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="wi-from">Pickup</Label>
+              <Label htmlFor="wi-from">{tr("Pickup")}</Label>
               <Input
                 id="wi-from"
                 type="date"
@@ -201,7 +195,7 @@ function WalkInForm() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="wi-to">Return</Label>
+              <Label htmlFor="wi-to">{tr("Return")}</Label>
               <Input
                 id="wi-to"
                 type="date"
@@ -218,22 +212,22 @@ function WalkInForm() {
               checked={deliver}
               onChange={(e) => setDeliver(e.target.checked)}
             />
-            Deliver to the customer&apos;s address (branch must offer delivery)
+            {tr("Deliver to the customer's address (branch must offer delivery)")}
           </label>
           {deliver ? (
             <div className="space-y-3">
               <div className="space-y-1.5">
-                <Label>Delivery address</Label>
+                <Label>{tr("Delivery address")}</Label>
                 <AddressAutocomplete
                   onSelect={setAddr}
                   onClear={() => setAddr(null)}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="wi-ref">Reference (optional)</Label>
+                <Label htmlFor="wi-ref">{tr("Reference (optional)")}</Label>
                 <Input
                   id="wi-ref"
-                  placeholder="e.g. blue gate, ring twice"
+                  placeholder={tr("e.g. blue gate, ring twice")}
                   value={reference}
                   maxLength={300}
                   onChange={(e) => setReference(e.target.value)}
@@ -253,7 +247,7 @@ function WalkInForm() {
             disabled={!ready || walkIn.isPending}
             onClick={submit}
           >
-            {walkIn.isPending ? "Creating booking…" : "Create booking"}
+            {walkIn.isPending ? tr("Creating booking…") : tr("Create booking")}
           </Button>
         </CardContent>
       </Card>

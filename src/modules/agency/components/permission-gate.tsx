@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { usePermission } from "@/modules/agency/hooks/agency.hook";
 import { PERMISSION_LABELS } from "@/modules/agency/helpers/agency.helper";
 import type { AgencyPermission } from "@/modules/agency/types/agency.types";
@@ -25,23 +26,24 @@ export function PermissionGate({
   permission: AgencyPermission;
   children: React.ReactNode;
 }) {
+  const tr = useTranslate();
   const { can, isPending, isError, error, refetch } = usePermission();
 
   if (isError) {
     return (
       <ErrorState
-        title="Could not check your permissions"
+        title={tr("Could not check your permissions")}
         message={getErrorMessage(error, "Please try again.")}
         onRetry={refetch}
       />
     );
   }
-  if (isPending) return <LoadingState label="Checking permissions…" />;
+  if (isPending) return <LoadingState label={tr("Checking permissions…")} />;
   if (!can(permission)) {
     return (
       <EmptyState
-        title="Not available"
-        description={`You need the "${PERMISSION_LABELS[permission]}" permission to open this page. Ask the agency owner to grant it.`}
+        title={tr("Not available")}
+        description={tr("You need the \"{0}\" permission to open this page. Ask the agency owner to grant it.", tr(PERMISSION_LABELS[permission]))}
       />
     );
   }

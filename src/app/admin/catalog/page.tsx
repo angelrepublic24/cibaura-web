@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 
 import {
@@ -23,6 +24,7 @@ import { cn } from "@/lib/utils";
  * models are dependent on the selected make.
  */
 export default function AdminCatalogPage() {
+  const tr = useTranslate();
   const [selectedMakeId, setSelectedMakeId] = useState<string | null>(null);
   const [newMake, setNewMake] = useState("");
   const [newModel, setNewModel] = useState("");
@@ -50,17 +52,16 @@ export default function AdminCatalogPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Vehicle catalog</h1>
+      <h1 className="text-2xl font-bold">{tr("Vehicle catalog")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Makes and models agencies choose from. Adding here makes them available
-        to every agency&apos;s car form and the search facets.
+        {tr("Makes and models agencies choose from. Adding here makes them available to every agency's car form and the search facets.")}
       </p>
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         {/* Makes */}
         <Card>
           <CardContent className="p-4">
-            <h2 className="font-semibold">Makes</h2>
+            <h2 className="font-semibold">{tr("Makes")}</h2>
             <form
               className="mt-3 flex gap-2"
               onSubmit={(e) => {
@@ -69,7 +70,7 @@ export default function AdminCatalogPage() {
               }}
             >
               <Input
-                placeholder="Add a make (e.g. Toyota)"
+                placeholder={tr("Add a make (e.g. Toyota)")}
                 value={newMake}
                 onChange={(e) => setNewMake(e.target.value)}
               />
@@ -77,7 +78,7 @@ export default function AdminCatalogPage() {
                 type="submit"
                 disabled={newMake.trim().length < 1 || createMake.isPending}
               >
-                Add
+                {tr("Add")}
               </Button>
             </form>
             {createMake.error ? (
@@ -88,15 +89,15 @@ export default function AdminCatalogPage() {
 
             <div className="mt-4">
               {makesQuery.isLoading ? (
-                <LoadingState label="Loading makes…" className="py-6" />
+                <LoadingState label={tr("Loading makes…")} className="py-6" />
               ) : makesQuery.isError ? (
                 <ErrorState
-                  title="Could not load makes"
+                  title={tr("Could not load makes")}
                   message={makesQuery.error.message}
                   onRetry={() => makesQuery.refetch()}
                 />
               ) : (makesQuery.data?.length ?? 0) === 0 ? (
-                <EmptyState title="No makes yet" className="py-6" />
+                <EmptyState title={tr("No makes yet")} className="py-6" />
               ) : (
                 <ul className="divide-y divide-border rounded-lg border border-border">
                   {(makesQuery.data ?? []).map((m) => (
@@ -126,10 +127,10 @@ export default function AdminCatalogPage() {
         <Card>
           <CardContent className="p-4">
             <h2 className="font-semibold">
-              Models
+              {tr("Models")}
               {selectedMakeId
                 ? ""
-                : " — select a make"}
+                : " " + tr("— select a make")}
             </h2>
 
             {selectedMakeId ? (
@@ -144,7 +145,7 @@ export default function AdminCatalogPage() {
                   }}
                 >
                   <Input
-                    placeholder="Add a model (e.g. Corolla)"
+                    placeholder={tr("Add a model (e.g. Corolla)")}
                     value={newModel}
                     onChange={(e) => setNewModel(e.target.value)}
                   />
@@ -154,7 +155,7 @@ export default function AdminCatalogPage() {
                       newModel.trim().length < 1 || createModel.isPending
                     }
                   >
-                    Add
+                    {tr("Add")}
                   </Button>
                 </form>
                 {createModel.error ? (
@@ -165,16 +166,16 @@ export default function AdminCatalogPage() {
 
                 <div className="mt-4">
                   {modelsQuery.isLoading ? (
-                    <LoadingState label="Loading models…" className="py-6" />
+                    <LoadingState label={tr("Loading models…")} className="py-6" />
                   ) : modelsQuery.isError ? (
                     <ErrorState
-                      title="Could not load models"
+                      title={tr("Could not load models")}
                       message={modelsQuery.error.message}
                       onRetry={() => modelsQuery.refetch()}
                     />
                   ) : (modelsQuery.data?.length ?? 0) === 0 ? (
                     <EmptyState
-                      title="No models for this make"
+                      title={tr("No models for this make")}
                       className="py-6"
                     />
                   ) : (
@@ -196,7 +197,7 @@ export default function AdminCatalogPage() {
               </>
             ) : (
               <p className="mt-3 text-sm text-muted-foreground">
-                Pick a make on the left to see and add its models.
+                {tr("Pick a make on the left to see and add its models.")}
               </p>
             )}
           </CardContent>

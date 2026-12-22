@@ -1,3 +1,4 @@
+import { Localized } from "@/shared/i18n/localized";
 import { UserRound } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import type { AgencyKind } from "@/shared/types/domain";
@@ -18,7 +19,7 @@ export function PrivateHostBadge({
   return (
     <Badge variant="accent" className={className}>
       <UserRound className="h-3 w-3" />
-      Private host
+      <Localized text={"Private host"} />
     </Badge>
   );
 }

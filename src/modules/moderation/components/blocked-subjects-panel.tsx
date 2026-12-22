@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import Link from "next/link";
 import { Ban } from "lucide-react";
 
@@ -43,6 +44,7 @@ import { formatDateTime } from "@/shared/utils/dates";
  * them to a flag icon that opens a report form.
  */
 export function BlockedSubjectsPanel() {
+  const tr = useTranslate();
   /*
    * `GET /blocks` is `@Auth(customer, agency_owner, agency_staff)`. The nav
    * row is hidden for anybody else, but a typed URL or an old bookmark still
@@ -69,44 +71,41 @@ export function BlockedSubjectsPanel() {
     <div>
       <div className="mb-5 flex items-center gap-2">
         <Ban className="h-5 w-5 text-muted-foreground" />
-        <h2 className="text-xl font-semibold text-foreground">Blocked</h2>
+        <h2 className="text-xl font-semibold text-foreground">{tr("Blocked")}</h2>
       </div>
 
       {/* The same two effects the block dialogs promise, said again here so
           this page explains what un-blocking gives back. Nothing more is
           claimed: a storefront opened by a direct link still renders. */}
       <p className="mb-6 max-w-2xl text-sm text-muted-foreground">
-        A blocked agency&apos;s cars stay out of your search results, and new
-        bookings between you and anyone blocked are refused. Nobody is told
-        they have been blocked, and nothing here affects a booking already
-        under way.
+        {tr("A blocked agency's cars stay out of your search results, and new bookings between you and anyone blocked are refused. Nobody is told they have been blocked, and nothing here affects a booking already under way.")}
       </p>
 
       {!canHaveBlocks ? (
         <EmptyState
-          title="Not available on this account"
-          description="Reporting and blocking belong to renters and agency accounts. Admin accounts moderate from the reports queue instead."
+          title={tr("Not available on this account")}
+          description={tr("Reporting and blocking belong to renters and agency accounts. Admin accounts moderate from the reports queue instead.")}
           className="py-16"
         />
       ) : query.isLoading ? (
-        <LoadingState label="Loading your blocked list…" className="py-16" />
+        <LoadingState label={tr("Loading your blocked list…")} className="py-16" />
       ) : query.isError ? (
         <ErrorState
-          title="Could not load your blocked list"
+          title={tr("Could not load your blocked list")}
           message={getErrorMessage(query.error, "Please try again.")}
           onRetry={() => query.refetch()}
         />
       ) : nothingBlocked ? (
         <EmptyState
-          title="Nothing blocked"
-          description="You can block an agency from any of its cars or from a booking you made with them, and a renter from the booking they made with you."
+          title={tr("Nothing blocked")}
+          description={tr("You can block an agency from any of its cars or from a booking you made with them, and a renter from the booking they made with you.")}
           className="py-16"
           action={
             <Link
               href="/agencies"
               className={buttonVariants({ variant: "outline" })}
             >
-              Browse agencies
+              {tr("Browse agencies")}
             </Link>
           }
         />
@@ -126,7 +125,7 @@ export function BlockedSubjectsPanel() {
           {agencies.length > 0 ? (
             <section>
               <h3 className="mb-3 text-sm font-medium uppercase tracking-wide text-muted-foreground">
-                Agencies
+                {tr("Agencies")}
               </h3>
               <div className="space-y-3">
                 {agencies.map((agency) => (
@@ -144,7 +143,7 @@ export function BlockedSubjectsPanel() {
           {people.length > 0 ? (
             <section>
               <h3 className="mb-3 text-sm font-medium uppercase tracking-wide text-muted-foreground">
-                People
+                {tr("People")}
               </h3>
               <div className="space-y-3">
                 {people.map((person) => (
@@ -178,12 +177,13 @@ function BlockedRow({
   onUnblock: () => void;
   unblockLabel: string;
 }) {
+  const tr = useTranslate();
   return (
     <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
       <div className="min-w-0">
         <div className="truncate font-medium text-foreground">{title}</div>
         <p className="text-xs text-muted-foreground">
-          Blocked {formatDateTime(blockedAt)}
+          {tr("Blocked")}{" "}{formatDateTime(blockedAt, tr.language)}
         </p>
       </div>
       <Button
@@ -194,7 +194,7 @@ function BlockedRow({
         aria-label={unblockLabel}
         onClick={onUnblock}
       >
-        {busy ? "Unblocking…" : "Unblock"}
+        {busy ? tr("Unblocking…") : tr("Unblock")}
       </Button>
     </Card>
   );

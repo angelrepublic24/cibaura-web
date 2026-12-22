@@ -479,3 +479,9 @@
     min-height: 44px;
   }
 }
+
+/* The phone layout uses the full-page Settings index and back link. */
+@media (max-width: 47.999rem) {
+  .settings-studio { grid-template-columns: minmax(0, 1fr); }
+  .settings-rail { display: none; }
+}

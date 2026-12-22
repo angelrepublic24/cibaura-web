@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { VerificationPanel } from "@/modules/verification/components/verification-panel";
 import { SettingsPageTitle } from "@/modules/account/components/settings-section";
 
@@ -9,9 +10,10 @@ import { SettingsPageTitle } from "@/modules/account/components/settings-section
  * whole flow (submit license → upload photos → await review).
  */
 export default function AccountVerificationPage() {
+  const tr = useTranslate();
   return (
     <div className="w-full">
-      <SettingsPageTitle title="Documents" description="Your driver's license details and photos, together." />
+      <SettingsPageTitle title={tr("Documents")} description={tr("Your driver's license details and photos, together.")} />
       <VerificationPanel />
     </div>
   );

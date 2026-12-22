@@ -48,11 +48,11 @@ export function currentMonth(): string {
 }
 
 /** Human display for an ISO instant, e.g. "Jul 30, 2026, 3:15 PM"; "—" when unset/invalid. */
-export function formatDateTime(iso: string | null | undefined): string {
+export function formatDateTime(iso: string | null | undefined, language: "en" | "es" = "en"): string {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleString("en-US", {
+  return d.toLocaleString(language === "es" ? "es" : "en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -110,11 +110,11 @@ export function isoDateParts(iso: string): IsoDateParts {
 }
 
 /** Human display for an ISO date, e.g. "Jul 30, 2026". */
-export function formatIsoDate(iso: string | undefined): string {
+export function formatIsoDate(iso: string | undefined, language: "en" | "es" = "en"): string {
   if (!isIsoDate(iso)) return "—";
   const { year, month, day } = isoDateParts(iso);
   const date = new Date(year, month - 1, day);
-  return date.toLocaleDateString("en-US", {
+  return date.toLocaleDateString(language === "es" ? "es" : "en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",

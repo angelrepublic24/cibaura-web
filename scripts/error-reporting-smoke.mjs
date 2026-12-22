@@ -1,3 +1,4 @@
+import { translationHooks } from "./helpers/translation-fixture.mjs";
 /** Synthetic exceptions and in-memory transport only; never a real Sentry project. */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -21,6 +22,7 @@ function load(file, modules) {
   runInNewContext(outputText, {
     exports,
     require: (name) => {
+      if (name === "@/shared/i18n/use-translate") return translationHooks;
       assert(name in modules, name);
       return modules[name];
     },

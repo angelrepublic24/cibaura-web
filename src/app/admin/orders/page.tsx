@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import Link from "next/link";
 
@@ -91,6 +92,7 @@ function StateBadge({ state }: { state: BookingState }) {
 }
 
 export default function AdminOrdersPage() {
+  const tr = useTranslate();
   const initialRange = currentMonthRange();
   const [from, setFrom] = useState(initialRange.from);
   const [to, setTo] = useState(initialRange.to);
@@ -136,11 +138,9 @@ export default function AdminOrdersPage() {
     <RoleGuard allow={["platform_admin"]}>
       <div>
         <div>
-          <h1 className="font-display text-2xl text-foreground">Orders</h1>
+          <h1 className="font-display text-2xl text-foreground">{tr("Orders")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Every booking across all agencies. Pick a date range and state to
-            narrow the list; totals show the customer price and the platform
-            commission on each order.
+            {tr("Every booking across all agencies. Pick a date range and state to narrow the list; totals show the customer price and the platform commission on each order.")}
           </p>
         </div>
 
@@ -148,7 +148,7 @@ export default function AdminOrdersPage() {
         <div className="mt-6 flex flex-wrap items-end gap-3">
           <div className="space-y-1.5">
             <Label htmlFor="from" className="text-xs">
-              From
+              {tr("From")}
             </Label>
             <Input
               id="from"
@@ -164,7 +164,7 @@ export default function AdminOrdersPage() {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="to" className="text-xs">
-              To <span className="text-muted-foreground">(exclusive)</span>
+              {tr("To")}{" "}<span className="text-muted-foreground">{tr("(exclusive)")}</span>
             </Label>
             <Input
               id="to"
@@ -180,7 +180,7 @@ export default function AdminOrdersPage() {
           </div>
           <div className="w-44 space-y-1.5">
             <Label htmlFor="state" className="text-xs">
-              State
+              {tr("State")}
             </Label>
             <Select
               id="state"
@@ -192,15 +192,14 @@ export default function AdminOrdersPage() {
             >
               {STATE_FILTERS.map((s) => (
                 <option key={s.value || "all"} value={s.value}>
-                  {s.label}
+                  {tr(s.label)}
                 </option>
               ))}
             </Select>
           </div>
           {rangeInvalid ? (
             <p className="w-full text-sm text-red-600">
-              “From” must be before “To”. Showing all orders until the range is
-              fixed.
+              {tr("“From” must be before “To”. Showing all orders until the range is fixed.")}
             </p>
           ) : null}
         </div>
@@ -209,18 +208,18 @@ export default function AdminOrdersPage() {
         <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
           <span className="text-muted-foreground">
             <span className="font-medium text-foreground">{total}</span>{" "}
-            {total === 1 ? "order" : "orders"} matched
+            {total === 1 ? tr("order") : tr("orders")}{" "}{tr("matched")}
           </span>
           {rows.length > 0 && singleCurrency ? (
             <>
               <span className="text-muted-foreground">
-                Page total{" "}
+                {tr("Page total")}{" "}
                 <span className="font-medium text-foreground">
                   {formatMoneyCents(pageTotalCents, pageCurrency)}
                 </span>
               </span>
               <span className="text-muted-foreground">
-                Page commission{" "}
+                {tr("Page commission")}{" "}
                 <span className="font-medium text-foreground">
                   {formatMoneyCents(pageCommissionCents, pageCurrency)}
                 </span>
@@ -228,8 +227,7 @@ export default function AdminOrdersPage() {
             </>
           ) : rows.length > 0 ? (
             <span className="text-muted-foreground">
-              This page mixes currencies — totals are hidden to avoid summing
-              across them.
+              {tr("This page mixes currencies — totals are hidden to avoid summing across them.")}
             </span>
           ) : null}
         </div>
@@ -244,14 +242,14 @@ export default function AdminOrdersPage() {
             </div>
           ) : listQuery.isError ? (
             <ErrorState
-              title="Could not load orders"
+              title={tr("Could not load orders")}
               message={(listQuery.error as Error).message}
               onRetry={() => listQuery.refetch()}
             />
           ) : rows.length === 0 ? (
             <EmptyState
-              title="No orders match"
-              description="Try a wider date range or a different state."
+              title={tr("No orders match")}
+              description={tr("Try a wider date range or a different state.")}
               className="py-12"
             />
           ) : (
@@ -272,7 +270,7 @@ export default function AdminOrdersPage() {
         {rows.length > 0 ? (
           <div className="mt-6 flex items-center justify-between">
             <p className="text-sm text-muted-foreground">
-              Page {page} of {pageCount}
+              {tr("Page")}{" "}{page}{" "}{tr("of")}{" "}{pageCount}
             </p>
             <div className="flex gap-2">
               <Button
@@ -281,7 +279,7 @@ export default function AdminOrdersPage() {
                 disabled={page <= 1 || listQuery.isFetching}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
               >
-                Previous
+                {tr("Previous")}
               </Button>
               <Button
                 variant="outline"
@@ -289,7 +287,7 @@ export default function AdminOrdersPage() {
                 disabled={page >= pageCount || listQuery.isFetching}
                 onClick={() => setPage((p) => p + 1)}
               >
-                Next
+                {tr("Next")}
               </Button>
             </div>
           </div>
@@ -300,12 +298,13 @@ export default function AdminOrdersPage() {
 }
 
 function OrderRow({ booking: b }: { booking: AdminBookingRow }) {
+  const tr = useTranslate();
   return (
     <li>
       <Link
         href={`/admin/orders/${b.id}`}
         className="block rounded-[var(--radius)] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label={`Open order for ${b.car}`}
+        aria-label={tr("Open order for {0}", b.car)}
       >
         <Card className="transition-colors hover:border-primary/40">
           <CardContent className="flex flex-wrap items-start justify-between gap-4 p-4">
@@ -317,18 +316,18 @@ function OrderRow({ booking: b }: { booking: AdminBookingRow }) {
             </div>
             <dl className="mt-1.5 space-y-0.5 text-sm text-muted-foreground">
               <div className="flex gap-1.5">
-                <dt className="shrink-0 text-muted-foreground/80">Agency:</dt>
+                <dt className="shrink-0 text-muted-foreground/80">{tr("Agency:")}</dt>
                 <dd className="truncate text-foreground/90">{b.agencyName}</dd>
               </div>
               <div className="flex gap-1.5">
-                <dt className="shrink-0 text-muted-foreground/80">Customer:</dt>
+                <dt className="shrink-0 text-muted-foreground/80">{tr("Customer:")}</dt>
                 <dd className="truncate text-foreground/90">
                   {b.customerName}
                 </dd>
               </div>
             </dl>
             <p className="mt-1.5 text-xs text-muted-foreground">
-              {formatIsoDate(b.start)} → {formatIsoDate(b.end)} · requested{" "}
+              {formatIsoDate(b.start, tr.language)} → {formatIsoDate(b.end, tr.language)}{" "}{tr("· requested")}{" "}
               {fmtDateTime(b.createdAt)}
             </p>
           </div>
@@ -339,7 +338,7 @@ function OrderRow({ booking: b }: { booking: AdminBookingRow }) {
               {formatMoneyCents(b.totalCents, b.currency)}
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Commission{" "}
+              {tr("Commission")}{" "}
               <span className="font-medium text-foreground/90">
                 {formatMoneyCents(b.commissionCents, b.currency)}
               </span>

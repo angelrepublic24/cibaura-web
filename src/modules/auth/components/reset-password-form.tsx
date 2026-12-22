@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
@@ -45,6 +46,7 @@ function appDeepLink(token: string): string {
  * requires it and turns a guest account into a full one).
  */
 export function ResetPasswordForm({ token }: { token?: string }) {
+  const tr = useTranslate();
   const legal = useLegalCurrent();
   const mutation = useResetPassword();
   const [termsNotice, setTermsNotice] = useState<string | null>(null);
@@ -57,8 +59,8 @@ export function ResetPasswordForm({ token }: { token?: string }) {
   if (token === undefined || !TOKEN_REGEX.test(token)) {
     return (
       <InvalidLinkCard
-        title="This link is not valid"
-        description="The reset link is incomplete or malformed. Open the link from your email again, or request a new one."
+        title={tr("This link is not valid")}
+        description={tr("The reset link is incomplete or malformed. Open the link from your email again, or request a new one.")}
       />
     );
   }
@@ -69,16 +71,15 @@ export function ResetPasswordForm({ token }: { token?: string }) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CheckCircle2 className="h-5 w-5 text-success" />
-            Password updated
+            {tr("Password updated")}
           </CardTitle>
           <CardDescription>
-            Your new password is active and every session has been
-            signed out. Log in to continue.
+            {tr("Your new password is active and every session has been signed out. Log in to continue.")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Link href="/auth/login" className={buttonVariants({ className: "w-full" })}>
-            Log in
+            {tr("Log in")}
           </Link>
         </CardContent>
       </Card>
@@ -91,8 +92,8 @@ export function ResetPasswordForm({ token }: { token?: string }) {
   ) {
     return (
       <InvalidLinkCard
-        title="This link has expired or was already used"
-        description="Reset links work once and expire after 30 minutes. Request a new one and use it right away."
+        title={tr("This link has expired or was already used")}
+        description={tr("Reset links work once and expire after 30 minutes. Request a new one and use it right away.")}
       />
     );
   }
@@ -103,9 +104,9 @@ export function ResetPasswordForm({ token }: { token?: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Choose a new password</CardTitle>
+        <CardTitle>{tr("Choose a new password")}</CardTitle>
         <CardDescription>
-          8–72 characters. You will be asked to log in again afterwards.
+          {tr("8–72 characters. You will be asked to log in again afterwards.")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -138,7 +139,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
           noValidate
         >
           <div className="space-y-1.5">
-            <Label htmlFor="reset-password">New password</Label>
+            <Label htmlFor="reset-password">{tr("New password")}</Label>
             <Input
               id="reset-password"
               type="password"
@@ -150,13 +151,13 @@ export function ResetPasswordForm({ token }: { token?: string }) {
             />
             {errors.password ? (
               <p id="reset-password-error" className="text-sm text-red-600" role="alert">
-                {errors.password.message}
+                {tr(errors.password.message)}
               </p>
             ) : null}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="reset-confirm">Confirm new password</Label>
+            <Label htmlFor="reset-confirm">{tr("Confirm new password")}</Label>
             <Input
               id="reset-confirm"
               type="password"
@@ -169,7 +170,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
             />
             {errors.confirmPassword ? (
               <p id="reset-confirm-error" className="text-sm text-red-600" role="alert">
-                {errors.confirmPassword.message}
+                {tr(errors.confirmPassword.message)}
               </p>
             ) : null}
           </div>
@@ -178,23 +179,23 @@ export function ResetPasswordForm({ token }: { token?: string }) {
             id="reset-terms"
             inputProps={form.register("acceptTerms")}
             disabled={!legalReady}
-            error={errors.acceptTerms?.message}
+            error={tr(errors.acceptTerms?.message)}
             hint={
               legal.isLoading ? (
-                "Loading the current terms…"
+                tr("Loading the current terms…")
               ) : legal.isError ? (
                 <>
-                  The current terms could not be loaded.{" "}
+                  {tr("The current terms could not be loaded.")}{" "}
                   <button
                     type="button"
                     className="text-primary underline underline-offset-2"
                     onClick={() => legal.refetch()}
                   >
-                    Try again
+                    {tr("Try again")}
                   </button>
                 </>
               ) : legal.data ? (
-                `Terms version ${legal.data.termsVersion}`
+                tr("Terms version {0}", legal.data.termsVersion)
               ) : null
             }
           />
@@ -223,21 +224,21 @@ export function ResetPasswordForm({ token }: { token?: string }) {
             className="w-full"
             disabled={mutation.isPending || !legalReady}
           >
-            {mutation.isPending ? "Updating…" : "Update password"}
+            {mutation.isPending ? tr("Updating…") : tr("Update password")}
           </Button>
         </form>
 
         <div className="mt-5 flex items-start gap-2 rounded-[var(--radius-sm)] border border-border bg-muted/60 p-3 text-xs text-muted-foreground">
           <Smartphone className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>
-            Using the Cibaura app?{" "}
+            {tr("Using the Cibaura app?")}{" "}
             <a
               href={appDeepLink(token)}
               className="text-primary underline underline-offset-2"
             >
-              Open this link in the app
+              {tr("Open this link in the app")}
             </a>{" "}
-            to reset your password there.
+            {tr("to reset your password there.")}
           </span>
         </div>
       </CardContent>
@@ -252,6 +253,7 @@ function InvalidLinkCard({
   title: string;
   description: string;
 }) {
+  const tr = useTranslate();
   return (
     <Card>
       <CardHeader>
@@ -263,13 +265,13 @@ function InvalidLinkCard({
       </CardHeader>
       <CardContent className="flex flex-wrap gap-2">
         <Link href="/auth/forgot-password" className={buttonVariants()}>
-          Request a new link
+          {tr("Request a new link")}
         </Link>
         <Link
           href="/auth/login"
           className={buttonVariants({ variant: "outline" })}
         >
-          Back to log in
+          {tr("Back to log in")}
         </Link>
       </CardContent>
     </Card>

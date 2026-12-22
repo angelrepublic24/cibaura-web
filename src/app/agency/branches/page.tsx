@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 
 import { Clock, Truck } from "lucide-react";
@@ -40,6 +41,7 @@ export default function AgencyBranchesPage() {
 }
 
 function BranchesBody() {
+  const tr = useTranslate();
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -53,7 +55,7 @@ function BranchesBody() {
     <div>
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">
-          {individual ? "Pickup address" : "Branches"}
+          {individual ? tr("Pickup address") : tr("Branches")}
         </h1>
         {!individual ? (
           <Button
@@ -62,14 +64,13 @@ function BranchesBody() {
               setShowForm((v) => !v);
             }}
           >
-            {showForm ? "Close" : "Add branch"}
+            {showForm ? tr("Close") : tr("Add branch")}
           </Button>
         ) : null}
       </div>
       {individual ? (
         <p className="mt-1 text-sm text-muted-foreground">
-          As a private host you rent from a single address. Edit it, set your
-          hours or offer door-to-door delivery below.
+          {tr("As a private host you rent from a single address. Edit it, set your hours or offer door-to-door delivery below.")}
         </p>
       ) : null}
 
@@ -79,10 +80,10 @@ function BranchesBody() {
 
       <div className="mt-6">
         {query.isLoading ? (
-          <LoadingState label="Loading branches…" />
+          <LoadingState label={tr("Loading branches…")} />
         ) : query.isError ? (
           <ErrorState
-            title="Could not load branches"
+            title={tr("Could not load branches")}
             message={query.error.message}
             onRetry={() => query.refetch()}
           />
@@ -94,15 +95,15 @@ function BranchesBody() {
             // anomalous — guide them the same way the host wizard does rather
             // than offering an "Add branch" button that renders nothing.
             <EmptyState
-              title="Your pickup address is missing"
-              description="The address from your application was not found. Contact support to set up your pickup location."
+              title={tr("Your pickup address is missing")}
+              description={tr("The address from your application was not found. Contact support to set up your pickup location.")}
             />
           ) : (
             <EmptyState
-              title="No branches yet"
-              description="Add a branch so your cars have a pickup location and show up in city search."
+              title={tr("No branches yet")}
+              description={tr("Add a branch so your cars have a pickup location and show up in city search.")}
               action={
-                <Button onClick={() => setShowForm(true)}>Add branch</Button>
+                <Button onClick={() => setShowForm(true)}>{tr("Add branch")}</Button>
               }
             />
           )
@@ -150,6 +151,7 @@ function BranchRow({
   branch: Branch;
   onEdit: () => void;
 }) {
+  const tr = useTranslate();
   const toggle = useUpdateBranch(branch.id);
 
   const hours = hoursSummary(branch.hours);
@@ -161,14 +163,14 @@ function BranchRow({
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-medium">{branch.name}</p>
             <Badge variant={branch.isActive ? "success" : "secondary"}>
-              {branch.isActive ? "Active" : "Paused"}
+              {branch.isActive ? tr("Active") : tr("Paused")}
             </Badge>
             {branch.deliveryEnabled ? (
               <Badge variant="accent">
                 <Truck className="h-3 w-3" />
-                Delivery · {formatMoneyCents(branch.deliveryBaseFeeCents)} +{" "}
+                {tr("Delivery ·")}{" "}{formatMoneyCents(branch.deliveryBaseFeeCents)} +{" "}
                 {formatMoneyCents(branch.deliveryPerKmCents)}/km
-                {branch.deliveryMaxKm ? ` · up to ${branch.deliveryMaxKm} km` : ""}
+                {branch.deliveryMaxKm ? " " + tr("· up to {0} km", branch.deliveryMaxKm) : ""}
               </Badge>
             ) : null}
           </div>
@@ -179,12 +181,12 @@ function BranchRow({
           </p>
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Clock className="h-3.5 w-3.5" />
-            {hours ?? "No opening hours set"}
+            {hours ?? tr("No opening hours set")}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={onEdit}>
-            Edit
+            {tr("Edit")}
           </Button>
           <Button
             variant="outline"
@@ -193,10 +195,10 @@ function BranchRow({
             onClick={() => toggle.mutate({ isActive: !branch.isActive })}
           >
             {toggle.isPending
-              ? "Saving…"
+              ? tr("Saving…")
               : branch.isActive
-                ? "Pause"
-                : "Activate"}
+                ? tr("Pause")
+                : tr("Activate")}
           </Button>
         </div>
         {toggle.isError ? (

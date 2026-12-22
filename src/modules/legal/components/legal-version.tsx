@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useLegalCurrent } from "@/modules/legal/hooks/legal.hook";
 import { LEGAL } from "@/shared/config/legal";
 
@@ -10,12 +11,13 @@ import { LEGAL } from "@/shared/config/legal";
  * loading or when the API is unreachable.
  */
 export function LegalVersion() {
+  const tr = useTranslate();
   const query = useLegalCurrent();
   const version = query.data?.termsVersion ?? LEGAL.termsVersionFallback;
   return (
     <p className="text-sm text-muted-foreground">
-      Version {version}
-      <span className="text-muted-foreground/70"> · effective on that date</span>
+      {tr("Version")}{" "}{version}
+      <span className="text-muted-foreground/70">{" "}{tr("· effective on that date")}</span>
     </p>
   );
 }

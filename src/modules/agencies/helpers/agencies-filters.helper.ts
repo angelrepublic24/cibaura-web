@@ -7,9 +7,17 @@
  *    reuses the car facets verbatim, minus dates, plus a catalog sort;
  *  - the agency DIRECTORY (`/agencies?city=…&sort=…`).
  */
-import { filtersToSearchParams, parseCarFilters } from "@/modules/cars/helpers/cars.helper";
+import {
+  filtersToSearchParams,
+  parseCarFilters,
+} from "@/modules/cars/helpers/cars.helper";
 import { urlEnum, urlNumber, urlText } from "@/modules/cars/schema/cars.schema";
-import type { AgencyCarsFilters, AgencyCarsSort, AgencyDirectoryFilters, AgencyDirectorySort } from "@/modules/agencies/types/agencies.types";
+import type {
+  AgencyCarsFilters,
+  AgencyCarsSort,
+  AgencyDirectoryFilters,
+  AgencyDirectorySort,
+} from "@/modules/agencies/types/agencies.types";
 
 type RawSearchParams = Record<string, string | string[] | undefined>;
 
@@ -60,6 +68,7 @@ export function parseAgencyDirectoryFilters(
   sp: RawSearchParams,
 ): AgencyDirectoryFilters {
   return {
+    q: urlText.parse(sp.q)?.slice(0, 80),
     city: urlText.parse(sp.city),
     sort: directorySortParam.parse(sp.sort),
     page: urlNumber.parse(sp.page),
@@ -70,6 +79,7 @@ export function agencyDirectoryFiltersToSearchParams(
   f: AgencyDirectoryFilters,
 ): URLSearchParams {
   const sp = new URLSearchParams();
+  if (f.q?.trim()) sp.set("q", f.q.trim().slice(0, 80));
   if (f.city) sp.set("city", f.city);
   if (f.sort) sp.set("sort", f.sort);
   if (f.page && f.page > 1) sp.set("page", String(f.page));

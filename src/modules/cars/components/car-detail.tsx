@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { PriceBreakdown } from "@/shared/components/price-breakdown";
 
 import { useMemo, useRef, useState } from "react";
@@ -10,6 +11,8 @@ import { useRouter } from "next/navigation";
 import {
   CalendarDays,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   FileText,
   Fuel,
@@ -108,6 +111,7 @@ export function CarDetail({
   initialFrom?: string;
   initialTo?: string;
 }) {
+  const tr = useTranslate();
   const carQuery = useCarDetail(carId);
 
   // ONE availability fetch feeds both the blocked-days list and the date
@@ -124,11 +128,11 @@ export function CarDetail({
     [availabilityQuery.data],
   );
 
-  if (carQuery.isPending) return <LoadingState label="Loading car…" />;
+  if (carQuery.isPending) return <LoadingState label={tr("Loading car…")} />;
   if (carQuery.isError) {
     return (
       <ErrorState
-        title="Could not load this car"
+        title={tr("Could not load this car")}
         message={carQuery.error.message}
         onRetry={() => carQuery.refetch()}
       />
@@ -138,16 +142,16 @@ export function CarDetail({
   const car = carQuery.data;
   const gallery = carGallery(car);
   const specs = [
-    { icon: Gauge, label: "Transmission", value: car.transmission },
-    { icon: Fuel, label: "Fuel", value: car.fuel },
-    { icon: Users, label: "Seats", value: String(car.seats) },
-    { icon: Palette, label: "Color", value: car.color },
+    { icon: Gauge, label: tr("Transmission"), value: tr(car.transmission) },
+    { icon: Fuel, label: tr("Fuel"), value: tr(car.fuel) },
+    { icon: Users, label: tr("Seats"), value: String(car.seats) },
+    { icon: Palette, label: "Color", value: tr(car.color) },
   ];
 
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div className="min-w-0">
-        <PhotoGallery
+        <PhotoGallery key={JSON.stringify(gallery)}
           photos={gallery}
           alt={`${car.make.name} ${car.model.name}`}
         />
@@ -157,13 +161,13 @@ export function CarDetail({
             {car.make.name} {car.model.name} {car.year}
           </h1>
           <Badge variant="accent" className="capitalize">
-            {car.category}
+            {tr(car.category === "pickup" ? "Pickup truck" : car.category === "suv" ? "SUV" : car.category)}
           </Badge>
         </div>
 
         <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <span>
-            Offered by{" "}
+            {tr("Offered by")}{" "}
             <Link
               href={`/agencies/${car.agency.slug}`}
               className="font-medium text-foreground underline-offset-2 hover:text-primary hover:underline"
@@ -185,7 +189,7 @@ export function CarDetail({
               >
                 <Icon className="h-5 w-5 text-primary" />
                 <dt className="mt-2 text-xs uppercase tracking-wide text-muted-foreground">
-                  {s.label}
+                  {tr(s.label)}
                 </dt>
                 <dd className="mt-0.5 font-semibold capitalize text-foreground">
                   {s.value}
@@ -204,7 +208,7 @@ export function CarDetail({
             — {car.branch.city.name}
             <br />
             <span className="text-xs">
-              The exact pickup address is shared once your booking is confirmed.
+              {tr("The exact pickup address is shared once your booking is confirmed.")}
             </span>
           </span>
         </div>
@@ -230,13 +234,11 @@ export function CarDetail({
           agencyId={car.agency.id}
           agencyName={car.agency.name}
           carId={car.id}
-          title="Something wrong here?"
+          title={tr("Something wrong here?")}
           description={
             <>
-              Tell our moderation team about this listing or about{" "}
-              {car.agency.name}. Blocking them instead keeps their cars out of
-              your search results and stops new bookings between you — quietly,
-              and you can undo it.
+              {tr("Tell our moderation team about this listing or about")}{" "}
+              {car.agency.name}{tr(". Blocking them instead keeps their cars out of your search results and stops new bookings between you — quietly, and you can undo it.")}
             </>
           }
         />
@@ -246,7 +248,7 @@ export function CarDetail({
         <RentalConditions agency={car.agency} />
         {car.status === "paused" ? (
           <p className="text-sm text-muted-foreground" role="status">
-            This car is temporarily unavailable for booking.
+            {tr("This car is temporarily unavailable for booking.")}
           </p>
         ) : (
           <BookingPanel
@@ -265,61 +267,155 @@ export function CarDetail({
   );
 }
 
-/**
- * Photo gallery from `carGallery(car)` — the car's REAL uploaded photos.
- * Large hero lead image + a thumbnail strip. When the agency hasn't uploaded
- * any, a branded neutral placeholder fills the hero slot (never stock — we
- * never show someone else's car).
- */
+/** Scroll snap preserves native swipe gestures and keeps the lead image in place on resize. */
 function PhotoGallery({ photos, alt }: { photos: string[]; alt: string }) {
+  const tr = useTranslate();
   const [active, setActive] = useState(0);
-  const lead = photos[active] ?? photos[0];
-
+  const track = useRef<HTMLDivElement>(null);
+  const thumbnails = useRef<HTMLDivElement>(null);
+  const count = photos.length;
+  const first = Math.max(0, Math.min(active - 3, count - 7));
+  function show(index: number) {
+    const el = track.current;
+    if (!el || count < 2) return;
+    const next = (index + count) % count;
+    el.scrollTo({
+      left: next * el.clientWidth,
+      behavior: Math.abs(next - active) > 1 ? "instant" : "auto",
+    });
+  }
   return (
-    <div className="space-y-3">
+    <section
+      aria-label={alt + " photos"}
+      aria-roledescription={count > 1 ? "carousel" : undefined}
+      onKeyDown={(e) => {
+        if (count < 2 || (e.key !== "ArrowRight" && e.key !== "ArrowLeft"))
+          return;
+        e.preventDefault();
+        show(active + (e.key === "ArrowRight" ? 1 : -1));
+      }}
+    >
       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[var(--radius-lg)] bg-muted shadow-sm">
-        {lead ? (
-          <Image
-            src={lead}
-            unoptimized={!isOptimizableImage(lead)}
-            alt={alt}
-            fill
-            sizes="(max-width: 1023px) calc(100vw - 32px), calc(92vw - 420px)"
-            className="object-cover"
-            priority
-          />
+        {count ? (
+          <div
+            ref={track}
+            tabIndex={count > 1 ? 0 : undefined}
+            className="flex h-full w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain motion-safe:scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              if (!el.clientWidth) return;
+              const next = Math.min(
+                count - 1,
+                Math.max(0, Math.round(el.scrollLeft / el.clientWidth)),
+              );
+              if (next === active) return;
+              setActive(next);
+              const strip = thumbnails.current;
+              const thumb = strip?.children.item(next);
+              if (strip && thumb instanceof HTMLElement) {
+                const left =
+                  thumb.offsetLeft -
+                  (strip.clientWidth - thumb.offsetWidth) / 2;
+                strip.scrollTo({ left });
+              }
+            }}
+          >
+            {photos.map((src, i) => (
+              <div
+                className="relative h-full w-full shrink-0 snap-start snap-always"
+                key={src}
+              >
+                <Image
+                  src={src}
+                  unoptimized={!isOptimizableImage(src)}
+                  alt={alt + " · " + (i + 1) + " of " + count}
+                  fill
+                  draggable={false}
+                  sizes="(max-width: 1023px) calc(100vw - 32px), calc(92vw - 420px)"
+                  className="object-cover"
+                  priority={i === 0}
+                />
+              </div>
+            ))}
+          </div>
         ) : (
-          <CarPhotoPlaceholder label="Photos coming soon" />
+          <CarPhotoPlaceholder label={tr("Photos coming soon")} />
+        )}
+        {count > 1 && (
+          <>
+            <span
+              aria-live="polite"
+              aria-atomic="true"
+              className="pointer-events-none absolute top-4 right-4 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white tabular-nums"
+            >
+              {active + 1} / {count}
+            </span>
+            {[-1, 1].map((delta) => {
+              const Icon = delta < 0 ? ChevronLeft : ChevronRight;
+              return (
+                <button
+                  key={delta}
+                  type="button"
+                  aria-label={delta < 0 ? tr("Previous photo") : tr("Next photo")}
+                  onClick={() => show(active + delta)}
+                  className={cn(
+                    "absolute top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-foreground shadow-sm hover:bg-white",
+                    delta < 0 ? "left-3" : "right-3",
+                  )}
+                >
+                  <Icon className="size-5" />
+                </button>
+              );
+            })}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/45 px-3 py-2"
+            >
+              {photos.slice(first, first + 7).map((src, i) => (
+                <span
+                  key={src}
+                  className={cn(
+                    "h-1.5 rounded-full",
+                    active === first + i ? "w-4 bg-white" : "w-1.5 bg-white/60",
+                  )}
+                />
+              ))}
+            </div>
+          </>
         )}
       </div>
-      {photos.length > 1 ? (
-        <div className="grid grid-cols-4 gap-3">
-          {photos.slice(0, 8).map((src, i) => (
+      {count > 1 && (
+        <div
+          ref={thumbnails}
+          className="relative mt-3 flex gap-2 overflow-x-auto px-1 py-1 motion-safe:scroll-smooth"
+        >
+          {photos.map((src, i) => (
             <button
-              key={src}
               type="button"
-              onClick={() => setActive(i)}
-              aria-label={`Show photo ${i + 1}`}
+              key={src}
+              aria-label={"Show photo " + (i + 1)}
+              aria-pressed={active === i}
+              onClick={() => show(i)}
               className={cn(
-                "relative aspect-[4/3] overflow-hidden rounded-[var(--radius-sm)] bg-muted transition-all",
+                "relative aspect-[4/3] w-1/5 max-w-28 shrink-0 cursor-pointer overflow-hidden rounded-xl",
                 active === i
-                  ? "ring-2 ring-primary ring-offset-2 ring-offset-background"
-                  : "opacity-80 hover:opacity-100",
+                  ? "ring-2 ring-primary ring-offset-2"
+                  : "opacity-75 hover:opacity-100",
               )}
             >
               <Image
                 src={src}
                 unoptimized={!isOptimizableImage(src)}
-                alt={`${alt} photo ${i + 1}`}
+                alt=""
                 fill
-                sizes="(max-width: 1023px) calc((100vw - 68px) / 4), calc((92vw - 456px) / 4)"
+                sizes="112px"
                 className="object-cover"
               />
             </button>
           ))}
         </div>
-      ) : null}
-    </div>
+      )}
+    </section>
   );
 }
 
@@ -336,6 +432,7 @@ function PhotoGallery({ photos, alt }: { photos: string[]; alt: string }) {
  * third tile only invited the reader to wonder which one governs.
  */
 function RentalConditions({ agency }: { agency: CarDetailAgencyDto }) {
+  const tr = useTranslate();
   const [expanded, setExpanded] = useState(false);
   const conditions = agency.rentalConditions?.trim() ?? "";
   const long = conditions.length > 420;
@@ -345,13 +442,13 @@ function RentalConditions({ agency }: { agency: CarDetailAgencyDto }) {
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <FileText className="h-4 w-4 text-primary" />
-          Rental conditions by {agency.name}
+          {tr("Rental conditions by")}{" "}{agency.name}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         {agency.depositNote ? (
           <p className="text-muted-foreground">
-            <span className="font-medium text-foreground">Deposit: </span>
+            <span className="font-medium text-foreground">{tr("Deposit:")}{" "}</span>
             {agency.depositNote}
           </p>
         ) : null}
@@ -374,11 +471,11 @@ function RentalConditions({ agency }: { agency: CarDetailAgencyDto }) {
               >
                 {expanded ? (
                   <>
-                    Show less <ChevronUp className="h-3.5 w-3.5" />
+                    {tr("Show less")}{" "}<ChevronUp className="h-3.5 w-3.5" />
                   </>
                 ) : (
                   <>
-                    Read all conditions <ChevronDown className="h-3.5 w-3.5" />
+                    {tr("Read all conditions")}{" "}<ChevronDown className="h-3.5 w-3.5" />
                   </>
                 )}
               </button>
@@ -386,14 +483,12 @@ function RentalConditions({ agency }: { agency: CarDetailAgencyDto }) {
           </div>
         ) : (
           <p className="text-muted-foreground">
-            This agency has not published additional conditions. The platform
-            Terms of Service and the cancellation policy still apply.
+            {tr("This agency has not published additional conditions. The platform Terms of Service and the cancellation policy still apply.")}
           </p>
         )}
 
         <p className="text-xs text-muted-foreground">
-          These conditions are saved with your booking exactly as they read
-          today.
+          {tr("These conditions are saved with your booking exactly as they read today.")}
         </p>
       </CardContent>
     </Card>
@@ -417,30 +512,30 @@ function AvailabilityCalendar({
   isError: boolean;
   onRetry: () => void;
 }) {
+  const tr = useTranslate();
   return (
     <Card className="mt-6">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <CalendarDays className="h-4 w-4" />
-          Availability (next {AVAILABILITY_DAYS} days)
+          {tr("Availability (next")}{" "}{AVAILABILITY_DAYS}{" "}{tr("days)")}
         </CardTitle>
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <LoadingState label="Loading availability…" className="py-6" />
+          <LoadingState label={tr("Loading availability…")} className="py-6" />
         ) : isError ? (
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">
-              Availability could not be loaded. You can still request dates —
-              the server always has the final word on conflicts.
+              {tr("Availability could not be loaded. You can still request dates — the server always has the final word on conflicts.")}
             </p>
             <Button type="button" size="sm" variant="outline" onClick={onRetry}>
-              Try again
+              {tr("Try again")}
             </Button>
           </div>
         ) : occupied.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No blocked dates in this window.
+            {tr("No blocked dates in this window.")}
           </p>
         ) : (
           <ul className="space-y-1 text-sm">
@@ -450,13 +545,13 @@ function AvailabilityCalendar({
                 className="flex items-center gap-2"
               >
                 <span className="h-2 w-2 rounded-full bg-red-500" />
-                {formatIsoDate(p.start)} → {formatIsoDate(p.end)} (unavailable)
+                {formatIsoDate(p.start, tr.language)} → {formatIsoDate(p.end, tr.language)}{" "}{tr("(unavailable)")}
               </li>
             ))}
           </ul>
         )}
         <p className="mt-3 text-xs text-muted-foreground">
-          Occupied ranges are half-open: the car is free again on the end date.
+          {tr("Occupied ranges are half-open: the car is free again on the end date.")}
         </p>
       </CardContent>
     </Card>
@@ -617,6 +712,7 @@ function BookingPanel({
   occupied: Period[];
   availabilityWindow: Period;
 }) {
+  const tr = useTranslate();
   const router = useRouter();
   const status = useAuthStore((s) => s.status);
   const user = useAuthStore((s) => s.user);
@@ -884,7 +980,7 @@ function BookingPanel({
             )}
           </span>
           <span className="text-sm font-normal text-muted-foreground">
-            / day
+            / {tr("day")}
           </span>
         </CardTitle>
       </CardHeader>
@@ -892,7 +988,7 @@ function BookingPanel({
         {/* Dates: two summary fields that open the blocked-days picker. */}
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1.5">
-            <Label htmlFor="bp-from">Pickup</Label>
+            <Label htmlFor="bp-from">{tr("Pickup")}</Label>
             <button
               id="bp-from"
               type="button"
@@ -903,11 +999,11 @@ function BookingPanel({
                 !from && "text-muted-foreground",
               )}
             >
-              {from ? formatIsoDate(from) : "Add date"}
+              {from ? formatIsoDate(from, tr.language) : tr("Add date")}
             </button>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="bp-to">Return</Label>
+            <Label htmlFor="bp-to">{tr("Return")}</Label>
             <button
               id="bp-to"
               type="button"
@@ -918,7 +1014,7 @@ function BookingPanel({
                 !to && "text-muted-foreground",
               )}
             >
-              {to ? formatIsoDate(to) : "Add date"}
+              {to ? formatIsoDate(to, tr.language) : tr("Add date")}
             </button>
           </div>
         </div>
@@ -941,14 +1037,13 @@ function BookingPanel({
             className="rounded-[var(--radius-sm)] border border-red-200 bg-red-50 p-3 text-xs text-red-700"
             role="alert"
           >
-            The car is unavailable on some of these days. Pick different dates —
-            blocked days are marked in the calendar.
+            {tr("The car is unavailable on some of these days. Pick different dates — blocked days are marked in the calendar.")}
           </p>
         ) : null}
 
         {/* Pickup choice: branch pickup or delivery to a zone */}
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">Pickup option</legend>
+          <legend className="text-sm font-medium">{tr("Pickup option")}</legend>
           <label className="flex items-center gap-2 text-sm">
             <input
               type="radio"
@@ -956,7 +1051,7 @@ function BookingPanel({
               checked={pickup === "branch_pickup"}
               onChange={() => setPickup("branch_pickup")}
             />
-            Pick up at the branch (free)
+            {tr("Pick up at the branch (free)")}
           </label>
           <label className="flex items-center gap-2 text-sm">
             <input
@@ -967,11 +1062,11 @@ function BookingPanel({
               onChange={() => setPickup("delivery")}
             />
             {addressDelivery
-              ? "Deliver to my address (extra fee)"
-              : "Delivery (airport / hotel zone — extra fee)"}
+              ? tr("Deliver to my address (extra fee)")
+              : tr("Delivery (airport / hotel zone — extra fee)")}
             {!deliveryAvailable ? (
               <span className="text-xs text-muted-foreground">
-                (not offered)
+                {tr("(not offered)")}
               </span>
             ) : null}
           </label>
@@ -981,7 +1076,7 @@ function BookingPanel({
           addressDelivery ? (
             <div className="space-y-3">
               <div className="space-y-1.5">
-                <Label htmlFor="bp-address">Delivery address</Label>
+                <Label htmlFor="bp-address">{tr("Delivery address")}</Label>
                 <AddressAutocomplete
                   id="bp-address"
                   countryCode={car.location.countryCode}
@@ -989,20 +1084,20 @@ function BookingPanel({
                   onClear={() => setDeliveryAddr(null)}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Fee from{" "}
+                  {tr("Fee from")}{" "}
                   {formatMoneyCents(car.branch.renterDeliveryBaseFeeCents)} +{" "}
                   {formatMoneyCents(car.branch.renterDeliveryPerKmCents)}/km
                   {car.branch.deliveryMaxKm
-                    ? ` · within ${car.branch.deliveryMaxKm} km`
+                    ? " " + tr("· within {0} km", car.branch.deliveryMaxKm)
                     : ""}
                   .
                 </p>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="bp-ref">Reference (optional)</Label>
+                <Label htmlFor="bp-ref">{tr("Reference (optional)")}</Label>
                 <Input
                   id="bp-ref"
-                  placeholder="e.g. blue gate, ring twice"
+                  placeholder={tr("e.g. blue gate, ring twice")}
                   value={deliveryReference}
                   maxLength={300}
                   onChange={(e) => setDeliveryReference(e.target.value)}
@@ -1011,13 +1106,13 @@ function BookingPanel({
             </div>
           ) : (
             <div className="space-y-1.5">
-              <Label htmlFor="bp-zone">Delivery zone</Label>
+              <Label htmlFor="bp-zone">{tr("Delivery zone")}</Label>
               <Select
                 id="bp-zone"
                 value={zoneId}
                 onChange={(e) => setZoneId(e.target.value)}
               >
-                <option value="">Select a zone</option>
+                <option value="">{tr("Select a zone")}</option>
                 {zones.map((z) => (
                   <option key={z.id} value={z.id}>
                     {z.name} (+{formatMoneyCents(z.renterFeeCents)})
@@ -1031,11 +1126,11 @@ function BookingPanel({
         {/* Server-side quote — rendered verbatim, never computed here. */}
         {quoteReady ? (
           !consent.snapshot && (quoteQuery.isLoading || consent.refreshing) ? (
-            <LoadingState label="Getting your quote…" className="py-4" />
+            <LoadingState label={tr("Getting your quote…")} className="py-4" />
           ) : !consent.snapshot && quoteQuery.isError ? (
             <ErrorState
-              title="Quote unavailable"
-              message={describeRequestError(quoteQuery.error).message}
+              title={tr("Quote unavailable")}
+              message={tr(describeRequestError(quoteQuery.error).message)}
               onRetry={() => quoteQuery.refetch()}
               className="py-4"
             />
@@ -1051,21 +1146,20 @@ function BookingPanel({
               />
               {quote.depositRequired ? (
                 <p className="mt-2 text-xs text-muted-foreground">
-                  The security deposit is a separate hold at check-in, as stated
-                  in the agreement.
+                  {tr("The security deposit is a separate hold at check-in, as stated in the agreement.")}
                 </p>
               ) : null}
             </div>
           ) : null
         ) : (
           <p className="text-sm text-muted-foreground">
-            Choose dates
+            {tr("Choose dates")}
             {pickup === "delivery"
               ? addressDelivery
-                ? " and a delivery address"
-                : " and a zone"
+                ? " " + tr("and a delivery address")
+                : " " + tr("and a zone")
               : ""}{" "}
-            to see the total.
+            {tr("to see the total.")}
           </p>
         )}
 
@@ -1073,7 +1167,7 @@ function BookingPanel({
             the backend's own default (the most recently saved card). */}
         {status === "authenticated" && isVerified && hasCard ? (
           <div className="space-y-1.5">
-            <Label htmlFor="bp-card">Pay with</Label>
+            <Label htmlFor="bp-card">{tr("Pay with")}</Label>
             <Select
               id="bp-card"
               value={selectedCard?.id ?? ""}
@@ -1086,10 +1180,9 @@ function BookingPanel({
               ))}
             </Select>
             <p className="text-xs text-muted-foreground">
-              The hold is placed on this card and only captured when the agency
-              accepts.
+              {tr("We place a temporary hold on this card. You only pay for the rental if the agency accepts.")}
               {car.depositRequired
-                ? " The security deposit is held on the same card at check-in."
+                ? " " + tr("The security deposit is held on the same card at check-in.")
                 : ""}
             </p>
           </div>
@@ -1100,9 +1193,8 @@ function BookingPanel({
           <p className="flex items-start gap-2 rounded-[var(--radius-sm)] border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
             <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>
-              Your driver&apos;s license expires on{" "}
-              {formatIsoDate(licenseExpiryBeforeReturn)}, before this rental
-              ends. Renew your license or choose an earlier return date.
+              {tr("Your driver's license expires on")}{" "}
+              {formatIsoDate(licenseExpiryBeforeReturn, tr.language)}{tr(", before this rental ends. Renew your license or choose an earlier return date.")}
             </span>
           </p>
         ) : null}
@@ -1110,9 +1202,8 @@ function BookingPanel({
           <p className="flex items-start gap-2 rounded-[var(--radius-sm)] border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
             <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>
-              {car.agency.name} requires drivers to be at least{" "}
-              {car.agency.minDriverAge} on the pickup date, so this car cannot
-              be requested with your date of birth on file.
+              {car.agency.name}{" "}{tr("requires drivers to be at least")}{" "}
+              {car.agency.minDriverAge}{" "}{tr("on the pickup date, so this car cannot be requested with your date of birth on file.")}
             </span>
           </p>
         ) : null}
@@ -1120,14 +1211,14 @@ function BookingPanel({
           <p className="flex items-start gap-2 rounded-[var(--radius-sm)] border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
             <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>
-              Agencies check a minimum driver age.{" "}
+              {tr("Agencies check a minimum driver age.")}{" "}
               <Link
                 href="/account/settings/documents"
                 className="font-medium underline underline-offset-2"
               >
-                Add your date of birth
+                {tr("Add your date of birth")}
               </Link>{" "}
-              to your verification before requesting.
+              {tr("to your verification before requesting.")}
             </span>
           </p>
         ) : null}
@@ -1152,31 +1243,30 @@ function BookingPanel({
             error={termsError ?? undefined}
             label={
               <>
-                I agree to the{" "}
+                {tr("I agree to the")}{" "}
                 <Link
                   href="/legal/terms"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-primary underline underline-offset-2"
                 >
-                  Terms of Service
+                  {tr("Terms of Service")}
                 </Link>
-                , the cancellation policy and {car.agency.name}&apos;s rental
-                conditions above.
+                {tr(", the cancellation policy and")}{" "}{car.agency.name}{tr("'s rental conditions above.")}
               </>
             }
             hint={
               legal.isLoading ? (
-                "Loading the current terms…"
+                tr("Loading the current terms…")
               ) : legal.isError ? (
                 <>
-                  The current terms could not be loaded.{" "}
+                  {tr("The current terms could not be loaded.")}{" "}
                   <button
                     type="button"
                     className="text-primary underline underline-offset-2"
                     onClick={() => legal.refetch()}
                   >
-                    Try again
+                    {tr("Try again")}
                   </button>
                 </>
               ) : null
@@ -1198,16 +1288,16 @@ function BookingPanel({
               )
             }
           >
-            Log in to request
+            {tr("Log in to request")}
           </Button>
         ) : verifQuery.isLoading || cardsQuery.isLoading ? (
           <Button className="w-full" disabled>
-            Checking eligibility…
+            {tr("Checking eligibility…")}
           </Button>
         ) : verifQuery.isError || cardsQuery.isError ? (
           <div className="space-y-2 rounded-[var(--radius-sm)] border border-red-200 bg-red-50 p-3">
             <p className="text-xs text-red-700">
-              We could not check your booking eligibility. Please try again.
+              {tr("We could not check your booking eligibility. Please try again.")}
             </p>
             <Button
               type="button"
@@ -1218,7 +1308,7 @@ function BookingPanel({
                 if (cardsQuery.isError) void cardsQuery.refetch();
               }}
             >
-              Try again
+              {tr("Try again")}
             </Button>
           </div>
         ) : !isVerified ? (
@@ -1227,7 +1317,7 @@ function BookingPanel({
             variant="outline"
             onClick={() => router.push("/account/settings/documents")}
           >
-            Verify your identity to book
+            {tr("Verify your identity to book")}
           </Button>
         ) : !hasCard ? (
           <Button
@@ -1235,7 +1325,7 @@ function BookingPanel({
             variant="outline"
             onClick={() => router.push("/account/settings/payment-methods")}
           >
-            Add a payment method to book
+            {tr("Add a payment method to book")}
           </Button>
         ) : (
           <Button
@@ -1257,12 +1347,12 @@ function BookingPanel({
             onClick={openSignStep}
           >
             {requestMutation.isPending
-              ? "Sending request…"
+              ? tr("Sending request…")
               : payment.phase.step === "challenge"
-                ? "Waiting for your bank…"
+                ? tr("Waiting for your bank…")
                 : payment.phase.step === "verifying"
-                  ? "Verifying your payment…"
-                  : "Review agreement and request"}
+                  ? tr("Verifying your payment…")
+                  : tr("Review agreement and request")}
           </Button>
         )}
 
@@ -1288,7 +1378,7 @@ function BookingPanel({
               });
             }}
             signing={requestMutation.isPending}
-            error={requestError}
+            error={tr(requestError)}
           />
         )}
 
@@ -1303,8 +1393,7 @@ function BookingPanel({
             className="space-y-2 rounded-lg border border-border p-3 text-sm"
           >
             <p>
-              We could not confirm the result of your request. Check your
-              rentals and payment status before submitting another request.
+              {tr("We could not confirm the result of your request. Check your rentals and payment status before submitting another request.")}
             </p>
             <Link
               className="font-medium text-primary underline"
@@ -1315,8 +1404,8 @@ function BookingPanel({
               }
             >
               {consent.uncertain.bookingId
-                ? "Check this booking"
-                : "Check my rentals"}
+                ? tr("Check this booking")
+                : tr("Check my rentals")}
             </Link>
           </div>
         )}
@@ -1325,8 +1414,7 @@ function BookingPanel({
         {payment.phase.step === "challenge" ? (
           <p className="flex items-start gap-2 rounded-[var(--radius-sm)] border border-border bg-muted/60 p-3 text-xs text-muted-foreground">
             <Loader2 className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin" />
-            Your bank asked for extra verification. Complete the challenge in
-            the window that just opened — we&apos;ll take it from there.
+            {tr("Your bank asked for extra verification. Complete the challenge in the window that just opened — we'll take it from there.")}
           </p>
         ) : null}
 
@@ -1334,8 +1422,7 @@ function BookingPanel({
         {payment.phase.step === "verifying" ? (
           <p className="flex items-start gap-2 rounded-[var(--radius-sm)] border border-border bg-muted/60 p-3 text-xs text-muted-foreground">
             <Loader2 className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin" />
-            Verifying your payment… this usually takes a few seconds. Please
-            keep this page open.
+            {tr("Verifying your payment… this usually takes a few seconds. Please keep this page open.")}
           </p>
         ) : null}
 
@@ -1348,7 +1435,7 @@ function BookingPanel({
                 className="text-sm font-medium text-primary underline"
                 href={`/account/bookings/${submittedBookingId}`}
               >
-                Check this booking before trying again
+                {tr("Check this booking before trying again")}
               </Link>
             ) : (
               <Button
@@ -1357,7 +1444,7 @@ function BookingPanel({
                 variant="outline"
                 onClick={() => payment.reset()}
               >
-                Try again
+                {tr("Try again")}
               </Button>
             )}
           </div>
@@ -1366,7 +1453,7 @@ function BookingPanel({
         {status !== "authenticated" ? null : !isVerified &&
           !verifQuery.isLoading ? (
           <p className="text-xs text-muted-foreground">
-            A one-time identity check is required before your first booking.
+            {tr("A one-time identity check is required before your first booking.")}
           </p>
         ) : null}
 
@@ -1375,7 +1462,7 @@ function BookingPanel({
             className="space-y-2 rounded-[var(--radius-sm)] border border-red-200 bg-red-50 p-3"
             role="alert"
           >
-            <p className="text-sm text-red-700">{requestError.message}</p>
+            <p className="text-sm text-red-700">{tr(requestError.message)}</p>
             {requestError.action ? (
               <Link
                 href={requestError.action.href}
@@ -1388,12 +1475,7 @@ function BookingPanel({
         ) : null}
 
         <p className="flex items-start gap-2 text-xs text-muted-foreground">
-          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" />A
-          temporary card hold is placed when you request. Your card is charged
-          after the agency accepts and the free-cancellation period ends. The
-          agency has 24 hours to answer, after which an unanswered request
-          expires and the hold is released. You review and sign the rental
-          agreement before the request is sent.
+          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" />{tr("We place a temporary hold when you request. After the agency accepts, we charge when free cancellation ends or sooner if the hold is about to expire. If the agency does not answer within 24 hours, the request expires and we release the hold. You review and sign the rental agreement before sending the request.")}
         </p>
 
         <CancellationPolicySummary variant="inline" className="text-xs" />

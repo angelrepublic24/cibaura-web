@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { TriangleAlert } from "lucide-react";
 import { supportReportMailto } from "@/modules/bookings/helpers/support-report.helper";
 import { SUPPORT_EMAIL } from "@/shared/config/support";
@@ -11,7 +12,7 @@ import { buttonVariants } from "@/shared/components/ui/button";
  *
  * It sits directly above the cancel row, because the whole point is to be
  * read before that button is pressed: cancelling here is a LATE cancellation
- * and retains a share of the subtotal for the agency that did not turn up,
+ * and can retain part of the booking total,
  * while an admin cancelling the same booking refunds everything. The customer
  * cannot see that difference anywhere else on the page.
  *
@@ -24,19 +25,8 @@ import { buttonVariants } from "@/shared/components/ui/button";
  * date passed, not because the customer did anything, so it must not barge
  * into a screen reader mid-sentence when the clock crosses midnight.
  */
-export function ReportProblemNotice({
-  booking,
-  retentionPct,
-}: {
-  booking: BookingDetail;
-  /** Live policy figure; omitted while `GET /legal/current` is in flight. */
-  retentionPct?: number;
-}) {
-  const cost =
-    retentionPct !== undefined
-      ? `${retentionPct}% of the rental subtotal`
-      : "a share of the rental subtotal";
-
+export function ReportProblemNotice({ booking }: { booking: BookingDetail }) {
+  const tr = useTranslate();
   return (
     <div
       role="note"
@@ -46,24 +36,20 @@ export function ReportProblemNotice({
         <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
         <div className="min-w-0 space-y-1">
           <p className="text-sm font-medium text-warning">
-            Nobody there to hand over the car?
+            {tr("Nobody there to hand over the car?")}
           </p>
           <p className="text-sm text-muted-foreground">
-            Do not cancel yet. Cancelling now counts as a late cancellation and
-            keeps {cost} for {booking.agency.name}. Tell us instead: if the
-            agency did not deliver the car, our team cancels the booking for
-            you with a <span className="font-medium">full refund</span>, back
-            on your card within a few business days.
+            {tr("Contact support before cancelling. A late cancellation can reduce your refund. If {0} did not deliver the car, our team can review your case and arrange a full refund.", booking.agency.name)}
           </p>
           <p className="text-sm text-muted-foreground">
-            Or write to{" "}
+            {tr("Or write to")}{" "}
             <a
               href={`mailto:${SUPPORT_EMAIL}`}
               className="text-primary underline underline-offset-2"
             >
               {SUPPORT_EMAIL}
             </a>{" "}
-            quoting booking {booking.id}.
+            {tr("quoting booking")}{" "}{booking.id}.
           </p>
         </div>
       </div>
@@ -71,7 +57,7 @@ export function ReportProblemNotice({
         href={supportReportMailto(booking)}
         className={buttonVariants({ size: "sm" })}
       >
-        Report a problem
+        {tr("Report a problem")}
       </a>
     </div>
   );

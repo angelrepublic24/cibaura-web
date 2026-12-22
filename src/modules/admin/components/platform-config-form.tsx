@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useId, useState } from "react";
 import { useForm, type FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -322,6 +323,7 @@ const SECTIONS: SectionSpec[] = [
 type FieldFlags = Partial<Record<keyof PlatformConfigFormValues, boolean>>;
 
 export function PlatformConfigForm({ config }: { config: PlatformConfig }) {
+  const tr = useTranslate();
   const [saved, setSaved] = useState(false);
   const [active, setActive] = useState<SectionId>("money");
   const form = useForm<PlatformConfigFormValues>({
@@ -405,7 +407,7 @@ export function PlatformConfigForm({ config }: { config: PlatformConfig }) {
             aria-labelledby={`settings-tab-${section.id}`}
             hidden={section.id !== active}
           >
-            <SettingGroup title={section.title} description={section.description}>
+            <SettingGroup title={tr(section.title)} description={tr(section.description)}>
               {renderSection(section.id, form, dirty, errors)}
             </SettingGroup>
           </div>
@@ -422,7 +424,7 @@ export function PlatformConfigForm({ config }: { config: PlatformConfig }) {
         */}
         <div className="sticky bottom-0 -mx-6 mt-8 flex flex-wrap items-center gap-3 border-t border-border bg-background/85 px-6 py-3 backdrop-blur-md">
           <Button type="submit" disabled={!isDirty || mutation.isPending}>
-            {mutation.isPending ? "Saving..." : "Save settings"}
+            {mutation.isPending ? tr("Saving...") : tr("Save settings")}
           </Button>
           <Button
             type="button"
@@ -434,7 +436,7 @@ export function PlatformConfigForm({ config }: { config: PlatformConfig }) {
               mutation.reset();
             }}
           >
-            Discard changes
+            {tr("Discard changes")}
           </Button>
 
           {mutation.error ? (
@@ -443,12 +445,12 @@ export function PlatformConfigForm({ config }: { config: PlatformConfig }) {
             </p>
           ) : firstInvalidSection ? (
             <p className="text-sm text-destructive" role="alert">
-              Nothing was saved — check the highlighted value under{" "}
+              {tr("Nothing was saved — check the highlighted value under")}{" "}
               <span className="font-semibold">{firstInvalidSection.tab}</span>.
             </p>
           ) : saved && !isDirty ? (
             <p className="text-sm text-success" role="status">
-              Settings saved.
+              {tr("Settings saved.")}
             </p>
           ) : changedCount > 0 ? (
             // Saving is atomic across all seven tabs, so the count has to be
@@ -458,8 +460,7 @@ export function PlatformConfigForm({ config }: { config: PlatformConfig }) {
               <span className="font-semibold text-foreground">
                 {changedCount}
               </span>{" "}
-              {changedCount === 1 ? "setting" : "settings"} changed, not saved
-              yet
+              {changedCount === 1 ? tr("setting") : tr("settings")}{" "}{tr("changed, not saved yet")}
             </p>
           ) : null}
         </div>
@@ -559,10 +560,11 @@ function SectionTabs({
   dirty: FieldFlags;
   errors: FieldErrors<PlatformConfigFormValues>;
 }) {
+  const tr = useTranslate();
   return (
     <div
       role="tablist"
-      aria-label="Settings sections"
+      aria-label={tr("Settings sections")}
       className="-mx-6 flex gap-1 overflow-x-auto border-b border-border px-6"
     >
       {SECTIONS.map((section) => {
@@ -616,14 +618,15 @@ function NumberSetting({
   changed: boolean;
   error?: string;
 }) {
+  const tr = useTranslate();
   const id = useId();
   return (
     <SettingRow
       htmlFor={id}
       name={field.label}
-      description={field.hint}
+      description={tr(field.hint)}
       changed={changed}
-      error={error}
+      error={tr(error)}
       control={
         <div className="flex items-center gap-2">
           <Input
@@ -657,14 +660,15 @@ function TaxBaseSetting({
   changed: boolean;
   error?: string;
 }) {
+  const tr = useTranslate();
   const id = useId();
   return (
     <SettingRow
       htmlFor={id}
       name="Tax applies to"
-      description="A fiscal decision, not a platform default — in the DR, ITBIS is owed on the service fee rather than on the host's rental price."
+      description={tr("A fiscal decision, not a platform default — in the DR, ITBIS is owed on the service fee rather than on the host's rental price.")}
       changed={changed}
-      error={error}
+      error={tr(error)}
       control={
         <Select
           id={id}
@@ -674,7 +678,7 @@ function TaxBaseSetting({
         >
           {TAX_BASES.map((base) => (
             <option key={base} value={base}>
-              {TAX_BASE_LABELS[base]}
+              {tr(TAX_BASE_LABELS[base])}
             </option>
           ))}
         </Select>
@@ -714,6 +718,7 @@ function SwitchSetting({
  * should see why the number is still 0.
  */
 function TaxDefectWarning() {
+  const tr = useTranslate();
   return (
     <div
       role="note"
@@ -722,14 +727,10 @@ function TaxDefectWarning() {
       <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
       <div className="space-y-1 text-sm">
         <p className="font-medium text-warning">
-          Open defect — leave the tax rate at 0 for now
+          {tr("Open defect — leave the tax rate at 0 for now")}
         </p>
         <p className="text-muted-foreground">
-          A partial refund does not adjust the tax. On an early return the
-          booking keeps the tax computed on the original amount while only the
-          unused days are refunded, so any rate above 0 over-charges the renter
-          on every shortened rental. Cancellations are unaffected: they remit no
-          tax at all.
+          {tr("A partial refund does not adjust the tax. On an early return the booking keeps the tax computed on the original amount while only the unused days are refunded, so any rate above 0 over-charges the renter on every shortened rental. Cancellations are unaffected: they remit no tax at all.")}
         </p>
       </div>
     </div>

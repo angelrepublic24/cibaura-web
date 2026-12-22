@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
@@ -127,6 +128,7 @@ export function AgencyAccessRevoked({
   status?: AgencyVerificationStatus;
   reason?: string | null;
 }) {
+  const tr = useTranslate();
   const { heading, lead, next } = REVOKED_COPY[status] ?? REVOKED_COPY.rejected;
 
   return (
@@ -139,28 +141,27 @@ export function AgencyAccessRevoked({
       {reason ? (
         <div className="w-full rounded-[var(--radius)] border border-destructive/30 bg-destructive/10 p-4 text-left">
           <p className="text-xs font-medium uppercase tracking-wide text-destructive">
-            Reason
+            {tr("Reason")}
           </p>
           <p className="mt-1 text-sm text-foreground">{reason}</p>
         </div>
       ) : null}
       <div className="w-full rounded-[var(--radius)] border border-border bg-surface p-4 text-left">
-        <p className="text-sm font-medium text-foreground">What to do next</p>
+        <p className="text-sm font-medium text-foreground">{tr("What to do next")}</p>
         <p className="mt-1 text-sm text-muted-foreground">{next}</p>
       </div>
       <p className="text-sm text-muted-foreground">
-        Your customer account is untouched — you can keep renting cars on
-        Cibaura.
+        {tr("Your customer account is untouched — you can keep renting cars on Cibaura.")}
       </p>
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Link href="/" className={buttonVariants({ variant: "default" })}>
-          Browse cars
+          {tr("Browse cars")}
         </Link>
         <Link
           href="/account"
           className={buttonVariants({ variant: "outline" })}
         >
-          Rentals
+          {tr("Rentals")}
         </Link>
       </div>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ export function StarRating({
   showValue?: boolean;
   className?: string;
 }) {
+  const tr = useTranslate();
   const safeRating = Number.isFinite(rating) ? rating : 0;
   const reviewCount = Number.isFinite(count) ? (count as number) : 0;
   const rounded = Math.round(safeRating);
@@ -53,11 +55,11 @@ export function StarRating({
         reviewCount === 0 ? (
           // NOT "New". On a car card this sits two lines under the model
           // year, where "New" reads as "new car" rather than "new host".
-          <span className="text-xs text-muted-foreground">No reviews yet</span>
+          <span className="text-xs text-muted-foreground">{tr("No reviews yet")}</span>
         ) : (
           <span className="text-xs text-muted-foreground">
             {safeRating.toFixed(1)}
-            {` · ${reviewCount} review${reviewCount === 1 ? "" : "s"}`}
+            {" " + tr("· {0} review{1}", reviewCount, reviewCount === 1 ? "" : "s")}
           </span>
         )
       ) : null}
@@ -75,6 +77,7 @@ export function StarPicker({
   onChange: (rating: number) => void;
   size?: number;
 }) {
+  const tr = useTranslate();
   const [hover, setHover] = useState(0);
   const shown = hover || value;
   return (
@@ -83,7 +86,7 @@ export function StarPicker({
         <button
           key={i}
           type="button"
-          aria-label={`${i} star${i === 1 ? "" : "s"}`}
+          aria-label={tr("{0} star{1}", i, i === 1 ? "" : "s")}
           onMouseEnter={() => setHover(i)}
           onClick={() => onChange(i)}
           className="rounded transition-transform hover:scale-110"

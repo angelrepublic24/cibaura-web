@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -32,6 +33,7 @@ export function RoleGuard({
   allow: Role[];
   children: React.ReactNode;
 }) {
+  const tr = useTranslate();
   const me = useMe(); // hydrate the session store
   const router = useRouter();
   const pathname = usePathname();
@@ -50,25 +52,25 @@ export function RoleGuard({
     if (me.isError) {
       return (
         <ErrorState
-          title="Could not check your session"
+          title={tr("Could not check your session")}
           message={getErrorMessage(me.error, "Please try again.")}
           onRetry={() => me.refetch()}
         />
       );
     }
-    return <LoadingState label="Checking session…" />;
+    return <LoadingState label={tr("Checking session…")} />;
   }
-  if (status === "guest") return <LoadingState label="Redirecting to login…" />;
+  if (status === "guest") return <LoadingState label={tr("Redirecting to login…")} />;
 
   if (!allowed) {
     return (
       <div className="mx-auto flex max-w-md flex-col items-center gap-3 py-16 text-center">
-        <h2 className="text-lg font-semibold">No access</h2>
+        <h2 className="text-lg font-semibold">{tr("No access")}</h2>
         <p className="text-sm text-muted-foreground">
-          Your account does not have permission to view this area.
+          {tr("Your account does not have permission to view this area.")}
         </p>
         <Link href="/" className={buttonVariants({ variant: "outline" })}>
-          Back to home
+          {tr("Back to home")}
         </Link>
       </div>
     );

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import { ChevronDown, ChevronUp, ShieldCheck } from "lucide-react";
 
@@ -44,6 +45,7 @@ export function RentalPolicyCard({
   agencyName: string;
   className?: string;
 }) {
+  const tr = useTranslate();
   const [showAgreement, setShowAgreement] = useState(false);
   const contract = usePublicContract(
     "rental_agreement",
@@ -55,40 +57,36 @@ export function RentalPolicyCard({
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <ShieldCheck className="h-4 w-4 text-primary" />
-          Deposit and cancellation policy
+          {tr("Deposit and cancellation policy")}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
         <div className="rounded-[var(--radius-sm)] bg-muted/60 p-3">
           <p className="text-xs uppercase tracking-wide text-muted-foreground">
-            Security deposit
+            {tr("Security deposit")}
           </p>
           {depositRequired ? (
             <>
               <p className="mt-0.5 text-lg font-semibold text-foreground">
-                {formatMoneyCents(depositCents)} — held and returned
+                {formatMoneyCents(depositCents)}{" "}{tr("— held and returned")}
               </p>
               <p className="mt-1 text-muted-foreground">
-                Held on your card when {agencyName} starts the check-in — not
-                charged, and not part of your total — and released after
-                check-out. If the host reports damage, you can accept or
-                reject the claim before anything is captured; an admin decides
-                when you disagree.
+                {tr("Held on your card when")}{" "}{agencyName}{" "}{tr("starts the check-in — not charged, and not part of your total — and released after check-out. If the host reports damage, you can accept or reject the claim before anything is captured; an admin decides when you disagree.")}
               </p>
               <p className="mt-2 text-xs text-muted-foreground">
-                The deposit is confirmed when the booking is created.
+                {tr("The deposit is confirmed when the booking is created.")}
               </p>
             </>
           ) : (
             <p className="mt-0.5 font-semibold text-foreground">
-              No deposit required
+              {tr("No deposit required")}
             </p>
           )}
         </div>
 
         <div>
           <p className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">
-            Cancellation and early return
+            {tr("Cancellation and early return")}
           </p>
           <CancellationPolicySummary variant="list" className="text-sm" />
         </div>
@@ -102,11 +100,11 @@ export function RentalPolicyCard({
           >
             {showAgreement ? (
               <>
-                Hide the rental agreement <ChevronUp className="h-3.5 w-3.5" />
+                {tr("Hide the rental agreement")}{" "}<ChevronUp className="h-3.5 w-3.5" />
               </>
             ) : (
               <>
-                Read the rental agreement you will sign{" "}
+                {tr("Read the rental agreement you will sign")}{" "}
                 <ChevronDown className="h-3.5 w-3.5" />
               </>
             )}
@@ -125,7 +123,7 @@ export function RentalPolicyCard({
                     contract.error,
                     API_ERROR_CODES.TEMPLATE_NOT_PUBLISHED,
                   )
-                    ? "The rental agreement is not published yet. You will read the full text before signing your request."
+                    ? tr("The rental agreement is not published yet. You will read the full text before signing your request.")
                     : getErrorMessage(
                         contract.error,
                         "The agreement could not be loaded right now.",
@@ -137,7 +135,7 @@ export function RentalPolicyCard({
                   variant="outline"
                   onClick={() => contract.refetch()}
                 >
-                  Try again
+                  {tr("Try again")}
                 </Button>
               </div>
             ) : contract.data ? (
@@ -147,14 +145,12 @@ export function RentalPolicyCard({
                     {contract.data.title}
                   </p>
                   <span className="text-xs text-muted-foreground">
-                    Version {contract.data.version}
+                    {tr("Version")}{" "}{contract.data.version}
                   </span>
                 </div>
                 <ContractHtml html={contract.data.html} className="max-h-80" />
                 <p className="text-xs text-muted-foreground">
-                  Bracketed placeholders are filled in with your details, the
-                  car and the host when you request — you will see and sign that
-                  exact text.
+                  {tr("Bracketed placeholders are filled in with your details, the car and the host when you request — you will see and sign that exact text.")}
                 </p>
               </div>
             ) : null

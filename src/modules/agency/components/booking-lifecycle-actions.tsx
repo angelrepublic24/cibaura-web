@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import Link from "next/link";
 
@@ -50,6 +51,7 @@ export function BookingLifecycleActions({
   booking: Booking;
   surface?: "inbox" | "detail";
 }) {
+  const tr = useTranslate();
   const { can } = usePermission();
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
@@ -117,7 +119,7 @@ export function BookingLifecycleActions({
       className="text-destructive hover:text-destructive"
       onClick={() => setCancelOpen(true)}
     >
-      Cancel booking
+      {tr("Cancel booking")}
     </Button>
   );
 
@@ -133,10 +135,10 @@ export function BookingLifecycleActions({
     case "requested":
       actions = rejecting ? (
         <div className="space-y-2 rounded-lg border border-border p-3">
-          <Label htmlFor={`reason-${booking.id}`}>Reason for rejection</Label>
+          <Label htmlFor={`reason-${booking.id}`}>{tr("Reason for rejection")}</Label>
           <Input
             id={`reason-${booking.id}`}
-            placeholder="e.g. Car unavailable for these dates"
+            placeholder={tr("e.g. Car unavailable for these dates")}
             maxLength={REASON_MAX}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
@@ -148,7 +150,7 @@ export function BookingLifecycleActions({
               disabled={busy || !reasonValid}
               onClick={() => mutation.mutate("reject")}
             >
-              {busy ? "Rejecting…" : "Confirm reject"}
+              {busy ? tr("Rejecting…") : tr("Confirm reject")}
             </Button>
             <Button
               variant="outline"
@@ -156,14 +158,14 @@ export function BookingLifecycleActions({
               disabled={busy}
               onClick={() => setRejecting(false)}
             >
-              Cancel
+              {tr("Cancel")}
             </Button>
           </div>
         </div>
       ) : (
         <div className="flex gap-2">
           <Button size="sm" disabled={busy} onClick={() => mutation.mutate("accept")}>
-            {busy ? "Accepting…" : "Accept"}
+            {busy ? tr("Accepting…") : tr("Accept")}
           </Button>
           <Button
             variant="outline"
@@ -171,7 +173,7 @@ export function BookingLifecycleActions({
             disabled={busy}
             onClick={() => setRejecting(true)}
           >
-            Reject
+            {tr("Reject")}
           </Button>
         </div>
       );
@@ -207,7 +209,7 @@ export function BookingLifecycleActions({
       {mutation.error ? (
         <p className="text-sm text-destructive">
           {isApiErrorCode(mutation.error, API_ERROR_CODES.PERIOD_ALREADY_STARTED)
-            ? "The rental start date has already passed — this request can no longer be accepted."
+            ? tr("The rental start date has already passed — this request can no longer be accepted.")
             : mutation.error.message}
         </p>
       ) : null}
@@ -217,10 +219,10 @@ export function BookingLifecycleActions({
         onClose={() => setCancelOpen(false)}
         title={
           booking.state === "active"
-            ? "Cancel this rental now?"
-            : "Cancel this booking?"
+            ? tr("Cancel this rental now?")
+            : tr("Cancel this booking?")
         }
-        description="The customer will be refunded in full. This cannot be undone."
+        description={tr("The customer will be refunded in full. This cannot be undone.")}
         notice={
           booking.state === "accepted" ? (
             <CancellationCoverNotice
@@ -231,12 +233,12 @@ export function BookingLifecycleActions({
           ) : undefined
         }
         field={{
-          label: "Reason",
+          label: tr("Reason"),
           placeholder:
             booking.state === "active"
-              ? "e.g. Car returned early after a breakdown"
-              : "e.g. The car needs unexpected repairs",
-          hint: "Shown to the customer with the cancellation notice.",
+              ? tr("e.g. Car returned early after a breakdown")
+              : tr("e.g. The car needs unexpected repairs"),
+          hint: tr("Shown to the customer with the cancellation notice."),
           minLength: REASON_MIN,
           maxLength: REASON_MAX,
         }}

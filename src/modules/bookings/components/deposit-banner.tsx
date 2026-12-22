@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -72,12 +73,13 @@ function Panel({
   title: string;
   children?: React.ReactNode;
 }) {
+  const tr = useTranslate();
   return (
     <div
       className={cn("rounded-[var(--radius-sm)] border p-4", TONE_CLASS[tone])}
       role="status"
     >
-      <p className={cn("text-sm font-semibold", TONE_TEXT[tone])}>{title}</p>
+      <p className={cn("text-sm font-semibold", TONE_TEXT[tone])}>{tr(title)}</p>
       {children ? (
         <div className={cn("mt-1 space-y-2 text-sm", TONE_TEXT[tone])}>
           {children}
@@ -100,6 +102,7 @@ function Panel({
  * The amounts are the server's; nothing is derived here.
  */
 export function DepositBanner({ booking }: { booking: BookingDetail }) {
+  const tr = useTranslate();
   const refreshBooking = useInvalidateBooking(booking.id);
   const deposit = booking.deposit;
   const isTerminal = BOOKING_TERMINAL_STATES.includes(booking.state);
@@ -121,18 +124,15 @@ export function DepositBanner({ booking }: { booking: BookingDetail }) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <ShieldCheck className="h-4 w-4" />
-            Security deposit
+            {tr("Security deposit")}
           </CardTitle>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">
-          A deposit of{" "}
+          {tr("A deposit of")}{" "}
           <span className="font-medium text-foreground">
             {formatMoneyCents(booking.depositCents, booking.pricing.currency)}
           </span>{" "}
-          is held on your card when {booking.agency.name} starts the check-in
-          — not charged. It is released after check-out unless the host
-          reports damage, in which case you can respond before anything is
-          captured.
+          {tr("is held on your card when")}{" "}{booking.agency.name}{" "}{tr("starts the check-in — not charged. It is released after check-out unless the host reports damage, in which case you can respond before anything is captured.")}
         </CardContent>
       </Card>
     );
@@ -149,9 +149,9 @@ export function DepositBanner({ booking }: { booking: BookingDetail }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <ShieldCheck className="h-4 w-4" />
-            Security deposit · {amount}
+            {tr("Security deposit ·")}{" "}{amount}
           </CardTitle>
-          <Badge variant={meta.tone}>{meta.label}</Badge>
+          <Badge variant={meta.tone}>{tr(meta.label)}</Badge>
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -188,6 +188,7 @@ function DepositBody({
   amount: string;
   challenge: ReturnType<typeof useRequestPayment>;
 }) {
+  const tr = useTranslate();
   const phase = challenge.phase;
   // The hook's terminal phases only speak until the server catches up
   // (webhook → refetch); after that the server's status is the truth, so a
@@ -201,30 +202,30 @@ function DepositBody({
         tone="warning"
         title={
           phase.step === "challenge"
-            ? "Bank verification in progress"
-            : "Verifying the deposit hold…"
+            ? tr("Bank verification in progress")
+            : tr("Verifying the deposit hold…")
         }
       >
         <p className="flex items-start gap-2">
           <Loader2 className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin" />
           {phase.step === "challenge"
-            ? "Complete the verification step in your bank's window. Keep this page open."
-            : "Verification passed — confirming the hold with the bank. This takes a few seconds."}
+            ? tr("Complete the verification step in your bank's window. Keep this page open.")
+            : tr("Verification passed — confirming the hold with the bank. This takes a few seconds.")}
         </p>
       </Panel>
     );
   }
   if (phase.step === "authorized" && !serverCaughtUp) {
     return (
-      <Panel tone="success" title="Deposit hold confirmed">
-        <p>{amount} is now held on your card. Nothing has been charged.</p>
+      <Panel tone="success" title={tr("Deposit hold confirmed")}>
+        <p>{amount}{" "}{tr("is now held on your card. Nothing has been charged.")}</p>
       </Panel>
     );
   }
   if (phase.step === "failed" && !serverCaughtUp) {
     return (
       <>
-        <Panel tone="danger" title="Deposit verification failed">
+        <Panel tone="danger" title={tr("Deposit verification failed")}>
           <p>{phase.message}</p>
         </Panel>
         <RetryDepositForm
@@ -242,21 +243,17 @@ function DepositBody({
   switch (deposit.status) {
     case "pending_hold":
       return (
-        <Panel tone="info" title="Placing the hold on your card">
+        <Panel tone="info" title={tr("Placing the hold on your card")}>
           <p>
-            {booking.agency.name} has started the check-in. We are placing a
-            hold of {amount} on the card used for this booking — it is not a
-            charge. This page updates automatically.
+            {booking.agency.name}{" "}{tr("has started the check-in. We are placing a hold of")}{" "}{amount}{" "}{tr("on the card used for this booking — it is not a charge. This page updates automatically.")}
           </p>
         </Panel>
       );
     case "requires_action":
       return (
-        <Panel tone="warning" title="Your bank needs to verify the deposit hold">
+        <Panel tone="warning" title={tr("Your bank needs to verify the deposit hold")}>
           <p>
-            The check-in cannot be completed until the hold of {amount} is
-            confirmed. Your bank requires a quick verification step; you have
-            not been charged.
+            {tr("The check-in cannot be completed until the hold of")}{" "}{amount}{" "}{tr("is confirmed. Your bank requires a quick verification step; you have not been charged.")}
           </p>
           {clientSecret ? (
             <Button
@@ -268,67 +265,57 @@ function DepositBody({
                 })
               }
             >
-              Complete verification
+              {tr("Complete verification")}
             </Button>
           ) : (
             <p className="text-xs">
-              Reload this page to continue the verification.
+              {tr("Reload this page to continue the verification.")}
             </p>
           )}
         </Panel>
       );
     case "held":
       return (
-        <Panel tone="success" title={`${amount} is held on your card`}>
+        <Panel tone="success" title={tr("{0} is held on your card", amount)}>
           <p>
-            This is a hold, not a charge. It is released automatically after
-            check-out unless the host reports damage — then you can accept or
-            reject the claim before anything is captured.
+            {tr("This is a hold, not a charge. It is released automatically after check-out unless the host reports damage — then you can accept or reject the claim before anything is captured.")}
             {deposit.captureBefore
-              ? ` Banks limit how long a hold lasts; if the rental runs past ${formatDateTime(deposit.captureBefore)} we renew it automatically on the same card.`
+              ? " " + tr("Banks limit how long a hold lasts; if the rental runs past {0} we renew it automatically on the same card.", formatDateTime(deposit.captureBefore, tr.language))
               : ""}
           </p>
         </Panel>
       );
     case "reauthorizing":
       return (
-        <Panel tone="info" title="Renewing the deposit hold">
+        <Panel tone="info" title={tr("Renewing the deposit hold")}>
           <p>
-            Your bank&apos;s hold window is ending, so we are placing a fresh
-            hold of {amount} on the same card and releasing the previous one.
-            No action is needed.
+            {tr("Your bank's hold window is ending, so we are placing a fresh hold of")}{" "}{amount}{" "}{tr("on the same card and releasing the previous one. No action is needed.")}
           </p>
         </Panel>
       );
     case "released":
       return (
-        <Panel tone="success" title="Deposit released">
+        <Panel tone="success" title={tr("Deposit released")}>
           <p>
-            The hold of {amount} was released — nothing was charged. A
-            released hold never shows as a charge and disappears from your
-            statement within a few business days.
+            {tr("The hold of")}{" "}{amount}{" "}{tr("was released — nothing was charged. A released hold never shows as a charge and disappears from your statement within a few business days.")}
           </p>
         </Panel>
       );
     case "captured":
       return (
-        <Panel tone="danger" title="Deposit captured for an approved damage claim">
+        <Panel tone="danger" title={tr("Deposit captured for an approved damage claim")}>
           <p>
-            {formatMoneyCents(deposit.capturedCents, deposit.currency)} of the{" "}
-            {amount} hold was captured following the approved claim (details
-            below). Any remainder was released to your card.
+            {formatMoneyCents(deposit.capturedCents, deposit.currency)}{" "}{tr("of the")}{" "}
+            {amount}{" "}{tr("hold was captured following the approved claim (details below). Any remainder was released to your card.")}
           </p>
         </Panel>
       );
     case "failed":
       return (
         <>
-          <Panel tone="danger" title="The deposit hold failed">
+          <Panel tone="danger" title={tr("The deposit hold failed")}>
             <p>
-              Your card declined the hold of {amount}. The host cannot
-              complete the check-in until a deposit is held. Nothing was
-              charged. Place the hold again — on this card or another saved
-              card.
+              {tr("Your card declined the hold of")}{" "}{amount}{tr(". The host cannot complete the check-in until a deposit is held. Nothing was charged. Place the hold again — on this card or another saved card.")}
             </p>
           </Panel>
           <RetryDepositForm booking={booking} challenge={challenge} />
@@ -337,12 +324,9 @@ function DepositBody({
     case "lapsed":
       return (
         <>
-          <Panel tone="danger" title="The deposit hold expired">
+          <Panel tone="danger" title={tr("The deposit hold expired")}>
             <p>
-              The bank&apos;s hold on {amount} expired before it could be
-              renewed. Nothing was charged. If the host files a damage claim,
-              our team will contact you about it. You can place a new hold
-              below.
+              {tr("The bank's hold on")}{" "}{amount}{" "}{tr("expired before it could be renewed. Nothing was charged. If the host files a damage claim, our team will contact you about it. You can place a new hold below.")}
             </p>
           </Panel>
           <RetryDepositForm booking={booking} challenge={challenge} />
@@ -350,8 +334,8 @@ function DepositBody({
       );
     default:
       return (
-        <Panel tone="info" title={`Deposit status: ${deposit.status}`}>
-          <p>{amount} deposit on this booking.</p>
+        <Panel tone="info" title={tr("Deposit status: {0}", deposit.status)}>
+          <p>{amount}{" "}{tr("deposit on this booking.")}</p>
         </Panel>
       );
   }
@@ -383,6 +367,7 @@ function RetryDepositForm({
   /** Clears a previous failed challenge before a new attempt. */
   onReset?: () => void;
 }) {
+  const tr = useTranslate();
   const cardsQuery = useMyPaymentMethods();
   const cards = cardsQuery.data ?? [];
 
@@ -416,9 +401,9 @@ function RetryDepositForm({
       onSubmit={form.handleSubmit(submit)}
     >
       <div className="space-y-1.5">
-        <Label htmlFor="deposit-card">Place the hold on</Label>
+        <Label htmlFor="deposit-card">{tr("Place the hold on")}</Label>
         {cardsQuery.isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading your cards…</p>
+          <p className="text-sm text-muted-foreground">{tr("Loading your cards…")}</p>
         ) : cardsQuery.isError ? (
           <div className="space-y-2">
             <p className="text-sm text-red-700">
@@ -430,19 +415,19 @@ function RetryDepositForm({
               variant="outline"
               onClick={() => cardsQuery.refetch()}
             >
-              Try again
+              {tr("Try again")}
             </Button>
           </div>
         ) : cards.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            You have no saved card.{" "}
+            {tr("You have no saved card.")}{" "}
             <Link
               href="/account/settings/payment-methods"
               className="font-medium text-primary underline underline-offset-2"
             >
-              Add a card
+              {tr("Add a card")}
             </Link>{" "}
-            and come back to place the hold.
+            {tr("and come back to place the hold.")}
           </p>
         ) : (
           <Select
@@ -451,7 +436,7 @@ function RetryDepositForm({
             disabled={retry.isPending}
             {...form.register("paymentMethodId")}
           >
-            <option value="">Choose a card</option>
+            <option value="">{tr("Choose a card")}</option>
             {cards.map((c) => (
               <option key={c.id} value={c.id}>
                 {formatCardOption(c)}
@@ -468,7 +453,7 @@ function RetryDepositForm({
 
       {retry.isError ? (
         <p className="text-sm text-destructive" role="alert">
-          {describeRetryError(retry.error)}
+          {tr(describeRetryError(retry.error))}
         </p>
       ) : null}
 
@@ -478,13 +463,13 @@ function RetryDepositForm({
           size="sm"
           disabled={retry.isPending || cards.length === 0}
         >
-          {retry.isPending ? "Placing the hold…" : "Place the deposit hold"}
+          {retry.isPending ? tr("Placing the hold…") : tr("Place the deposit hold")}
         </Button>
         <Link
           href="/account/settings/payment-methods"
           className="text-xs text-primary underline underline-offset-2"
         >
-          Manage cards
+          {tr("Manage cards")}
         </Link>
       </div>
     </form>

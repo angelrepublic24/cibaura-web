@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import { FileCheck2, Files, ImagePlus } from "lucide-react";
 import {
@@ -32,6 +33,7 @@ export function AdditionalFileLink({
   requestId: string;
   file: AdditionalFile;
 }) {
+  const tr = useTranslate();
   const view = useOpenSignedUrl(() =>
     additionalVerificationService.download(requestId, file.id),
   );
@@ -44,7 +46,7 @@ export function AdditionalFileLink({
         disabled={view.isPending}
         onClick={view.open}
       >
-        {view.isPending ? "Opening…" : "View file"}
+        {view.isPending ? tr("Opening…") : tr("View file")}
       </Button>
       {view.fallback && (
         <a
@@ -53,7 +55,7 @@ export function AdditionalFileLink({
           target="_blank"
           rel="noopener noreferrer"
         >
-          Open file
+          {tr("Open file")}
         </a>
       )}
       {view.isError && (
@@ -72,24 +74,25 @@ export function AdditionalRequestHistory({
   request: AdditionalRequest;
   admin?: boolean;
 }) {
+  const tr = useTranslate();
   return (
     <details className="mt-5 border-t border-border pt-4">
       <summary className="cursor-pointer text-xs font-medium">
-        Request history
+        {tr("Request history")}
       </summary>
       <ol className="mt-3 space-y-3 text-xs">
         {request.history.map((event) => (
           <li key={event.id}>
             <p className="font-medium">
-              {event.action.replaceAll("_", " ")} · revision {event.revision}
+              {event.action.replaceAll("_", " ")}{" "}{tr("· revision")}{" "}{event.revision}
             </p>
             <p className="text-muted-foreground">
               {event.actor === "admin"
-                ? "Cibaura verification"
+                ? tr("Cibaura verification")
                 : admin
-                  ? "Customer"
-                  : "You"}{" "}
-              · {formatDateTime(event.createdAt)}
+                  ? tr("Customer")
+                  : tr("You")}{" "}
+              · {formatDateTime(event.createdAt, tr.language)}
             </p>
             {event.note && <p className="mt-1">{event.note}</p>}
           </li>
@@ -104,6 +107,7 @@ function CustomerAdditionalRequest({
 }: {
   request: AdditionalRequest;
 }) {
+  const tr = useTranslate();
   const action = useAdditionalAction();
   const [fileError, setFileError] = useState<string | null>(null);
   const editing = ["requested", "correction_requested"].includes(
@@ -121,25 +125,25 @@ function CustomerAdditionalRequest({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <span className="settings-eyebrow">
-              Additional document request
+              {tr("Additional document request")}
             </span>
-            <h3>{ADDITIONAL_DOCUMENT_LABELS[request.documentType]}</h3>
-            <p>Requested by Cibaura verification</p>
+            <h3>{tr(ADDITIONAL_DOCUMENT_LABELS[request.documentType])}</h3>
+            <p>{tr("Requested by Cibaura verification")}</p>
           </div>
           <Badge
             variant={request.status === "approved" ? "success" : "secondary"}
           >
-            {ADDITIONAL_STATUS_LABELS[request.status]}
+            {tr(ADDITIONAL_STATUS_LABELS[request.status])}
           </Badge>
         </div>
       </div>
       <div className="settings-surface-body">
         <div className="rounded-lg bg-accent-soft p-4">
-          <h4 className="text-sm font-medium">Why we need this</h4>
+          <h4 className="text-sm font-medium">{tr("Why we need this")}</h4>
           <p className="mt-1 text-sm">{request.reason}</p>
           {request.requestedBy && (
             <p className="mt-2 text-xs text-muted-foreground">
-              Requested by {formatIsoDate(request.requestedBy)}
+              {tr("Requested by")}{" "}{formatIsoDate(request.requestedBy, tr.language)}
             </p>
           )}
         </div>
@@ -152,8 +156,8 @@ function CustomerAdditionalRequest({
           <>
             <p className="my-4 text-xs text-muted-foreground">
               {request.status === "correction_requested"
-                ? "Upload a complete replacement for this revision. Your previous submission remains in the history."
-                : "Files upload privately as a draft. Cibaura can review them only after you submit this request."}
+                ? tr("Upload a complete replacement for this revision. Your previous submission remains in the history.")
+                : tr("Files upload privately as a draft. Cibaura can review them only after you submit this request.")}
             </p>
             <div className="settings-upload-grid">
               {requiredAdditionalSlots(request).map((slot) => {
@@ -162,10 +166,10 @@ function CustomerAdditionalRequest({
                   <div className="settings-upload" key={slot}>
                     <div className="settings-upload-heading">
                       <label htmlFor={`extra-${request.id}-${slot}`}>
-                        {ADDITIONAL_SLOT_LABELS[slot]}
+                        {tr(ADDITIONAL_SLOT_LABELS[slot])}
                       </label>
                       <Badge variant={file ? "success" : "secondary"}>
-                        {file ? "Draft uploaded" : "Needed"}
+                        {file ? tr("Draft uploaded") : tr("Needed")}
                       </Badge>
                     </div>
                     <div className="settings-drop">
@@ -174,8 +178,8 @@ function CustomerAdditionalRequest({
                       ) : (
                         <ImagePlus aria-hidden="true" />
                       )}
-                      <strong>{file?.filename ?? "Choose a file"}</strong>
-                      <small>JPEG, PNG, WEBP or PDF · up to 10 MB</small>
+                      <strong>{file?.filename ?? tr("Choose a file")}</strong>
+                      <small>{tr("JPEG, PNG, WEBP or PDF · up to 10 MB")}</small>
                       <input
                         id={`extra-${request.id}-${slot}`}
                         type="file"
@@ -223,7 +227,7 @@ function CustomerAdditionalRequest({
             {current.map((file) => (
               <div key={file.id} className="settings-reference-row">
                 <div>
-                  <h4>{ADDITIONAL_SLOT_LABELS[file.slot]}</h4>
+                  <h4>{tr(ADDITIONAL_SLOT_LABELS[file.slot])}</h4>
                   <p>{file.filename}</p>
                 </div>
                 <AdditionalFileLink requestId={request.id} file={file} />
@@ -231,8 +235,7 @@ function CustomerAdditionalRequest({
             ))}
             {request.status === "submitted" && (
               <p className="text-sm text-muted-foreground">
-                Submitted for review. We&apos;ll notify you when there is an
-                update.
+                {tr("Submitted for review. We'll notify you when there is an update.")}
               </p>
             )}
           </div>
@@ -240,7 +243,7 @@ function CustomerAdditionalRequest({
         {older.length > 0 && (
           <details className="mt-5">
             <summary className="cursor-pointer text-xs font-medium">
-              Previous submitted files
+              {tr("Previous submitted files")}
             </summary>
             <ul className="mt-3 space-y-3">
               {older.map((file) => (
@@ -249,7 +252,7 @@ function CustomerAdditionalRequest({
                   className="flex min-w-0 flex-wrap items-center justify-between gap-3 text-xs"
                 >
                   <span className="break-all">
-                    Revision {file.revision} · {file.filename}
+                    {tr("Revision")}{" "}{file.revision} · {file.filename}
                   </span>
                   <AdditionalFileLink requestId={request.id} file={file} />
                 </li>
@@ -271,7 +274,7 @@ function CustomerAdditionalRequest({
       {editing && (
         <div className="settings-action-bar">
           <p>
-            Upload all requested files, then explicitly submit them for review.
+            {tr("Upload all requested files, then explicitly submit them for review.")}
           </p>
           <Button
             type="button"
@@ -284,7 +287,7 @@ function CustomerAdditionalRequest({
               })
             }
           >
-            {action.isPending ? "Saving…" : "Submit additional documents"}
+            {action.isPending ? tr("Saving…") : tr("Submit additional documents")}
           </Button>
         </div>
       )}
@@ -293,16 +296,17 @@ function CustomerAdditionalRequest({
 }
 
 export function AdditionalDocumentsPanel() {
+  const tr = useTranslate();
   const query = useAdditionalRequests();
   if (query.isError)
     return (
       <ErrorState
-        title="Could not load additional document requests"
+        title={tr("Could not load additional document requests")}
         message={getErrorMessage(query.error, "Please try again.")}
         onRetry={() => query.refetch()}
       />
     );
-  if (!query.data) return <LoadingState label="Loading additional requests…" />;
+  if (!query.data) return <LoadingState label={tr("Loading additional requests…")} />;
   if (query.data.length === 0)
     return (
       <section className="mt-7 flex items-start gap-3 border-t border-border pt-6">
@@ -311,9 +315,9 @@ export function AdditionalDocumentsPanel() {
           aria-hidden="true"
         />
         <div>
-          <h3 className="text-sm font-medium">Additional documents</h3>
+          <h3 className="text-sm font-medium">{tr("Additional documents")}</h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            No additional documents have been requested.
+            {tr("No additional documents have been requested.")}
           </p>
         </div>
       </section>

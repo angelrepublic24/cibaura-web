@@ -1,3 +1,4 @@
+import { Localized } from "@/shared/i18n/localized";
 import Link from "next/link";
 import { Building2, Car } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -27,20 +28,20 @@ export function SearchModeToggle({
     <div className="inline-flex w-full overflow-hidden rounded-md border border-border">
       {mode === "cars" ? (
         <span className={cn(base, active)}>
-          <Car className="h-4 w-4" /> Cars
+          <Car className="h-4 w-4" />{" "}<Localized text={"Cars"} />
         </span>
       ) : (
         <Link href={carsHref} className={cn(base, idle)}>
-          <Car className="h-4 w-4" /> Cars
+          <Car className="h-4 w-4" />{" "}<Localized text={"Cars"} />
         </Link>
       )}
       {mode === "agencies" ? (
         <span className={cn(base, active, "border-l border-border")}>
-          <Building2 className="h-4 w-4" /> Agencies
+          <Building2 className="h-4 w-4" />{" "}<Localized text={"Agencies"} />
         </span>
       ) : (
         <Link href={agenciesHref} className={cn(base, idle, "border-l border-border")}>
-          <Building2 className="h-4 w-4" /> Agencies
+          <Building2 className="h-4 w-4" />{" "}<Localized text={"Agencies"} />
         </Link>
       )}
     </div>

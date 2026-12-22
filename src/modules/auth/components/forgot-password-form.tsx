@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -26,6 +27,7 @@ import { Label } from "@/shared/components/ui/label";
  * a walk-in receive the account-claim email through the same route.
  */
 export function ForgotPasswordForm() {
+  const tr = useTranslate();
   const mutation = useForgotPassword();
 
   const form = useForm<ForgotPasswordFormValues>({
@@ -39,20 +41,19 @@ export function ForgotPasswordForm() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <MailCheck className="h-5 w-5 text-success" />
-            Check your inbox
+            {tr("Check your inbox")}
           </CardTitle>
           <CardDescription>
-            If an account exists for{" "}
+            {tr("If an account exists for")}{" "}
             <span className="font-medium text-foreground">
               {form.getValues("email")}
             </span>
-            , we have sent a link to reset your password. The link is valid
-            for 30 minutes and can be used once.
+            {tr(", we have sent a link to reset your password. The link is valid for 30 minutes and can be used once.")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Nothing arrived? Check your spam folder, or request a new link.
+            {tr("Nothing arrived? Check your spam folder, or request a new link.")}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -60,13 +61,13 @@ export function ForgotPasswordForm() {
               variant="outline"
               onClick={() => mutation.reset()}
             >
-              Send another link
+              {tr("Send another link")}
             </Button>
             <Link
               href="/auth/login"
               className="inline-flex h-10 items-center px-3 text-sm text-primary underline-offset-2 hover:underline"
             >
-              Back to log in
+              {tr("Back to log in")}
             </Link>
           </div>
         </CardContent>
@@ -77,10 +78,9 @@ export function ForgotPasswordForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Reset your password</CardTitle>
+        <CardTitle>{tr("Reset your password")}</CardTitle>
         <CardDescription>
-          Enter the email you registered with and we will send you a reset
-          link.
+          {tr("Enter the email you registered with and we will send you a reset link.")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -90,7 +90,7 @@ export function ForgotPasswordForm() {
           noValidate
         >
           <div className="space-y-1.5">
-            <Label htmlFor="forgot-email">Email</Label>
+            <Label htmlFor="forgot-email">{tr("Email")}</Label>
             <Input
               id="forgot-email"
               type="email"
@@ -119,14 +119,14 @@ export function ForgotPasswordForm() {
           ) : null}
 
           <Button type="submit" className="w-full" disabled={mutation.isPending}>
-            {mutation.isPending ? "Sending…" : "Send reset link"}
+            {mutation.isPending ? tr("Sending…") : tr("Send reset link")}
           </Button>
         </form>
 
         <p className="mt-4 text-center text-sm text-muted-foreground">
-          Remembered it?{" "}
+          {tr("Remembered it?")}{" "}
           <Link href="/auth/login" className="text-primary underline">
-            Log in
+            {tr("Log in")}
           </Link>
         </p>
       </CardContent>

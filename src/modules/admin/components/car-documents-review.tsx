@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 
 import { Car } from "lucide-react";
@@ -32,26 +33,27 @@ const DOC_TYPE_LABELS: Record<string, string> = {
  * verify/reject actions are the spec's `/admin/cars/:carId/documents` routes.
  */
 export function CarDocumentsReview({ agencyId }: { agencyId: string }) {
+  const tr = useTranslate();
   const cars = useAgencyCars(agencyId);
 
   return (
     <section>
       <h3 className="text-sm font-semibold text-foreground">
-        Vehicle registration documents
+        {tr("Vehicle registration documents")}
       </h3>
       <div className="mt-3">
         {cars.isLoading ? (
-          <LoadingState label="Loading the applicant's cars…" className="py-6" />
+          <LoadingState label={tr("Loading the applicant's cars…")} className="py-6" />
         ) : cars.isError ? (
           <ErrorState
-            title="Could not load the cars"
+            title={tr("Could not load the cars")}
             message={getErrorMessage(cars.error, "Please try again.")}
             onRetry={() => cars.refetch()}
             className="py-6"
           />
         ) : (cars.data ?? []).length === 0 ? (
           <p className="rounded-[var(--radius-sm)] border border-dashed border-border bg-muted/40 px-3 py-4 text-sm text-muted-foreground">
-            This applicant has not added any car yet.
+            {tr("This applicant has not added any car yet.")}
           </p>
         ) : (
           <ul className="space-y-3">
@@ -66,6 +68,7 @@ export function CarDocumentsReview({ agencyId }: { agencyId: string }) {
 }
 
 function CarDocumentsRow({ car }: { car: AgencyCar }) {
+  const tr = useTranslate();
   const docs = useCarDocuments(car.id);
   return (
     <li className="rounded-[var(--radius-sm)] border border-border">
@@ -82,17 +85,17 @@ function CarDocumentsRow({ car }: { car: AgencyCar }) {
         <span className="text-xs capitalize text-muted-foreground">{car.status}</span>
       </div>
       {docs.isLoading ? (
-        <LoadingState label="Loading documents…" className="py-4" />
+        <LoadingState label={tr("Loading documents…")} className="py-4" />
       ) : docs.isError ? (
         <ErrorState
-          title="Could not load documents"
+          title={tr("Could not load documents")}
           message={getErrorMessage(docs.error, "Please try again.")}
           onRetry={() => docs.refetch()}
           className="py-4"
         />
       ) : (docs.data ?? []).length === 0 ? (
         <p className="px-3 py-3 text-sm text-muted-foreground">
-          No registration document uploaded for this car.
+          {tr("No registration document uploaded for this car.")}
         </p>
       ) : (
         <ul className="divide-y divide-border">
@@ -106,6 +109,7 @@ function CarDocumentsRow({ car }: { car: AgencyCar }) {
 }
 
 function CarDocumentItem({ doc }: { doc: CarDocumentAdminDto }) {
+  const tr = useTranslate();
   const [rejectOpen, setRejectOpen] = useState(false);
 
   // A decision changes this car's documents, the application's
@@ -143,9 +147,9 @@ function CarDocumentItem({ doc }: { doc: CarDocumentAdminDto }) {
         <div className="min-w-0">
           <p className="truncate text-sm text-foreground">{doc.filename}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {DOC_TYPE_LABELS[doc.type] ?? doc.type} · uploaded{" "}
-            {formatDateTime(doc.uploadedAt)}
-            {doc.reviewedAt ? ` · reviewed ${formatDateTime(doc.reviewedAt)}` : ""}
+            {tr(DOC_TYPE_LABELS[doc.type] ?? doc.type)}{" "}{tr("· uploaded")}{" "}
+            {formatDateTime(doc.uploadedAt, tr.language)}
+            {doc.reviewedAt ? " " + tr("· reviewed {0}", formatDateTime(doc.reviewedAt, tr.language)) : ""}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -156,11 +160,11 @@ function CarDocumentItem({ doc }: { doc: CarDocumentAdminDto }) {
             disabled={view.isPending}
             onClick={() => view.mutate()}
           >
-            {view.isPending ? "Opening…" : "View"}
+            {view.isPending ? tr("Opening…") : tr("View")}
           </Button>
           {doc.status !== "verified" ? (
             <Button size="sm" disabled={busy} onClick={() => verify.mutate()}>
-              {verify.isPending ? "Verifying…" : "Verify"}
+              {verify.isPending ? tr("Verifying…") : tr("Verify")}
             </Button>
           ) : null}
           {doc.status === "pending" ? (
@@ -170,13 +174,13 @@ function CarDocumentItem({ doc }: { doc: CarDocumentAdminDto }) {
               disabled={busy}
               onClick={() => setRejectOpen(true)}
             >
-              Reject…
+              {tr("Reject…")}
             </Button>
           ) : null}
         </div>
       </div>
       {doc.status === "rejected" && doc.rejectionReason ? (
-        <p className="text-xs text-red-700">Rejected: {doc.rejectionReason}</p>
+        <p className="text-xs text-red-700">{tr("Rejected:")}{" "}{doc.rejectionReason}</p>
       ) : null}
       {view.error ? (
         <p className="text-sm text-destructive">
@@ -192,16 +196,16 @@ function CarDocumentItem({ doc }: { doc: CarDocumentAdminDto }) {
       <ReasonDialog
         open={rejectOpen}
         onClose={() => setRejectOpen(false)}
-        title="Reject this registration document?"
-        description="The host is notified and must upload a new file before the car can be published."
+        title={tr("Reject this registration document?")}
+        description={tr("The host is notified and must upload a new file before the car can be published.")}
         field={{
-          label: "Reason",
-          placeholder: "e.g. The plate on the document does not match the car",
-          hint: "Shown to the host.",
+          label: tr("Reason"),
+          placeholder: tr("e.g. The plate on the document does not match the car"),
+          hint: tr("Shown to the host."),
           minLength: 2,
           maxLength: 300,
         }}
-        confirmLabel="Reject document"
+        confirmLabel={tr("Reject document")}
         destructive
         onConfirm={async (value) => {
           await rejectDocument.mutateAsync({

@@ -1,3 +1,4 @@
+import { translationHooks } from "./helpers/translation-fixture.mjs";
 /** Real helper, hooks and components; synthetic session/API values only. */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -19,6 +20,7 @@ function load(file, modules = {}, extra = "") {
     {
       exports,
       require: (name) => {
+        if (name === "@/shared/i18n/use-translate") return translationHooks;
         if (name in modules) return modules[name];
         if (name === "react" || name === "react/jsx-runtime")
           return require(name);
@@ -133,6 +135,67 @@ const raw = {
     { items: [a], page: 2, pageSize: 1, total: 2 },
   ],
 };
+const workspace = load("src/modules/agency/helpers/workspace.ts");
+// The dashboard must count later pages once and keep each branch isolated.
+const booking = (id, branchId, start, end, agencyId = "agency") => ({
+  id,
+  branch: { id: branchId },
+  period: { start, end },
+  agency: { id: agencyId },
+});
+const assigned = { mode: "branches", branchIds: ["A"] };
+const day = "2026-12-01";
+const first = booking("first", "A", "2026-11-28", day);
+const last = booking("last", "A", day, "2026-12-05");
+const pages = [
+  [first, booking("foreign", "B", day, day)],
+  [first, booking("other", "A", day, day, "other")],
+  [last],
+];
+const queue = await workspace.loadWorkQueue(
+  async (page) => ({
+    items: pages[page - 1],
+    page,
+    pageSize: 2,
+    total: 5,
+  }),
+  "agency",
+  assigned,
+);
+assert.deepEqual(
+  Array.from(queue, (r) => r.id),
+  ["first", "last"],
+);
+assert.deepEqual(
+  Array.from(workspace.forDay(day, "accepted", queue), (r) => r.id),
+  ["last"],
+);
+assert.deepEqual(
+  Array.from(workspace.forDay(day, "active", queue), (r) => r.id),
+  ["first"],
+);
+assert.equal(workspace.forDay(day, "requested", queue).length, 2);
+assert.equal(
+  workspace.inWorkspace(queue, "agency", { mode: "branches", branchIds: [] })
+    .length,
+  0,
+);
+assert.equal(
+  workspace.assignedBranches(assigned, [
+    { id: "A", name: "East" },
+    { id: "B", name: "West" },
+  ]),
+  "East",
+);
+await assert.rejects(
+  workspace.loadWorkQueue(
+    async () => ({ page: 2, pageSize: 1, total: 1, items: [] }),
+    "agency",
+    assigned,
+  ),
+  /Unexpected/,
+);
+checks += 7;
 const hooks = load("src/modules/agency/hooks/agency.hook.ts", {
   react: { useCallback: (fn) => fn, useEffect: () => {} },
   "@tanstack/react-query": {
@@ -146,6 +209,7 @@ const hooks = load("src/modules/agency/hooks/agency.hook.ts", {
   },
   "@/modules/agency/helpers/agency.helper": scopeHelpers,
   "@/modules/agency/services/agency.service": { agencyService: {} },
+  "@/modules/agency/helpers/workspace": workspace,
   "@/modules/bookings/hooks/bookings.hook": { bookingKeys: { detail: () => [] } },
   "@/shared/hooks/use-open-signed-url": { useOpenSignedUrl: () => ({}) },
   "@/shared/api/errors": { API_ERROR_CODES: {}, isApiErrorCode: () => false },
@@ -268,9 +332,27 @@ let view = "month";
 let stateIndex = 0;
 let calendarOptions;
 const ui = new Proxy({}, { get: () => stub });
+const searchFilters = load("src/shared/utils/search-filters.ts");
+const sedan={make:{name:"Škoda"},model:{name:"Fabia"},status:"paused",category:"sedan",plate:"ABC-441",branchId:"east",year:2025,color:"blue",transmission:"manual"};
+const constraints={status:"paused",category:"sedan",transmission:"manual",branch:"east"};
+assert.equal(searchFilters.matchesVehicle(sedan,"abc441 skoda",constraints),true);
+assert.equal(searchFilters.matchesVehicle(sedan,"441 2025",{...constraints,branch:"west"}),false);
+assert.equal(searchFilters.matchesVehicle({...sedan,plate:null},"Fabia",{status:"active"}),false);
+assert.equal(searchFilters.matchesSearch("martinez laura",["Laura Martínez"]),true);
+assert.equal(searchFilters.matchesSearch("   ",[]),true);
+checks+=5;
+const searchBar = load("src/shared/components/search-filters.tsx", {
+ "lucide-react":ui, "@/shared/utils/search-filters":searchFilters,
+});
+const filterImports = {
+ "@/shared/utils/search-filters":searchFilters,
+ "@/shared/components/search-filters":searchBar,
+};
 const calendar = load(
   "src/app/agency/calendar/page.tsx",
   {
+    ...filterImports,
+    "next/link": { default: stub },
     react: {
       ...React,
       useState: (initial) => {
@@ -352,6 +434,8 @@ let fleetAgency = { verificationStatus: "verified" };
 const fleetPage = load(
   "src/app/agency/fleet/page.tsx",
   {
+    ...filterImports,
+    "@/shared/types/domain":{ CAR_CATEGORIES:["suv","sedan"],TRANSMISSIONS:["manual","automatic"] },
     "next/link": { default: stub },
     "lucide-react": ui,
     "@/modules/agency/hooks/agency.hook": {

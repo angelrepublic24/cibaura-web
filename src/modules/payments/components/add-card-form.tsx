@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useRef, useState } from "react";
 import {
   CardElement,
@@ -29,6 +30,7 @@ type AddCardFormProps = {
 };
 
 function CardForm({ onDone, onBusyChange }: AddCardFormProps) {
+  const tr = useTranslate();
   const stripe = useStripe();
   const elements = useElements();
   const [cardError, setCardError] = useState<string | null>(null);
@@ -94,22 +96,21 @@ function CardForm({ onDone, onBusyChange }: AddCardFormProps) {
       </div>
 
       {cardError ? (
-        <p className="text-sm text-destructive" role="alert">{cardError}</p>
+        <p className="text-sm text-destructive" role="alert">{tr(cardError)}</p>
       ) : null}
 
       <div className="flex items-center gap-2">
         <Button type="submit" disabled={!stripe || !elements || !cardReady || busy}>
-          {busy ? "Saving…" : cardReady ? "Save card" : "Loading card field…"}
+          {busy ? tr("Saving…") : cardReady ? tr("Save card") : tr("Loading card field…")}
         </Button>
         <Button type="button" variant="outline" onClick={onDone} disabled={busy}>
-          Cancel
+          {tr("Cancel")}
         </Button>
       </div>
 
       {stripeTestMode ? (
         <p className="text-xs text-muted-foreground">
-          Test mode — use <span className="font-medium">4242 4242 4242 4242</span>,
-          any future expiry, any CVC.
+          {tr("Test mode — use")}{" "}<span className="font-medium">4242 4242 4242 4242</span>{tr(", any future expiry, any CVC.")}
         </p>
       ) : null}
     </form>
@@ -117,6 +118,7 @@ function CardForm({ onDone, onBusyChange }: AddCardFormProps) {
 }
 
 export function AddCardForm({ onDone, onBusyChange }: AddCardFormProps) {
+  const tr = useTranslate();
   // `getStripe()` resolves the Stripe.js instance, or `null` when the script
   // cannot load (ad-blocker, CSP, offline) — in which case `useStripe()` would
   // stay null forever and the form would render a dead, empty box with a
@@ -144,7 +146,7 @@ export function AddCardForm({ onDone, onBusyChange }: AddCardFormProps) {
   if (stripeStatus === "loading") {
     return (
       <div className="rounded-[var(--radius)] border border-border bg-surface p-4 shadow-sm">
-        <p className="text-sm text-muted-foreground">Loading payment form…</p>
+        <p className="text-sm text-muted-foreground">{tr("Loading payment form…")}</p>
       </div>
     );
   }
@@ -153,15 +155,14 @@ export function AddCardForm({ onDone, onBusyChange }: AddCardFormProps) {
     return (
       <div className="space-y-3 rounded-[var(--radius)] border border-border bg-surface p-4 shadow-sm">
         <p className="text-sm text-destructive" role="alert">
-          The payment form could not load. Disable your ad-blocker or check your
-          connection, then reload the page to add a card.
+          {tr("The payment form could not load. Disable your ad-blocker or check your connection, then reload the page to add a card.")}
         </p>
         <div className="flex items-center gap-2">
           <Button type="button" onClick={() => window.location.reload()}>
-            Reload
+            {tr("Reload")}
           </Button>
           <Button type="button" variant="outline" onClick={onDone}>
-            Cancel
+            {tr("Cancel")}
           </Button>
         </div>
       </div>

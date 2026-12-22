@@ -1,11 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useLegalCurrent } from "@/modules/legal/hooks/legal.hook";
-import {
-  formatDays,
-  formatHours,
-} from "@/modules/legal/helpers/legal.helper";
-import type { CancellationPolicyDto } from "@/shared/types/domain";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +20,7 @@ export function CancellationPolicySummary({
   variant?: "list" | "inline";
   className?: string;
 }) {
+  const tr = useTranslate();
   const query = useLegalCurrent();
 
   if (query.isLoading) {
@@ -39,15 +36,13 @@ export function CancellationPolicySummary({
   if (query.isError || !query.data) {
     return (
       <p className={cn("text-sm text-muted-foreground", className)}>
-        The current cancellation figures could not be loaded. Before you
-        cancel, your booking page always shows the exact refund the server
-        will issue.{" "}
+        {tr("The current cancellation figures could not be loaded. Before you cancel, your booking page always shows the exact refund the server will issue.")}{" "}
         <button
           type="button"
           className="text-primary underline underline-offset-2"
           onClick={() => query.refetch()}
         >
-          Try again
+          {tr("Try again")}
         </button>
       </p>
     );
@@ -55,53 +50,33 @@ export function CancellationPolicySummary({
 
   const policy = query.data.cancellationPolicy;
 
+  const hours = (n: number) => tr(n === 1 ? "{0} hour" : "{0} hours", n);
+  const days = (n: number) => tr(n === 1 ? "{0} day" : "{0} days", n);
+  const points = [
+    tr(
+      "Free cancellation for up to {0} after the agency accepts. For trips starting soon, the window can end {1} before pickup, but you get at least {2} after acceptance.",
+      hours(policy.freeCancellationHours),
+      hours(policy.freeCancellationCapHoursBeforePickup),
+      hours(policy.freeCancellationMinHours),
+    ),
+    tr("If you cancel within the free window, the hold is released or the amount already charged is refunded in full."),
+    tr("After the free window, the cancellation fee is {0}% of the booking total. The rest is refunded.", policy.lateCancellationRetentionPct),
+    policy.earlyReturnPenaltyDays > 0
+      ? tr("For early returns recorded by the agency, unused full days are refunded minus a penalty of {0}.", days(policy.earlyReturnPenaltyDays))
+      : tr("For early returns recorded by the agency, all unused full days are refunded."),
+  ];
+
   if (variant === "inline") {
     return (
       <p className={cn("text-sm text-muted-foreground", className)}>
-        {inlineCopy(policy)}
+        {points.join(" ")}
       </p>
     );
   }
 
   return (
     <ul className={cn("list-disc space-y-2 pl-5", className)}>
-      <li>
-        <strong className="text-foreground">Free cancellation</strong> for{" "}
-        {formatHours(policy.freeCancellationHours)} after the agency accepts
-        your booking: your card is only held until then, and cancelling
-        inside the window releases it in full.
-      </li>
-      <li>
-        <strong className="text-foreground">Shorter for a booking that
-        starts soon.</strong>{" "}
-        The window never runs closer than{" "}
-        {formatHours(policy.freeCancellationCapHoursBeforePickup)} to the
-        pickup, and is never shorter than{" "}
-        {formatHours(policy.freeCancellationMinHours)} — so a last-minute
-        booking still gets one.
-      </li>
-      <li>
-        <strong className="text-foreground">After the window</strong>:{" "}
-        {policy.lateCancellationRetentionPct}% of what you paid is retained
-        and paid to the Agency; the rest is refunded.
-      </li>
-      <li>
-        <strong className="text-foreground">Early return</strong> (recorded by
-        the Agency): unused full rental days are refunded, minus a penalty of{" "}
-        {formatDays(policy.earlyReturnPenaltyDays)}.
-      </li>
+      {points.map((point) => <li key={point}>{point}</li>)}
     </ul>
-  );
-}
-
-function inlineCopy(policy: CancellationPolicyDto): string {
-  return (
-    `Free cancellation for ${formatHours(policy.freeCancellationHours)} ` +
-    `after the agency accepts — never closer than ` +
-    `${formatHours(policy.freeCancellationCapHoursBeforePickup)} to the ` +
-    `pickup and never under ${formatHours(policy.freeCancellationMinHours)}. ` +
-    `After that, ${policy.lateCancellationRetentionPct}% of what you paid is ` +
-    `retained by the agency and the rest is refunded. Early returns refund ` +
-    `unused full days minus ${formatDays(policy.earlyReturnPenaltyDays)}.`
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
@@ -40,6 +41,7 @@ import { cn } from "@/lib/utils";
  * success the hook signs out and goes home.
  */
 export function DeleteAccountCard({ className }: { className?: string }) {
+  const tr = useTranslate();
   const [open, setOpen] = useState(false);
   const mutation = useDeleteAccount();
 
@@ -60,15 +62,10 @@ export function DeleteAccountCard({ className }: { className?: string }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-red-700">
           <Trash2 className="h-4 w-4" />
-          Delete account
+          {tr("Delete account")}
         </CardTitle>
         <CardDescription>
-          Permanently closes your account: your profile is anonymized, your
-          identity documents and saved cards are deleted, and you are signed
-          out everywhere. Completed booking and payment records are kept for
-          the legal retention period described in our Privacy Policy. If you
-          own an agency, this closes the agency too — its listings come down
-          and it stops taking bookings.
+          {tr("Permanently closes your account: your profile is anonymized, your identity documents and saved cards are deleted, and you are signed out everywhere. Completed booking and payment records are kept for the legal retention period described in our Privacy Policy. If you own an agency, this closes the agency too — its listings come down and it stops taking bookings.")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -77,15 +74,15 @@ export function DeleteAccountCard({ className }: { className?: string }) {
           variant="destructive"
           onClick={() => setOpen(true)}
         >
-          Delete my account
+          {tr("Delete my account")}
         </Button>
       </CardContent>
 
       <Dialog
         open={open}
         onClose={close}
-        title="Delete your account?"
-        description="This cannot be undone. Enter your password to confirm."
+        title={tr("Delete your account?")}
+        description={tr("This cannot be undone. Enter your password to confirm.")}
       >
         <form
           className="space-y-4"
@@ -95,7 +92,7 @@ export function DeleteAccountCard({ className }: { className?: string }) {
           noValidate
         >
           <div className="space-y-1.5">
-            <Label htmlFor="delete-password">Password</Label>
+            <Label htmlFor="delete-password">{tr("Password")}</Label>
             <Input
               id="delete-password"
               type="password"
@@ -121,14 +118,14 @@ export function DeleteAccountCard({ className }: { className?: string }) {
               onClick={close}
               disabled={mutation.isPending}
             >
-              Keep my account
+              {tr("Keep my account")}
             </Button>
             <Button
               type="submit"
               variant="destructive"
               disabled={mutation.isPending}
             >
-              {mutation.isPending ? "Deleting…" : "Delete permanently"}
+              {mutation.isPending ? tr("Deleting…") : tr("Delete permanently")}
             </Button>
           </div>
         </form>
@@ -138,6 +135,7 @@ export function DeleteAccountCard({ className }: { className?: string }) {
 }
 
 function DeleteAccountError({ error }: { error: unknown }) {
+  const tr = useTranslate();
   const code = getApiErrorCode(error);
 
   if (code === API_ERROR_CODES.ACCOUNT_HAS_ACTIVE_BOOKINGS) {
@@ -146,12 +144,11 @@ function DeleteAccountError({ error }: { error: unknown }) {
         className="space-y-1 rounded-[var(--radius-sm)] border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800"
         role="alert"
       >
-        <p className="font-medium">You still have open bookings.</p>
+        <p className="font-medium">{tr("You still have open bookings.")}</p>
         <p>
-          Accounts with a requested, accepted or active booking cannot be
-          deleted. Cancel or complete them first, then come back.{" "}
+          {tr("Accounts with a requested, accepted or active booking cannot be deleted. Cancel or complete them first, then come back.")}{" "}
           <Link href="/account" className="underline underline-offset-2">
-            View my bookings
+            {tr("View my bookings")}
           </Link>
         </p>
       </div>
@@ -159,13 +156,13 @@ function DeleteAccountError({ error }: { error: unknown }) {
   }
 
   if (code === API_ERROR_CODES.ACCOUNT_OWNS_AGENCY) {
-    return <AgencyStillLive error={error} />;
+    return <AgencyStillLive error={tr(error)} />;
   }
 
   if (code === API_ERROR_CODES.PASSWORD_INCORRECT) {
     return (
       <p className="text-sm text-destructive" role="alert">
-        That password is not correct.
+        {tr("That password is not correct.")}
       </p>
     );
   }
@@ -189,6 +186,7 @@ function DeleteAccountError({ error }: { error: unknown }) {
  * somebody a car or money, and then it says which.
  */
 function AgencyStillLive({ error }: { error: unknown }) {
+  const tr = useTranslate();
   const blockers = agencyClosureBlockers(error);
 
   return (
@@ -197,7 +195,7 @@ function AgencyStillLive({ error }: { error: unknown }) {
       role="alert"
     >
       <p className="font-medium">
-        Your agency still has live business, so this account cannot go yet.
+        {tr("Your agency still has live business, so this account cannot go yet.")}
       </p>
       {blockers.length === 0 ? (
         <p>
@@ -229,8 +227,7 @@ function AgencyStillLive({ error }: { error: unknown }) {
         </ul>
       )}
       <p>
-        Deleting this account closes the agency with it, so there is nothing
-        else to ask us for — come back once the list above is clear.
+        {tr("Deleting this account closes the agency with it, so there is nothing else to ask us for — come back once the list above is clear.")}
       </p>
     </div>
   );

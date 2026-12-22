@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect } from "react";
 import {
   useCities,
@@ -34,6 +35,7 @@ export function DestinationFields({
   onRegionChange?: (slug: string) => void;
   onCityChange?: (slug: string) => void;
 }) {
+  const tr = useTranslate();
   const countriesQuery = useCountries();
   const citiesQuery = useCities();
   const countries = countriesQuery.data ?? [];
@@ -99,13 +101,13 @@ export function DestinationFields({
   return (
     <>
       <div className="min-w-0 space-y-1.5">
-        <Label htmlFor={`${idPrefix}-country`}>Destination country</Label>
+        <Label htmlFor={`${idPrefix}-country`}>{tr("Destination country")}</Label>
         {countries.length === 1 ? (
           <Input
             id={`${idPrefix}-country`}
             readOnly
             value={countries[0]?.name ?? ""}
-            aria-label="Destination country (currently the only destination country)"
+            aria-label={tr("Destination country (currently the only destination country)")}
           />
         ) : (
           <Select
@@ -124,8 +126,8 @@ export function DestinationFields({
           >
             <option value="">
               {countriesQuery.isPending
-                ? "Loading countries…"
-                : "Choose a country"}
+                ? tr("Loading countries…")
+                : tr("Choose a country")}
             </option>
             {countries.map((country) => (
               <option key={country.id} value={country.code}>
@@ -155,8 +157,8 @@ export function DestinationFields({
         >
           <option value="">
             {effectiveCountry && regionsQuery.isPending
-              ? "Loading regions..."
-              : "All"}
+              ? tr("Loading regions...")
+              : tr("All")}
           </option>
           {regions.map((item) => (
             <option key={item.id} value={item.slug}>
@@ -166,7 +168,7 @@ export function DestinationFields({
         </Select>
       </div>
       <div className="min-w-0 space-y-1.5">
-        <Label htmlFor={`${idPrefix}-city`}>City</Label>
+        <Label htmlFor={`${idPrefix}-city`}>{tr("City")}</Label>
         <Select
           id={`${idPrefix}-city`}
           value={city}
@@ -182,7 +184,7 @@ export function DestinationFields({
           }}
         >
           <option value="">
-            {citiesQuery.isPending ? "Loading cities…" : "All cities"}
+            {citiesQuery.isPending ? tr("Loading cities…") : tr("All cities")}
           </option>
           {countryCities.map((item) => (
             <option
@@ -199,7 +201,7 @@ export function DestinationFields({
                 : ""}
               {hasUniqueCitySlug(item, cities)
                 ? ""
-                : " — currently unavailable"}
+                : " " + tr("— currently unavailable")}
             </option>
           ))}
         </Select>
@@ -213,19 +215,19 @@ export function DestinationFields({
           reader wants the alert: next to the fields it is about. */}
       {regionsQuery.isError ? (
         <p role="alert" className="order-last col-span-full text-sm">
-          Regions could not be loaded. You can still browse the country.{" "}
+          {tr("Regions could not be loaded. You can still browse the country.")}{" "}
           <button
             type="button"
             className="underline"
             onClick={() => void regionsQuery.refetch()}
           >
-            Try again
+            {tr("Try again")}
           </button>
         </p>
       ) : null}
       {failed ? (
         <p role="alert" className="order-last col-span-full text-sm">
-          Destinations could not be loaded.{" "}
+          {tr("Destinations could not be loaded.")}{" "}
           <button
             type="button"
             className="underline"
@@ -234,13 +236,13 @@ export function DestinationFields({
               void citiesQuery.refetch();
             }}
           >
-            Try again
+            {tr("Try again")}
           </button>
         </p>
       ) : null}
       {!countriesQuery.isPending && !failed && countries.length === 0 ? (
         <p className="order-last col-span-full text-sm">
-          No destinations are listed yet.
+          {tr("No destinations are listed yet.")}
         </p>
       ) : null}
       {selectedCountry &&
@@ -248,8 +250,7 @@ export function DestinationFields({
       !failed &&
       countryCities.length === 0 ? (
         <p className="order-last col-span-full text-sm">
-          No cities are listed for this selection. You can still browse without
-          choosing a city.
+          {tr("No cities are listed for this selection. You can still browse without choosing a city.")}
         </p>
       ) : null}
     </>

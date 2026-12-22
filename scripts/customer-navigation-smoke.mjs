@@ -1,3 +1,4 @@
+import { translationHooks } from "./helpers/translation-fixture.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -13,7 +14,7 @@ function evaluate(source, dependencies = {}, globals = {}) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   }).outputText, {
     exports, URL, URLSearchParams, ...globals,
-    require: (name) => dependencies[name] ?? require(name),
+    require: (name) => name === "@/shared/i18n/use-translate" ? translationHooks : dependencies[name] ?? require(name),
   });
   return exports;
 }

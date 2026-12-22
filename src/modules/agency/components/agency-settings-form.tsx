@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -173,6 +174,7 @@ function BrandingPreview({
  * empty conditions box comes back as `null`).
  */
 export function AgencyProfileForm({ settings }: { settings: AgencySettings }) {
+  const tr = useTranslate();
   const [saved, setSaved] = useState(false);
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -247,14 +249,14 @@ export function AgencyProfileForm({ settings }: { settings: AgencySettings }) {
     <form onSubmit={form.handleSubmit(submit)} noValidate className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Profile</CardTitle>
+          <CardTitle className="text-base">{tr("Profile")}</CardTitle>
           <CardDescription>
-            How your agency appears on its storefront and on every car page.
+            {tr("How your agency appears on its storefront and on every car page.")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="st-name">Agency name</Label>
+            <Label htmlFor="st-name">{tr("Agency name")}</Label>
             <Input
               id="st-name"
               maxLength={NAME_MAX}
@@ -262,22 +264,22 @@ export function AgencyProfileForm({ settings }: { settings: AgencySettings }) {
               {...form.register("name")}
             />
             {errors.name ? (
-              <p className="text-sm text-destructive">{errors.name.message}</p>
+              <p className="text-sm text-destructive">{tr(errors.name.message)}</p>
             ) : null}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="st-description">Description</Label>
+            <Label htmlFor="st-description">{tr("Description")}</Label>
             <Textarea
               id="st-description"
-              placeholder="Tell customers who you are, where you operate and what makes your fleet different."
+              placeholder={tr("Tell customers who you are, where you operate and what makes your fleet different.")}
               maxLength={DESCRIPTION_MAX}
               aria-invalid={!!errors.description}
               {...form.register("description")}
             />
             {errors.description ? (
               <p className="text-sm text-destructive">
-                {errors.description.message}
+                {tr(errors.description.message)}
               </p>
             ) : null}
           </div>
@@ -307,7 +309,7 @@ export function AgencyProfileForm({ settings }: { settings: AgencySettings }) {
             />
 
             <div className="space-y-1.5">
-              <Label htmlFor="st-logo">Logo</Label>
+              <Label htmlFor="st-logo">{tr("Logo")}</Label>
               <div className="flex items-center gap-3">
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius)] border border-border bg-muted">
                   <BrandingPreview
@@ -328,12 +330,12 @@ export function AgencyProfileForm({ settings }: { settings: AgencySettings }) {
                     disabled={upload.isPending}
                   >
                     <Upload className="mr-2 h-4 w-4" />
-                    {uploadingKind === "logo" ? "Uploading…" : "Upload logo"}
+                    {uploadingKind === "logo" ? tr("Uploading…") : tr("Upload logo")}
                   </Button>
                   <Input
                     id="st-logo"
                     type="url"
-                    placeholder="…or paste a URL: https://…/logo.png"
+                    placeholder={tr("…or paste a URL: https://…/logo.png")}
                     maxLength={LOGO_URL_MAX}
                     aria-invalid={!!errors.logoUrl}
                     {...form.register("logoUrl")}
@@ -342,18 +344,17 @@ export function AgencyProfileForm({ settings }: { settings: AgencySettings }) {
               </div>
               {errors.logoUrl ? (
                 <p className="text-sm text-destructive">
-                  {errors.logoUrl.message}
+                  {tr(errors.logoUrl.message)}
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  Square works best. Upload an image or paste a link; clear the
-                  field to remove it.
+                  {tr("Square works best. Upload an image or paste a link; clear the field to remove it.")}
                 </p>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="st-banner">Banner</Label>
+              <Label htmlFor="st-banner">{tr("Banner")}</Label>
               <div className="overflow-hidden rounded-[var(--radius)] border border-border">
                 <BrandingPreview
                   src={bannerUrl}
@@ -375,12 +376,12 @@ export function AgencyProfileForm({ settings }: { settings: AgencySettings }) {
                   disabled={upload.isPending}
                 >
                   <Upload className="mr-2 h-4 w-4" />
-                  {uploadingKind === "banner" ? "Uploading…" : "Upload banner"}
+                  {uploadingKind === "banner" ? tr("Uploading…") : tr("Upload banner")}
                 </Button>
                 <Input
                   id="st-banner"
                   type="url"
-                  placeholder="…or paste a URL"
+                  placeholder={tr("…or paste a URL")}
                   maxLength={BANNER_URL_MAX}
                   aria-invalid={!!errors.bannerUrl}
                   {...form.register("bannerUrl")}
@@ -388,18 +389,17 @@ export function AgencyProfileForm({ settings }: { settings: AgencySettings }) {
               </div>
               {errors.bannerUrl ? (
                 <p className="text-sm text-destructive">
-                  {errors.bannerUrl.message}
+                  {tr(errors.bannerUrl.message)}
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  A wide cover image for your storefront (e.g. 1600×400). Clear
-                  the field to remove it.
+                  {tr("A wide cover image for your storefront (e.g. 1600×400). Clear the field to remove it.")}
                 </p>
               )}
             </div>
 
             {uploadError ? (
-              <p className="text-sm text-destructive">{uploadError}</p>
+              <p className="text-sm text-destructive">{tr(uploadError)}</p>
             ) : null}
             {upload.error ? (
               <p className="text-sm text-destructive">
@@ -412,34 +412,32 @@ export function AgencyProfileForm({ settings }: { settings: AgencySettings }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Rental conditions</CardTitle>
+          <CardTitle className="text-base">{tr("Rental conditions")}</CardTitle>
           <CardDescription>
-            Shown on every car page and frozen into each booking&apos;s
-            agreement when the customer requests it. Changing them never
-            rewrites existing bookings.
+            {tr("Shown on every car page and frozen into each booking's agreement when the customer requests it. Changing them never rewrites existing bookings.")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="st-conditions">Conditions</Label>
+            <Label htmlFor="st-conditions">{tr("Conditions")}</Label>
             <Textarea
               id="st-conditions"
               className="min-h-40"
-              placeholder="Fuel policy, mileage limits, who may drive, cleaning fees, late-return charges…"
+              placeholder={tr("Fuel policy, mileage limits, who may drive, cleaning fees, late-return charges…")}
               maxLength={CONDITIONS_MAX}
               aria-invalid={!!errors.rentalConditions}
               {...form.register("rentalConditions")}
             />
             {errors.rentalConditions ? (
               <p className="text-sm text-destructive">
-                {errors.rentalConditions.message}
+                {tr(errors.rentalConditions.message)}
               </p>
             ) : null}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
             <div className="space-y-1.5">
-              <Label htmlFor="st-min-age">Minimum driver age</Label>
+              <Label htmlFor="st-min-age">{tr("Minimum driver age")}</Label>
               <Input
                 id="st-min-age"
                 inputMode="numeric"
@@ -448,50 +446,47 @@ export function AgencyProfileForm({ settings }: { settings: AgencySettings }) {
               />
               {errors.minDriverAge ? (
                 <p className="text-sm text-destructive">
-                  {errors.minDriverAge.message}
+                  {tr(errors.minDriverAge.message)}
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  Younger drivers cannot request your cars.
+                  {tr("Younger drivers cannot request your cars.")}
                 </p>
               )}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="st-default-deposit">Default security deposit</Label>
+              <Label htmlFor="st-default-deposit">{tr("Default security deposit")}</Label>
               <Input
                 id="st-default-deposit"
                 inputMode="decimal"
-                placeholder="No default"
+                placeholder={tr("No default")}
                 aria-invalid={!!errors.defaultDeposit}
                 {...form.register("defaultDeposit")}
               />
               {errors.defaultDeposit ? (
                 <p className="text-sm text-destructive">
-                  {errors.defaultDeposit.message}
+                  {tr(errors.defaultDeposit.message)}
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  Applies to every car that does not set its own. Left empty,
-                  those cars ask for no deposit — and damage on them cannot be
-                  charged through Cibaura; you would settle it with the
-                  customer directly.
+                  {tr("Applies to every car that does not set its own. Left empty, those cars ask for no deposit — and damage on them cannot be charged through Cibaura; you would settle it with the customer directly.")}
                 </p>
               )}
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="st-deposit">Deposit note</Label>
+            <Label htmlFor="st-deposit">{tr("Deposit note")}</Label>
             <Textarea
               id="st-deposit"
-              placeholder="e.g. A refundable $200 deposit is held on the customer's card at pickup."
+              placeholder={tr("e.g. A refundable $200 deposit is held on the customer's card at pickup.")}
               maxLength={DEPOSIT_NOTE_MAX}
               aria-invalid={!!errors.depositNote}
               {...form.register("depositNote")}
             />
             {errors.depositNote ? (
               <p className="text-sm text-destructive">
-                {errors.depositNote.message}
+                {tr(errors.depositNote.message)}
               </p>
             ) : null}
           </div>
@@ -505,7 +500,7 @@ export function AgencyProfileForm({ settings }: { settings: AgencySettings }) {
       ) : null}
       {saved && !form.formState.isDirty ? (
         <p className="text-sm text-success" role="status">
-          Settings saved.
+          {tr("Settings saved.")}
         </p>
       ) : null}
 
@@ -513,7 +508,7 @@ export function AgencyProfileForm({ settings }: { settings: AgencySettings }) {
         type="submit"
         disabled={mutation.isPending || !form.formState.isDirty}
       >
-        {mutation.isPending ? "Saving…" : "Save settings"}
+        {mutation.isPending ? tr("Saving…") : tr("Save settings")}
       </Button>
     </form>
   );
@@ -564,6 +559,7 @@ export function PayoutBankDetailsForm({
 }: {
   settings: AgencySettings;
 }) {
+  const tr = useTranslate();
   const [saved, setSaved] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const form = useForm<BankFormValues>({
@@ -588,11 +584,10 @@ export function PayoutBankDetailsForm({
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <Landmark className="h-4 w-4 text-primary" />
-          Payout bank account
+          {tr("Payout bank account")}
         </CardTitle>
         <CardDescription>
-          Where we send your earnings when a payout request is paid. Only
-          staff with the settings permission can see this.
+          {tr("Where we send your earnings when a payout request is paid. Only staff with the settings permission can see this.")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -603,7 +598,7 @@ export function PayoutBankDetailsForm({
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="bk-bank">Bank name</Label>
+              <Label htmlFor="bk-bank">{tr("Bank name")}</Label>
               <Input
                 id="bk-bank"
                 maxLength={120}
@@ -613,27 +608,27 @@ export function PayoutBankDetailsForm({
               />
               {errors.bankName ? (
                 <p className="text-sm text-destructive">
-                  {errors.bankName.message}
+                  {tr(errors.bankName.message)}
                 </p>
               ) : null}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="bk-holder">Account holder</Label>
+              <Label htmlFor="bk-holder">{tr("Account holder")}</Label>
               <Input
                 id="bk-holder"
                 maxLength={160}
-                placeholder="Legal name on the account"
+                placeholder={tr("Legal name on the account")}
                 aria-invalid={!!errors.accountHolder}
                 {...form.register("accountHolder")}
               />
               {errors.accountHolder ? (
                 <p className="text-sm text-destructive">
-                  {errors.accountHolder.message}
+                  {tr(errors.accountHolder.message)}
                 </p>
               ) : null}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="bk-number">Account number</Label>
+              <Label htmlFor="bk-number">{tr("Account number")}</Label>
               <Input
                 id="bk-number"
                 maxLength={60}
@@ -643,20 +638,20 @@ export function PayoutBankDetailsForm({
               />
               {errors.accountNumber ? (
                 <p className="text-sm text-destructive">
-                  {errors.accountNumber.message}
+                  {tr(errors.accountNumber.message)}
                 </p>
               ) : null}
             </div>
             <div className="grid grid-cols-[1fr_96px] gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="bk-type">Account type</Label>
+                <Label htmlFor="bk-type">{tr("Account type")}</Label>
                 <Select id="bk-type" {...form.register("accountType")}>
-                  <option value="checking">Checking</option>
-                  <option value="savings">Savings</option>
+                  <option value="checking">{tr("Checking")}</option>
+                  <option value="savings">{tr("Savings")}</option>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="bk-currency">Currency</Label>
+                <Label htmlFor="bk-currency">{tr("Currency")}</Label>
                 <Input id="bk-currency" value={PAYOUT_CURRENCY} disabled readOnly />
               </div>
             </div>
@@ -674,7 +669,7 @@ export function PayoutBankDetailsForm({
           ) : null}
           {saved && !form.formState.isDirty ? (
             <p className="text-sm text-success" role="status">
-              Bank account saved.
+              {tr("Bank account saved.")}
             </p>
           ) : null}
 
@@ -686,10 +681,10 @@ export function PayoutBankDetailsForm({
               }
             >
               {mutation.isPending
-                ? "Saving…"
+                ? tr("Saving…")
                 : hasBank
-                  ? "Update bank account"
-                  : "Save bank account"}
+                  ? tr("Update bank account")
+                  : tr("Save bank account")}
             </Button>
             {hasBank ? (
               <Button
@@ -698,7 +693,7 @@ export function PayoutBankDetailsForm({
                 disabled={mutation.isPending || remove.isPending}
                 onClick={() => setConfirmRemove(true)}
               >
-                Remove
+                {tr("Remove")}
               </Button>
             ) : null}
           </div>
@@ -708,12 +703,12 @@ export function PayoutBankDetailsForm({
       <Dialog
         open={confirmRemove}
         onClose={() => setConfirmRemove(false)}
-        title="Remove bank account?"
-        description="You will not be able to request payouts until a bank account is added again. Pending payout requests are not affected."
+        title={tr("Remove bank account?")}
+        description={tr("You will not be able to request payouts until a bank account is added again. Pending payout requests are not affected.")}
       >
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => setConfirmRemove(false)}>
-            Keep it
+            {tr("Keep it")}
           </Button>
           <Button
             variant="destructive"
@@ -730,7 +725,7 @@ export function PayoutBankDetailsForm({
               )
             }
           >
-            {remove.isPending ? "Removing…" : "Remove bank account"}
+            {remove.isPending ? tr("Removing…") : tr("Remove bank account")}
           </Button>
         </div>
       </Dialog>

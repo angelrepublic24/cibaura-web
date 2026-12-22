@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -78,18 +79,19 @@ export function HostAgreementSignedSummary({
 }: {
   document: ContractDocumentDto;
 }) {
+  const tr = useTranslate();
   const signature = document.signatures.find((s) => s.role === "host");
   return (
     <div className="flex items-start gap-3 rounded-[var(--radius-sm)] border border-success/30 bg-success-soft p-4 text-sm">
       <CircleCheck className="mt-0.5 h-5 w-5 shrink-0 text-success" />
       <div>
         <p className="font-medium text-success">
-          Host agreement signed (version {document.templateVersion})
+          {tr("Host agreement signed (version")}{" "}{document.templateVersion})
         </p>
         <p className="mt-0.5 text-muted-foreground">
           {signature
-            ? `Signed by ${signature.typedName} on ${fmtDateTime(signature.signedAt)}.`
-            : `Signed on ${fmtDateTime(document.createdAt)}.`}
+            ? tr("Signed by {0} on {1}.", signature.typedName, fmtDateTime(signature.signedAt))
+            : tr("Signed on {0}.", fmtDateTime(document.createdAt))}
         </p>
       </div>
     </div>
@@ -113,6 +115,7 @@ export function HostAgreementSigner({
   onSigned?: (document: ContractDocumentDto) => void;
   className?: string;
 }) {
+  const tr = useTranslate();
   /* `isError` matters as much as `isPending`: a read that FAILED is not a
      denial. Without it, any error on the permission query — the null-parse bug
      in the agency schema was one — rendered "only the owner can sign" to the
@@ -164,12 +167,12 @@ export function HostAgreementSigner({
   }
 
   if (query.isPending) {
-    return <LoadingState label="Loading the host agreement…" className={className} />;
+    return <LoadingState label={tr("Loading the host agreement…")} className={className} />;
   }
   if (query.isError) {
     return (
       <ErrorState
-        title="Could not load the host agreement"
+        title={tr("Could not load the host agreement")}
         message={getErrorMessage(query.error, "Please try again.")}
         onRetry={() => query.refetch()}
         className={className}
@@ -197,9 +200,8 @@ export function HostAgreementSigner({
           className="rounded-[var(--radius-sm)] border border-warning/30 bg-warning-soft p-3 text-sm text-warning"
           role="status"
         >
-          You signed version {status.signed.templateVersion}. Version{" "}
-          {current.version} is now in force and requires a new signature —
-          your listings stay live meanwhile.
+          {tr("You signed version")}{" "}{status.signed.templateVersion}{tr(". Version")}{" "}
+          {current.version}{" "}{tr("is now in force and requires a new signature — your listings stay live meanwhile.")}
         </p>
       ) : null}
 
@@ -207,7 +209,7 @@ export function HostAgreementSigner({
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="font-semibold text-foreground">{current.title}</h3>
           <span className="text-xs text-muted-foreground">
-            Version {current.version}
+            {tr("Version")}{" "}{current.version}
           </span>
         </div>
         {/* Server-rendered from Markdown with variables substituted and HTML
@@ -219,11 +221,10 @@ export function HostAgreementSigner({
       </div>
 
       {rolePending ? (
-        <LoadingState label="Checking who can sign…" className="py-4" />
+        <LoadingState label={tr("Checking who can sign…")} className="py-4" />
       ) : !isOwner && !roleFailed ? (
         <p className="text-sm text-muted-foreground" role="status">
-          Only the agency owner can sign this agreement. Ask them to sign it
-          from Settings.
+          {tr("Only the agency owner can sign this agreement. Ask them to sign it from Settings.")}
         </p>
       ) : (
         <form
@@ -234,7 +235,7 @@ export function HostAgreementSigner({
           className="space-y-4 rounded-[var(--radius-sm)] border border-border p-4"
         >
           <div className="space-y-1.5">
-            <Label htmlFor="ha-typed-name">Type your full legal name</Label>
+            <Label htmlFor="ha-typed-name">{tr("Type your full legal name")}</Label>
             <Input
               id="ha-typed-name"
               autoComplete="name"
@@ -245,12 +246,11 @@ export function HostAgreementSigner({
             />
             {errors.typedName ? (
               <p className="text-sm text-destructive">
-                {errors.typedName.message}
+                {tr(errors.typedName.message)}
               </p>
             ) : (
               <p className="text-xs text-muted-foreground">
-                Your typed name is your electronic signature. We also record
-                the date, time, IP address and browser used to sign.
+                {tr("Your typed name is your electronic signature. We also record the date, time, IP address and browser used to sign.")}
               </p>
             )}
           </div>
@@ -264,25 +264,24 @@ export function HostAgreementSigner({
               {...form.register("acceptTerms")}
             />
             <span>
-              I have read the host agreement above and agree to be bound by
-              it.
+              {tr("I have read the host agreement above and agree to be bound by it.")}
             </span>
           </label>
           {errors.acceptTerms ? (
             <p className="text-sm text-destructive">
-              Tick the box to confirm you agree.
+              {tr("Tick the box to confirm you agree.")}
             </p>
           ) : null}
 
           {sign.isError ? (
             <p className="text-sm text-destructive" role="alert">
-              {describeSignError(sign.error)}
+              {tr(describeSignError(sign.error))}
             </p>
           ) : null}
 
           <Button type="submit" disabled={sign.isPending}>
             <FilePenLine className="h-4 w-4" />
-            {sign.isPending ? "Signing…" : "Sign the agreement"}
+            {sign.isPending ? tr("Signing…") : tr("Sign the agreement")}
           </Button>
         </form>
       )}

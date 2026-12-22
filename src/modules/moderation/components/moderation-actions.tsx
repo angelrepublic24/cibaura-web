@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import { useState } from "react";
 import { Ban, Flag } from "lucide-react";
 
@@ -61,6 +62,7 @@ export function AgencyModerationActions({
   description: React.ReactNode;
   className?: string;
 }) {
+  const tr = useTranslate();
   const { canModerate, gate } = useModerationGate();
   const [reportCar, setReportCar] = useState(false);
   const [reportAgency, setReportAgency] = useState(false);
@@ -82,7 +84,7 @@ export function AgencyModerationActions({
               onClick={() => gate(() => setReportCar(true))}
             >
               <Flag className="h-3.5 w-3.5" />
-              Report this listing
+              {tr("Report this listing")}
             </Button>
           ) : null}
           <Button
@@ -92,7 +94,7 @@ export function AgencyModerationActions({
             onClick={() => gate(() => setReportAgency(true))}
           >
             <Flag className="h-3.5 w-3.5" />
-            Report agency
+            {tr("Report agency")}
           </Button>
           <Button
             type="button"
@@ -101,7 +103,7 @@ export function AgencyModerationActions({
             onClick={() => gate(() => setBlock(true))}
           >
             <Ban className="h-3.5 w-3.5" />
-            Block agency
+            {tr("Block agency")}
           </Button>
         </>
       }
@@ -164,6 +166,7 @@ export function PersonModerationActions({
   canBlock: boolean;
   className?: string;
 }) {
+  const tr = useTranslate();
   const { canModerate, gate } = useModerationGate();
   const [report, setReport] = useState(false);
   const [block, setBlock] = useState(false);
@@ -183,7 +186,7 @@ export function PersonModerationActions({
             onClick={() => gate(() => setReport(true))}
           >
             <Flag className="h-3.5 w-3.5" />
-            Report {userName}
+            {tr("Report")}{" "}{userName}
           </Button>
           {canBlock ? (
             <Button
@@ -193,7 +196,7 @@ export function PersonModerationActions({
               onClick={() => gate(() => setBlock(true))}
             >
               <Ban className="h-3.5 w-3.5" />
-              Block {userName}
+              {tr("Block")}{" "}{userName}
             </Button>
           ) : null}
         </>

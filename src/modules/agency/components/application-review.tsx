@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/shared/i18n/use-translate";
 import Link from "next/link";
 import {
   CalendarRange,
@@ -48,6 +49,7 @@ import type { Agency } from "@/shared/types/domain";
  * is untouched.
  */
 export function AgencyApplicationReview({ agency }: { agency: Agency }) {
+  const tr = useTranslate();
   const individual = agency.kind === "individual";
   const funnelPath = individual ? HOST_SIGNUP_PATH : AGENCY_SIGNUP_PATH;
 
@@ -61,12 +63,12 @@ export function AgencyApplicationReview({ agency }: { agency: Agency }) {
 
   const kyc: { label: string; value: string }[] = application
     ? [
-        { label: "Legal name", value: application.kyc.legalName ?? "" },
-        { label: "Tax ID (RNC)", value: application.kyc.taxId ?? "" },
-        { label: "Owner", value: application.kyc.ownerName ?? "" },
-        { label: "ID number", value: application.kyc.ownerIdNumber ?? "" },
-        { label: "Phone", value: application.kyc.phone ?? "" },
-        { label: "Address", value: application.kyc.address ?? "" },
+        { label: tr("Legal name"), value: application.kyc.legalName ?? "" },
+        { label: tr("Tax ID (RNC)"), value: application.kyc.taxId ?? "" },
+        { label: tr("Owner"), value: application.kyc.ownerName ?? "" },
+        { label: tr("ID number"), value: application.kyc.ownerIdNumber ?? "" },
+        { label: tr("Phone"), value: application.kyc.phone ?? "" },
+        { label: tr("Address"), value: application.kyc.address ?? "" },
       ].filter((row) => row.value !== "")
     : [];
 
@@ -82,22 +84,19 @@ export function AgencyApplicationReview({ agency }: { agency: Agency }) {
               <div>
                 <h1 className="font-display text-xl text-foreground">
                   {individual
-                    ? "Your host application is under review"
-                    : "Your agency application is under review"}
+                    ? tr("Your host application is under review")
+                    : tr("Your agency application is under review")}
                 </h1>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {agency.name} is with our verification team. The dashboard —
-                  cars, bookings, branches, staff and payouts — unlocks the
-                  moment you are verified. Until then nothing can be added or
-                  changed here.
+                  {agency.name}{" "}{tr("is with our verification team. The dashboard — cars, bookings, branches, staff and payouts — unlocks the moment you are verified. Until then nothing can be added or changed here.")}
                 </p>
               </div>
             </div>
-            <Badge variant="warning">Pending review</Badge>
+            <Badge variant="warning">{tr("Pending review")}</Badge>
           </div>
           {application ? (
             <p className="mt-4 text-xs text-muted-foreground">
-              Submitted {formatDateTime(application.createdAt)}
+              {tr("Submitted")}{" "}{formatDateTime(application.createdAt, tr.language)}
             </p>
           ) : null}
         </CardContent>
@@ -106,7 +105,7 @@ export function AgencyApplicationReview({ agency }: { agency: Agency }) {
       <Card>
         <CardHeader>
           <CardTitle className="font-display text-base">
-            What you sent us
+            {tr("What you sent us")}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -121,8 +120,7 @@ export function AgencyApplicationReview({ agency }: { agency: Agency }) {
             // predictable failure here is the ownership 403 an agency_staff
             // member gets, and "Forbidden resource" explains nothing to them.
             <p className="text-sm text-muted-foreground">
-              Could not load the application details — they are visible only to
-              the owner of the agency.
+              {tr("Could not load the application details — they are visible only to the owner of the agency.")}
             </p>
           ) : application ? (
             <>
@@ -131,7 +129,7 @@ export function AgencyApplicationReview({ agency }: { agency: Agency }) {
                   {kyc.map((row) => (
                     <div key={row.label}>
                       <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                        {row.label}
+                        {tr(row.label)}
                       </dt>
                       <dd className="text-sm text-foreground">{row.value}</dd>
                     </div>
@@ -141,12 +139,11 @@ export function AgencyApplicationReview({ agency }: { agency: Agency }) {
 
               <div>
                 <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                  Documents on record
+                  {tr("Documents on record")}
                 </p>
                 {application.documents.length === 0 ? (
                   <p className="mt-1 text-sm text-muted-foreground">
-                    None yet — uploading them is the fastest way to move your
-                    application forward.
+                    {tr("None yet — uploading them is the fastest way to move your application forward.")}
                   </p>
                 ) : (
                   <ul className="mt-2 divide-y divide-border rounded-[var(--radius-sm)] border border-border">
@@ -170,18 +167,17 @@ export function AgencyApplicationReview({ agency }: { agency: Agency }) {
               {/* Only worth a line when there is something to wait on. */}
               {application.carDocumentsPending > 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  {application.carDocumentsPending} car registration document
-                  {application.carDocumentsPending === 1 ? " is" : "s are"} also
-                  waiting for review.
+                  {application.carDocumentsPending}{" "}{tr("car registration document")}
+                  {application.carDocumentsPending === 1 ? " " + tr("is") : tr("s are")}{" "}{tr("also waiting for review.")}
                 </p>
               ) : null}
 
               <div>
                 <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                  Host agreement
+                  {tr("Host agreement")}
                 </p>
                 <p className="mt-1 text-sm text-foreground">
-                  {agency.hostAgreementSigned ? "Signed" : "Not signed yet"}
+                  {agency.hostAgreementSigned ? tr("Signed") : tr("Not signed yet")}
                 </p>
               </div>
             </>
@@ -192,7 +188,7 @@ export function AgencyApplicationReview({ agency }: { agency: Agency }) {
       <Card>
         <CardHeader>
           <CardTitle className="font-display text-base">
-            What happens next
+            {tr("What happens next")}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -203,9 +199,9 @@ export function AgencyApplicationReview({ agency }: { agency: Agency }) {
                   {i + 1}
                 </span>
                 <div>
-                  <p className="font-medium text-foreground">{step.title}</p>
+                  <p className="font-medium text-foreground">{tr(step.title)}</p>
                   <p className="mt-0.5 text-sm text-muted-foreground">
-                    {step.body}
+                    {tr(step.body)}
                   </p>
                 </div>
               </li>
@@ -219,7 +215,7 @@ export function AgencyApplicationReview({ agency }: { agency: Agency }) {
       <Card>
         <CardHeader>
           <CardTitle className="font-display text-base">
-            What you can do now
+            {tr("What you can do now")}
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">
@@ -228,7 +224,7 @@ export function AgencyApplicationReview({ agency }: { agency: Agency }) {
             className={buttonVariants({ variant: "outline" })}
           >
             <Upload className="mr-2 h-4 w-4" />
-            Upload or replace documents
+            {tr("Upload or replace documents")}
           </Link>
           {agency.hostAgreementSigned ? null : (
             <Link
@@ -236,7 +232,7 @@ export function AgencyApplicationReview({ agency }: { agency: Agency }) {
               className={buttonVariants({ variant: "outline" })}
             >
               <FilePenLine className="mr-2 h-4 w-4" />
-              Sign the host agreement
+              {tr("Sign the host agreement")}
             </Link>
           )}
         </CardContent>
@@ -245,25 +241,24 @@ export function AgencyApplicationReview({ agency }: { agency: Agency }) {
       <Card>
         <CardHeader>
           <CardTitle className="font-display text-base">
-            Your customer account is unaffected
+            {tr("Your customer account is unaffected")}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Applying did not change how you rent on Cibaura — you can keep
-            booking cars while we review this.
+            {tr("Applying did not change how you rent on Cibaura — you can keep booking cars while we review this.")}
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/" className={buttonVariants({ variant: "default" })}>
               <Search className="mr-2 h-4 w-4" />
-              Browse cars
+              {tr("Browse cars")}
             </Link>
             <Link
               href="/account"
               className={buttonVariants({ variant: "outline" })}
             >
               <CalendarRange className="mr-2 h-4 w-4" />
-              Rentals
+              {tr("Rentals")}
             </Link>
           </div>
         </CardContent>
