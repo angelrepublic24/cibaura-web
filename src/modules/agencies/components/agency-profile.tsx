@@ -5,7 +5,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { isOptimizableImage } from "@/shared/config/media";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, Building2, CarFront, Clock, MapPin } from "lucide-react";
+import { BadgeCheck, Building2, CarFront, Check, Clock, MapPin } from "lucide-react";
 import { useAgencyCars, useAgencyProfile, useAgencyReviews } from "@/modules/agencies/hooks/agencies.hook";
 import type { AgencyCarsFilters, AgencyCarsSort, AgencyPublicProfile, Review } from "@/modules/agencies/types/agencies.types";
 import { agencyCarFiltersToSearchParams } from "@/modules/agencies/helpers/agencies-filters.helper";
@@ -34,8 +34,8 @@ import { Skeleton } from "@/shared/components/ui/skeleton";
 
 /**
  * Public agency storefront: header (identity + verified badge + footprint)
- * + a filter bar + the photo-forward car grid. Filters are held in local
- * state and committed to the query; the query key is derived from
+ * + a filter bar + the photo-forward car grid. Filters are held in the
+ * URL and committed to the query; the query key is derived from
  * (slug, filters), so every change is its own cache entry.
  */
 export function AgencyProfile({
@@ -52,13 +52,14 @@ export function AgencyProfile({
 
   // URL is the source of truth — a filter change rewrites the query string and
   // the grid's TanStack key is derived from `filters` (back/forward re-search).
-  function applyFilters(next: AgencyCarsFilters) {
+  function applyFilters(next: AgencyCarsFilters, scroll = true) {
     const qs = agencyCarFiltersToSearchParams({
       ...next,
       page: undefined
     }).toString();
     router.replace(
       `/agencies/${encodeURIComponent(slug)}${qs ? `?${qs}` : ""}`,
+      { scroll },
     );
   }
 
@@ -92,6 +93,9 @@ export function AgencyProfile({
         bannerUrl={agency.bannerUrl}
         verificationStatus={agency.verificationStatus}
         cities={agency.cities}
+        branches={agency.branches}
+        selectedId={filters.branchId}
+        onBranchChange={(branchId) => applyFilters({ ...filters, branchId }, false)}
         branchCount={agency.branchCount}
         carCount={agency.carCount}
         ratingAvg={agency.ratingAvg}
@@ -99,7 +103,7 @@ export function AgencyProfile({
         agencyId={agency.id}
       />
 
-      <div className="marketplace-sidebar-layout mt-5 max-lg:gap-3">
+      <div className="marketplace-sidebar-layout mt-3 max-lg:gap-3! lg:mt-5">
         <aside>
           <MarketplaceFilters count={countCarFilters(filters)}>
             {(close) => (
@@ -131,6 +135,17 @@ export function AgencyProfile({
 
 // ------------------------------------------------------------ location picker
 
+/** A branch belongs to its own city. The separately sorted city list is not a mapping. */
+function pickupLocation(branch: AgencyPublicProfile["branches"][number]) {
+  const name = branch.name.trim();
+  const city = branch.city?.name.trim() ?? "";
+  if (!city || !name || name.localeCompare(city, undefined, { sensitivity: "base" }) === 0) {
+    const title = city || name;
+    return { title, subtitle: "", label: title };
+  }
+  return { title: name, subtitle: city, label: `${name} (${city})` };
+}
+
 function LocationPicker({
   branches,
   value,
@@ -145,7 +160,7 @@ function LocationPicker({
     <div className="relative order-first w-full min-w-0 sm:order-none sm:w-64 sm:max-w-[42%]">
       <MapPin aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-primary" />
       <Label htmlFor="ap-branch" className="sr-only">
-        {tr("Location")}
+        {tr("Pickup location")}
       </Label>
       <Select
         id="ap-branch"
@@ -156,8 +171,7 @@ function LocationPicker({
         <option value="">{tr("All locations")}</option>
         {branches.map((b) => (
           <option key={b.id} value={b.id}>
-            {b.name}
-            {b.city ? ` — ${b.city.name}` : ""}
+            {pickupLocation(b).label}
           </option>
         ))}
       </Select>
@@ -175,6 +189,9 @@ function AgencyHeader({
   bannerUrl,
   verificationStatus,
   cities,
+  branches,
+  selectedId,
+  onBranchChange,
   branchCount,
   carCount,
   ratingAvg,
@@ -188,6 +205,9 @@ function AgencyHeader({
   bannerUrl?: string | null;
   verificationStatus: AgencyVerificationStatus;
   cities: { id: string; name: string }[];
+  branches: AgencyPublicProfile["branches"];
+  selectedId: string | undefined;
+  onBranchChange: (id: string | undefined) => void;
   branchCount: number;
   carCount: number;
   ratingAvg: number;
@@ -196,6 +216,17 @@ function AgencyHeader({
 }) {
   const tr = useTranslate();
   const [failedLogo, setFailedLogo] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const individual = kind === "individual";
+  const only = branches.length === 1 ? branches[0] : undefined;
+  const locations = only && (!individual || !cities.length)
+    ? [{ id: only.id, name: pickupLocation(only).label }]
+    : cities;
+  const preview = branches.slice(0, 3);
+  const current = branches.find((branch) => branch.id === selectedId);
+  const visible = expanded ? branches : current && !preview.includes(current)
+    ? [...preview.slice(0, -1), current] : preview;
+  const paired = visible.length === 2 && visible.every((branch) => !pickupLocation(branch).subtitle);
   return (
     <header className="overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-sm">
       <AgencyCover src={bannerUrl} variant="profile" />
@@ -259,20 +290,55 @@ function AgencyHeader({
             <span className="font-medium text-foreground">{carCount}</span>{" "}
             {carCount === 1 ? tr("car") : tr("cars")}
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Building2 className="h-4 w-4 text-primary" />
-            <span className="font-medium text-foreground">
-              {branchCount}
-            </span>{" "}
-            {branchCount === 1 ? tr("branch") : tr("branches")}
-          </span>
-          {cities.length > 0 ? (
-            <span className="inline-flex min-w-0 items-center gap-1.5">
-              <MapPin className="h-4 w-4 shrink-0 text-primary" />
-              <span className="[overflow-wrap:anywhere]">{cities.map((c) => c.name).join(", ")}</span>
+          {branchCount > 1 ? (
+            <span className="inline-flex items-center gap-1.5">
+              <Building2 aria-hidden className="h-4 w-4 text-primary" />
+              <span className="font-medium text-foreground">{branchCount}</span>{" "}
+              {individual ? tr("pickup locations") : tr("branches")}
             </span>
           ) : null}
+          {branches.length <= 1 && locations.map((location) => (
+            <span key={location.id} className="inline-flex min-w-0 items-center gap-1.5">
+              <MapPin className="h-4 w-4 shrink-0 text-primary" />
+              <span className="[overflow-wrap:anywhere]">{location.name}</span>
+            </span>
+          ))}
         </div>
+        {branches.length > 1 && (
+          <div role="group" aria-label={tr("Pickup location")} className={`mt-3 grid min-w-0 gap-2 sm:flex sm:flex-wrap ${paired ? "grid-cols-2" : "grid-cols-1"}`}>
+            {visible.map((branch) => {
+              const { title, subtitle, label } = pickupLocation(branch);
+              const selected = selectedId === branch.id;
+              return (
+                <button
+                  key={branch.id}
+                  type="button"
+                  aria-label={label}
+                  aria-pressed={selected}
+                  onClick={() => onBranchChange(selected ? undefined : branch.id)}
+                  className={`inline-flex min-h-11 min-w-0 cursor-pointer items-center gap-1.5 rounded-xl border px-2 py-2 text-left text-sm transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:min-w-48 sm:max-w-full sm:gap-2.5 sm:px-3 ${selected ? "border-primary bg-primary/5 text-primary" : "border-border bg-surface text-foreground"}`}
+                >
+                  {selected && paired ? (
+                    <Check aria-hidden className="size-4 shrink-0 text-primary sm:hidden" />
+                  ) : null}
+                  <MapPin aria-hidden className={`size-4 shrink-0 text-primary ${selected && paired ? "hidden sm:block" : ""}`} />
+                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                    <span className="block font-semibold">{title}</span>
+                    {subtitle && <span className="block text-xs text-muted-foreground">{subtitle}</span>}
+                  </span>
+                  <span aria-hidden className={`size-4 shrink-0 items-center justify-center rounded-full border ${paired ? "hidden sm:flex" : "flex"} ${selected ? "border-primary bg-primary text-white" : "border-border-strong"}`}>
+                    {selected && <Check className="size-3" />}
+                  </span>
+                </button>
+              );
+            })}
+            {branches.length > preview.length && (
+              <Button type="button" variant="ghost" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+                {expanded ? tr("Show less") : tr("Show more")}
+              </Button>
+            )}
+          </div>
+        )}
       </div>
     </header>
   );

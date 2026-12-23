@@ -25,6 +25,7 @@ import { HandoverCodeEntry } from "@/modules/agency/components/handover-code-ent
 import { InspectionPanel } from "@/modules/agency/components/inspection-panel";
 import { RenterDocumentsNotice } from "@/modules/agency/components/renter-documents-notice";
 import { RenterIdentityCard } from "@/modules/agency/components/renter-identity-card";
+import { RenterProfileButton } from "@/modules/agency/components/renter-profile-button";
 import { PersonModerationActions } from "@/modules/moderation/components/moderation-actions";
 import { useAuthStore } from "@/shared/auth/store";
 import { BookingStateBadge } from "@/shared/components/booking-state-badge";
@@ -66,7 +67,7 @@ const LIFECYCLE_NOTES: Partial<Record<BookingState, string>> = {
  * (ADR-0011), the security deposit and damage-claim cards (ADR-0013), the
  * settlement card (ADR-0012), and what only the agency viewer gets — the
  * renter's identity and the frozen rental agreement. No customer-only
- * surface here (no payment, no review).
+ * surface here. A host rates the renter independently of the public review.
  */
 export function AgencyBookingDetail({ bookingId }: { bookingId: string }) {
   const tr = useTranslate();
@@ -156,6 +157,9 @@ export function AgencyBookingDetail({ bookingId }: { bookingId: string }) {
             <BookingStateBadge state={booking.state} />
           </div>
 
+          {booking.customer && ["requested", "accepted", "active", "returned", "settled"].includes(booking.state) && (
+            <RenterProfileButton key={booking.id} bookingId={booking.id} name={booking.customer.name} />
+          )}
           {phase && (
             <a
               href="#handover"

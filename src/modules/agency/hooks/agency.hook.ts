@@ -56,6 +56,8 @@ export const agencyKeys = {
     ["agency", "calendar", carId, month] as const,
   requests: (filters: RequestFilters = {}) =>
     ["agency", "requests", filters] as const,
+  renterProfile: (bookingId: string) =>
+    ["agency", "renter-profile", bookingId] as const,
   /** Inspections of one booking (signed media URLs — short TTL). */
   inspections: (bookingId: string) =>
     ["agency", "requests", bookingId, "inspections"] as const,

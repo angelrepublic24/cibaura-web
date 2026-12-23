@@ -2,6 +2,8 @@ import type { z } from "zod";
 import type {
   agencyPermissionSchema,
   agencyRequestWireSchema,
+  renterProfileWireSchema,
+  renterReputationWireSchema,
   assignableRoleSchema,
   branchScopeWireSchema,
   buildFileClaimSchema,
@@ -46,6 +48,8 @@ export type StaffMember = z.infer<typeof staffMemberWireSchema>;
 // ── Wire ────────────────────────────────────────────────────────────────────
 
 export type AgencyRequest = z.infer<typeof agencyRequestWireSchema>;
+export type RenterProfile = z.infer<typeof renterProfileWireSchema>;
+export type RenterReputation = z.infer<typeof renterReputationWireSchema>;
 export type CarPhoto = z.infer<typeof carPhotoWireSchema>;
 
 // ── Queries & request bodies ────────────────────────────────────────────────

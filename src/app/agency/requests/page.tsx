@@ -11,6 +11,7 @@ import { BookingLifecycleActions } from "@/modules/agency/components/booking-lif
 import { PermissionGate } from "@/modules/agency/components/permission-gate";
 import { identityAvailable } from "@/modules/agency/components/renter-identity-card";
 import { RequestDeadline } from "@/modules/agency/components/request-deadline";
+import { RenterProfileButton } from "@/modules/agency/components/renter-profile-button";
 import { BOOKING_STATES, type BookingState } from "@/shared/types/domain";
 import { BookingStateBadge } from "@/shared/components/booking-state-badge";
 import { formatMoneyCents } from "@/shared/utils/money";
@@ -106,6 +107,7 @@ function RequestsInbox({ initial }: { initial: BookingState }) {
   const tr = useTranslate();
   const [state, setState] = useState<BookingState>(initial);
   const [page, setPage] = useState(1);
+  const history = state === "returned" || state === "settled";
 
   const [search, setSearch] = useState("");
   const [pickup, setPickup] = useState("");
@@ -169,22 +171,37 @@ function RequestsInbox({ initial }: { initial: BookingState }) {
             setPage(1);
           }}
         />
-        <div className="grid max-w-sm grid-cols-3 gap-1 rounded-2xl border border-border bg-muted p-1">
-          {(["requested", "accepted", "active"] as const).map((tab, i) => (
+        <div className="grid max-w-lg grid-cols-4 gap-1 rounded-2xl border border-border bg-muted p-1">
+          {(["requested", "accepted", "active", "returned"] as const).map((tab, i) => (
             <button
               type="button"
               key={tab}
-              aria-pressed={state === tab}
+              aria-pressed={tab === "returned" ? history : state === tab}
               className="min-h-11 cursor-pointer rounded-xl text-xs font-semibold text-muted-foreground aria-pressed:bg-surface aria-pressed:text-primary aria-pressed:shadow-sm sm:text-sm"
               onClick={() => {
                 setState(tab);
                 setPage(1);
               }}
             >
-              {tr(["New", "Upcoming", "In progress"][i])}
+              {tr(["New", "Upcoming", "In progress", "History"][i])}
             </button>
           ))}
         </div>
+        {history && (
+          <div className="flex flex-wrap gap-2">
+            {(["returned", "settled"] as const).map((status) => (
+              <button
+                type="button"
+                key={status}
+                aria-pressed={status === state}
+                className="min-h-10 cursor-pointer rounded-full border border-border bg-surface px-3 text-xs font-semibold aria-pressed:border-primary aria-pressed:text-primary sm:text-sm"
+                onClick={() => { setState(status); setPage(1); }}
+              >
+                {status === "returned" ? tr("Returned rentals") : tr("Settled rentals")}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       <div className="mt-5">
         {query.isLoading ? (
@@ -322,6 +339,9 @@ function RequestRow({ booking }: { booking: AgencyRequest }) {
           </div>
         </div>
 
+        {booking.customer && booking.renterReputation && (
+          <RenterProfileButton bookingId={booking.id} name={booking.customer.name} summary={booking.renterReputation} />
+        )}
         <BookingLifecycleActions booking={booking} surface="inbox" />
       </CardContent>
     </Card>

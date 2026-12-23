@@ -48,3 +48,19 @@ assert.equal(bookings.bookingPickupWireSchema.safeParse({ type: "branch_pickup",
 assert.equal(bookings.bookingPickupWireSchema.safeParse({ type: "delivery", hostDeliveryFeeCents: 1000 }).success, true);
 assert.equal(bookings.bookingPickupWireSchema.safeParse({ type: "branch_pickup", deliveryFeeCents: 0 }).success, true);
 console.log("Wire nullability: 13 canonical response cases passed (public/host identities, compact city facets, pickup fee snapshots).");
+
+// Older servers and walk-in guests omit the summary. A real renter can have
+// completed rentals without a rating, and a rating without a written comment.
+const inbox = host.agencyRequestWireSchema.pick({ renterReputation: true });
+const unrated = { ratingAvg: null, reviewCount: 0, completedRentals: 2, reviewStatus: "unavailable" };
+assert.equal(inbox.safeParse({}).success, true);
+assert.equal(inbox.parse({ renterReputation: unrated }).renterReputation.ratingAvg, null);
+assert.equal(inbox.safeParse({ renterReputation: { ...unrated, ratingAvg: 0 } }).success, false);
+const reviewed = host.renterProfileWireSchema.parse({
+  ...unrated, reviewStatus: "submitted", reviewCount: 1, ratingAvg: 5,
+  reviews: { page: 1, pageSize: 5, total: 1, items: [
+    { id: "review", rating: 5, comment: null, createdAt: "2026-01-01T00:00:00.000Z" },
+  ] },
+});
+assert.equal(reviewed.reviews.items[0].comment, null);
+console.log("Renter profiles: optional inbox summaries, unrated customers and rating-only reviews passed.");

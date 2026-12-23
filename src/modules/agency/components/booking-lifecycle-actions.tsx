@@ -125,7 +125,7 @@ export function BookingLifecycleActions({
 
   const detailLink = (label: string) => (
     <Link href={detailHref} className={buttonVariants({ size: "sm" })}>
-      {label}
+      {tr(label)}
     </Link>
   );
 

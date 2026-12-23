@@ -16,8 +16,7 @@ import { Card, CardContent } from "@/shared/components/ui/card";
  * toggles the favourite without navigating.
  */
 export function AgencyPublicCard({ agency }: { agency: AgencyPublicProfile }) {
-  const locations = agency.cities.map((city) => city.name).join(", ");
-  const [firstCity, ...otherCities] = agency.cities;
+  const { cities, branchCount } = agency;
   const description =
     agency.description?.trim() ||
     (agency.minDriverAge > 0 ? `Minimum driver age is ${agency.minDriverAge}.` : null);
@@ -80,25 +79,35 @@ export function AgencyPublicCard({ agency }: { agency: AgencyPublicProfile }) {
               )}
             </div>
 
-            <div className="mt-auto flex items-center gap-4 border-t border-border pt-3 text-xs text-muted-foreground">
-              <span className="inline-flex shrink-0 items-center gap-1">
-                <CarIcon className="h-3.5 w-3.5" aria-hidden />
-                {agency.carCount}{" "}<Localized text={"car"} />{agency.carCount === 1 ? "" : "s"}
-              </span>
-              <span title={locations} className="flex min-w-0 items-center gap-1">
-                <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                <span className="truncate">{firstCity?.name || "—"}</span>
-                {otherCities.length > 0 && (
-                  <>
-                    <span aria-hidden className="shrink-0">
-                      +{otherCities.length}
-                    </span>
-                    <span className="sr-only">
-                      {", " + otherCities.map((city) => city.name).join(", ")}
-                    </span>
-                  </>
+            <div className="mt-auto space-y-2 border-t border-border pt-3 text-xs text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span className="inline-flex items-center gap-1">
+                  <CarIcon className="size-3.5" aria-hidden />
+                  {agency.carCount}{" "}<Localized text={agency.carCount === 1 ? "car" : "cars"} />
+                </span>
+                {branchCount > 1 && (
+                  <span className="inline-flex items-center gap-1">
+                    <Building2 className="size-3.5" aria-hidden />
+                    {branchCount}{" "}<Localized text={agency.kind === "individual" ? "pickup locations" : "branches"} />
+                  </span>
                 )}
-              </span>
+              </div>
+              <div className="flex min-h-9 flex-wrap content-start items-center gap-x-3 gap-y-1">
+                {cities.slice(0, 2).map((city) => (
+                  <span key={city.id} title={city.name} className="inline-flex min-w-0 max-w-full items-center gap-1">
+                    <MapPin className="size-3.5 shrink-0 text-primary" aria-hidden />
+                    <span className="truncate">{city.name}</span>
+                  </span>
+                ))}
+                {cities.length > 2 && (
+                  <span className="text-primary">
+                    <span aria-hidden>+{cities.length - 2}</span>
+                    <span className="sr-only">
+                      {cities.slice(2).map((city) => city.name).join(", ")}
+                    </span>
+                  </span>
+                )}
+              </div>
             </div>
             <span className="flex items-center justify-between text-sm font-semibold text-primary">
               <Localized text={"View profile"} />{" "}<ArrowUpRight size={17} />

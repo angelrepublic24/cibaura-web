@@ -12,6 +12,7 @@ import {
   PickupPlace,
 } from "@/modules/agency/components/workspace";
 import { RequestDeadline } from "@/modules/agency/components/request-deadline";
+import { RenterProfileButton } from "@/modules/agency/components/renter-profile-button";
 import { businessTodayIso, formatIsoDate } from "@/shared/utils/dates";
 import { formatMoneyCents } from "@/shared/utils/money";
 import {
@@ -130,54 +131,58 @@ export function Today({ handovers = false }: { handovers?: boolean }) {
       ) : (
         <div className="space-y-3">
           {rows.map((booking) => (
-            <Link
-              href={"/agency/requests/" + booking.id}
-              key={booking.id}
-              className="block rounded-[1.25rem] border border-border bg-surface p-4 shadow-sm hover:border-primary/40"
-            >
-              <div className="flex items-center gap-4">
-                <BookingCover
-                  car={booking.car}
-                  className="h-24 w-[31%] max-w-40 sm:h-28"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-start justify-between gap-1">
-                    <h3 className="font-bold tracking-tight">
-                      {booking.car.make} {booking.car.model}
-                    </h3>
-                    <span className="text-sm font-bold">
-                      {formatMoneyCents(
-                        booking.pricing.totalCents,
-                        booking.pricing.currency,
-                      )}
-                    </span>
+            <div key={booking.id} className="space-y-3 rounded-[1.25rem] border border-border bg-surface p-4 shadow-sm hover:border-primary/40">
+              <Link
+                href={"/agency/requests/" + booking.id}
+                className="block rounded-xl focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                <div className="flex items-center gap-4">
+                  <BookingCover
+                    car={booking.car}
+                    className="h-24 w-[31%] max-w-40 sm:h-28"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-start justify-between gap-1">
+                      <h3 className="font-bold tracking-tight">
+                        {booking.car.make} {booking.car.model}
+                      </h3>
+                      <span className="text-sm font-bold">
+                        {formatMoneyCents(
+                          booking.pricing.totalCents,
+                          booking.pricing.currency,
+                        )}
+                      </span>
+                    </div>
+                    <p className="my-1 truncate text-sm">
+                      {booking.customer?.name ?? tr("Customer")}
+                    </p>
+                    <p className="mb-1 text-xs text-muted-foreground">
+                      {formatIsoDate(booking.period.start, tr.language)} –{" "}
+                      {formatIsoDate(booking.period.end, tr.language)}
+                    </p>
+                    {state === "requested" && (
+                      <RequestDeadline expiresAt={booking.expiresAt} />
+                    )}
                   </div>
-                  <p className="my-1 truncate text-sm">
-                    {booking.customer?.name ?? tr("Customer")}
-                  </p>
-                  <p className="mb-1 text-xs text-muted-foreground">
-                    {formatIsoDate(booking.period.start, tr.language)} –{" "}
-                    {formatIsoDate(booking.period.end, tr.language)}
-                  </p>
-                  {state === "requested" && (
-                    <RequestDeadline expiresAt={booking.expiresAt} />
-                  )}
                 </div>
-              </div>
-              <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
-                <PickupPlace booking={booking} />
-                <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-primary">
-                  {!can("bookings:handle")
-                    ? tr("View booking")
-                    : state === "accepted"
-                      ? tr("Open check-in")
-                      : state === "active"
-                        ? tr("Open check-out")
-                        : tr("View request")}
-                  <ChevronRight className="size-4" />
-                </span>
-              </div>
-            </Link>
+                <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
+                  <PickupPlace booking={booking} />
+                  <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-primary">
+                    {!can("bookings:handle")
+                      ? tr("View booking")
+                      : state === "accepted"
+                        ? tr("Open check-in")
+                        : state === "active"
+                          ? tr("Open check-out")
+                          : tr("View request")}
+                    <ChevronRight className="size-4" />
+                  </span>
+                </div>
+              </Link>
+              {booking.customer && booking.renterReputation && (
+                <RenterProfileButton bookingId={booking.id} name={booking.customer.name} summary={booking.renterReputation} />
+              )}
+            </div>
           ))}
         </div>
       )}

@@ -29,6 +29,7 @@ import {
   agencyCarWireSchema,
   agencyEarningsWireSchema,
   agencyRequestPageWireSchema,
+  renterProfileWireSchema,
   agencySessionWireSchema,
   agencySettingsWireSchema,
   agencyWalletWireSchema,
@@ -69,6 +70,7 @@ import {
 } from "@/modules/agency/schema/agency.schema";
 import type {
   AgencyRequest,
+  RenterProfile,
   AgencySession,
   CarPhoto,
   CreateBranchInput,
@@ -342,6 +344,18 @@ class AgencyService {
       params: requestFiltersSchema.parse(filters),
     });
     return agencyRequestPageWireSchema.parse(res.data);
+  }
+
+  async renterProfile(bookingId: string, page: number): Promise<RenterProfile> {
+    const res = await Api.get<unknown>(
+      `/agency/requests/${encodeURIComponent(bookingId)}/renter-profile`,
+      { params: { page } },
+    );
+    return renterProfileWireSchema.parse(res.data);
+  }
+
+  async reviewRenter(bookingId: string, review: { rating: number; comment?: string }): Promise<void> {
+    await Api.post(`/agency/requests/${encodeURIComponent(bookingId)}/renter-review`, review);
   }
 
   async acceptRequest(bookingId: string): Promise<Booking> {

@@ -261,6 +261,22 @@ export const deliveryZoneFullWireSchema = z.object({
 
 // ── Requests (the agency inbox) ─────────────────────────────────────────────
 
+export const renterReputationWireSchema = z.object({
+  ratingAvg: z.number().min(1).max(5).nullable(),
+  reviewCount: z.number().int().nonnegative(),
+  completedRentals: z.number().int().nonnegative(),
+  reviewStatus: z.enum(["unavailable", "available", "submitted"]),
+});
+
+export const renterProfileWireSchema = renterReputationWireSchema.extend({
+  reviews: paginatedWireSchema(z.object({
+    id: z.string(),
+    rating: z.number().int().min(1).max(5),
+    comment: z.string().nullable(),
+    createdAt: z.string(),
+  })),
+});
+
 /**
  * One inbox row: the standard booking plus `expiresAt` — the instant the
  * request auto-expires (requestedAt + the platform's expiry hours), `null`
@@ -268,6 +284,7 @@ export const deliveryZoneFullWireSchema = z.object({
  */
 export const agencyRequestWireSchema = bookingWireSchema.extend({
   expiresAt: z.string().nullable(),
+  renterReputation: renterReputationWireSchema.optional(),
 });
 
 /**
